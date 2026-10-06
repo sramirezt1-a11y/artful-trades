@@ -67,11 +67,14 @@ function Checkout() {
       </div>
     );
 
-  async function saveAddress(payload: AddressPayload) {
+  async function saveAddress(payload: AddressPayload): Promise<void> {
     setSavingAddr(true);
     const { data, error } = await supabase.from("addresses").insert({ ...payload, user_id: user!.id }).select("id").single();
     setSavingAddr(false);
-    if (error) return toast.error("No se pudo guardar la dirección");
+    if (error) {
+      toast.error("No se pudo guardar la dirección");
+      return;
+    }
     await qc.invalidateQueries({ queryKey: ["addresses", user?.id] });
     setAddressId(data.id);
     setAdding(false);
@@ -83,7 +86,7 @@ function Checkout() {
       const { data: orderId, error } = await supabase.rpc("create_order", {
         _address_id: addressId!,
         _payment_method: method,
-        _card_type: method === "card" ? cardType : undefined,
+        ...(method === "card" ? { _card_type: cardType } : {}),
       });
       if (error) throw new Error(error.message);
       qc.invalidateQueries({ queryKey: ["cart", user?.id] });
@@ -212,7 +215,7 @@ function Checkout() {
 
         <aside className="h-fit rounded-2xl border border-border bg-card p-5">
           <h2 className="mb-4 font-display text-xl font-semibold text-earth">Tu compra</h2>
-          <OrderTotals subtotal={subtotal} shipping={quote.data ? Number(quote.data.shipping) : null} note={quote.data?.eta} />
+          <OrderTotals subtotal={subtotal} shipping={quote.data ? Number(quote.data.shipping) : null} note={quote.data?.eta ?? null} />
         </aside>
       </div>
 

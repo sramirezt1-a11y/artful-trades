@@ -31,11 +31,14 @@ function Pedidos() {
   const [open, setOpen] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const qc = useQueryClient();
-  async function advance(orderId: string, status: string) {
+  async function advance(orderId: string, status: string): Promise<void> {
     setBusy(orderId);
     const { error } = await supabase.rpc("artisan_update_order_status", { _order_id: orderId, _status: status });
     setBusy(null);
-    if (error) return toast.error("No se pudo actualizar el estado");
+    if (error) {
+      toast.error("No se pudo actualizar el estado");
+      return;
+    }
     toast.success(`Pedido marcado como «${orderStatusLabel[status]}»`);
     qc.invalidateQueries({ queryKey: ["my-order-items"] });
   }
