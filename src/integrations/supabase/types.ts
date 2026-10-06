@@ -14,6 +14,76 @@ export type Database = {
   }
   public: {
     Tables: {
+      addresses: {
+        Row: {
+          address_line: string
+          address_number: string | null
+          created_at: string
+          department_code: string
+          district_code: string
+          id: string
+          is_default: boolean
+          label: string | null
+          postal_code: string | null
+          province_code: string
+          reference: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          address_line: string
+          address_number?: string | null
+          created_at?: string
+          department_code: string
+          district_code: string
+          id?: string
+          is_default?: boolean
+          label?: string | null
+          postal_code?: string | null
+          province_code: string
+          reference?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          address_line?: string
+          address_number?: string | null
+          created_at?: string
+          department_code?: string
+          district_code?: string
+          id?: string
+          is_default?: boolean
+          label?: string | null
+          postal_code?: string | null
+          province_code?: string
+          reference?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "addresses_district_code_province_code_fkey"
+            columns: ["district_code", "province_code"]
+            isOneToOne: false
+            referencedRelation: "ubigeo_districts"
+            referencedColumns: ["code", "province_code"]
+          },
+          {
+            foreignKeyName: "addresses_province_code_department_code_fkey"
+            columns: ["province_code", "department_code"]
+            isOneToOne: false
+            referencedRelation: "ubigeo_provinces"
+            referencedColumns: ["code", "department_code"]
+          },
+          {
+            foreignKeyName: "addresses_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       artisan_workshops: {
         Row: {
           bio: string
@@ -79,6 +149,73 @@ export type Database = {
         }
         Relationships: []
       }
+      ubigeo_departments: {
+        Row: {
+          code: string
+          name: string
+        }
+        Insert: {
+          code: string
+          name: string
+        }
+        Update: {
+          code?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      ubigeo_districts: {
+        Row: {
+          code: string
+          name: string
+          province_code: string
+        }
+        Insert: {
+          code: string
+          name: string
+          province_code: string
+        }
+        Update: {
+          code?: string
+          name?: string
+          province_code?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ubigeo_districts_province_code_fkey"
+            columns: ["province_code"]
+            isOneToOne: false
+            referencedRelation: "ubigeo_provinces"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      ubigeo_provinces: {
+        Row: {
+          code: string
+          department_code: string
+          name: string
+        }
+        Insert: {
+          code: string
+          department_code: string
+          name: string
+        }
+        Update: {
+          code?: string
+          department_code?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ubigeo_provinces_department_code_fkey"
+            columns: ["department_code"]
+            isOneToOne: false
+            referencedRelation: "ubigeo_departments"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -109,6 +246,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      set_default_address: { Args: { _address_id: string }; Returns: undefined }
     }
     Enums: {
       app_role: "buyer" | "artisan" | "admin"
