@@ -190,7 +190,7 @@ function Catalogo() {
                         </p>
                       )}
                       {p.artisan && (
-                        <Link to="/artesanos/$id" params={{ id: p.artisan.artisan_id }} className="mt-1 block text-xs text-muted-foreground hover:text-primary hover:underline">
+                        <Link to="/artesanos/$id" params={{ id: p.artisan.artisan_id ?? "" }} className="mt-1 block text-xs text-muted-foreground hover:text-primary hover:underline">
                           {p.artisan.workshop_name}
                         </Link>
                       )}

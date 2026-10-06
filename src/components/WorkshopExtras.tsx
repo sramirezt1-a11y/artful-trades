@@ -168,7 +168,7 @@ export function StoryCard() {
       >
         {STORY_FIELDS.slice(0, 1).map((f) => (
           <Field key={f.k} id={f.k} label={f.label} error={errors[f.k]}>
-            <Textarea id={f.k} rows={f.rows} placeholder={f.ph} value={v[f.k]} onChange={(e) => setV({ ...v, [f.k]: e.target.value })} />
+            <Textarea id={f.k} rows={f.rows} value={v[f.k]} onChange={(e) => setV({ ...v, [f.k]: e.target.value })} />
           </Field>
         ))}
         <Field id="years_experience" label="Años de experiencia" error={errors["years_experience"]}>
