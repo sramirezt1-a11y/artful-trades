@@ -108,6 +108,12 @@ function Checkout() {
     setPayError(null);
     setPlacing(true);
     try {
+      if (!orderId) {
+        // Re-read the real cart so the page never charges a cart that changed in another tab.
+        await qc.refetchQueries({ queryKey: ["cart", user?.id] });
+        const fresh = qc.getQueryData<unknown[]>(["cart", user?.id]);
+        if (Array.isArray(fresh) && fresh.length === 0) return;
+      }
       const t = await fields.current!.tokenize();
       let id = orderId;
       if (!id) {
