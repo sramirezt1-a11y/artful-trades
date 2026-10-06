@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CartView } from "@/components/CartView";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
-import { SiteHeader } from "@/components/SiteHeader";
 
 export const Route = createFileRoute("/carrito")({
   ssr: false,
@@ -17,10 +16,7 @@ export const Route = createFileRoute("/carrito")({
   }),
   component: () => (
     <ProtectedRoute role="buyer">
-      <div className="min-h-screen bg-background">
-        <SiteHeader />
-        <main className="mx-auto max-w-6xl px-4 py-10"><CartView /></main>
-      </div>
+      <main className="mx-auto max-w-6xl px-4 py-10"><CartView /></main>
     </ProtectedRoute>
   ),
 });

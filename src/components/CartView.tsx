@@ -15,6 +15,15 @@ export function CartView() {
   const def = addresses.find((a) => a.is_default) ?? addresses[0];
   const cartKey = items.map((i) => `${i.id}:${i.quantity}`).join(",");
   const quote = useQuote(def?.id, cartKey);
+  const artisanIds = [...new Set(items.map((i) => i.product!.artisan_id))];
+  const artisans = useQuery({
+    queryKey: ["cart-artisans", artisanIds.join(",")],
+    enabled: artisanIds.length > 0,
+    queryFn: async () => {
+      const { data } = await supabase.from("public_artisans").select("artisan_id, workshop_name").in("artisan_id", artisanIds);
+      return new Map((data ?? []).map((a) => [a.artisan_id, a.workshop_name]));
+    },
+  });
   const imgs = useImageUrls(items.map((i) => i.product!.main_image_path));
 
   if (isLoading) return <p className="text-muted-foreground">Cargando…</p>;
@@ -49,6 +58,7 @@ export function CartView() {
                     <Link to="/producto/$id" params={{ id: p.id }} className="font-medium text-earth hover:text-primary">{p.name}</Link>
                     <Button variant="ghost" size="icon" aria-label="Eliminar" onClick={() => remove.mutate(i.id)}><Trash2 className="h-4 w-4" /></Button>
                   </div>
+                  {artisans.data?.get(p.artisan_id) && <p className="text-xs text-muted-foreground">Taller {artisans.data.get(p.artisan_id)}</p>}
                   <p className="text-sm text-muted-foreground">{formatPEN(Number(p.price))} c/u</p>
                   {unavailable && <p className="text-xs font-medium text-destructive">Ya no está disponible</p>}
                   <div className="mt-2 flex items-center justify-between">
