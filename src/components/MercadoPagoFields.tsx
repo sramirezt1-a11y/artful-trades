@@ -158,9 +158,14 @@ const DemoCard = forwardRef<PaymentFieldsHandle, { kind: "credit" | "debit"; amo
       {kind === "credit" && <div>
         <Label htmlFor="demo-inst">Cuotas (ejemplo de demostración)</Label>
         <select id="demo-inst" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={inst} onChange={(e) => setInst(e.target.value)}>
-          {["1", "3", "6", "12"].map((n) => <option key={n} value={n}>{n} {n === "1" ? "cuota" : "cuotas"}</option>)}
+          {DEMO_INSTALLMENTS.map((n) => <option key={n} value={String(n)}>{n} {n === 1 ? "cuota" : "cuotas"}</option>)}
         </select>
-        <p className="mt-1 text-xs text-muted-foreground">Con Mercado Pago real, las cuotas dependerán de tu tarjeta.</p>
+        {amount > 0 && <div className="mt-2 rounded-xl border border-border bg-muted/50 p-3">
+          <p className="text-sm font-semibold text-primary">{installmentLabel(plan)}</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Total financiado: {formatPEN(plan.total)}</p>
+          {plan.adjusted && <p className="mt-0.5 text-xs text-muted-foreground">La última cuota es de {formatPEN(plan.lastAmount)} para que la suma de las cuotas coincida con el total.</p>}
+        </div>}
+        <p className="mt-1 text-xs text-muted-foreground">Cálculo demostrativo: se divide el total a pagar (productos + envío) en partes iguales, sin intereses. Con Mercado Pago real, las cuotas y condiciones dependerán de tu tarjeta.</p>
       </div>}
     </div>
   );
