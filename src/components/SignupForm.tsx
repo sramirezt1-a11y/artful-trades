@@ -22,7 +22,7 @@ export function SignupForm({ kind }: { kind: Kind }) {
     workshop_name: "",
     bio: "",
   });
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<Partial<Record<keyof typeof values, string>>>({});
   const [submitting, setSubmitting] = useState(false);
 
   const set = (k: keyof typeof values) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
@@ -38,7 +38,7 @@ export function SignupForm({ kind }: { kind: Kind }) {
         const k = String(issue.path[0]);
         if (!errs[k]) errs[k] = issue.message;
       }
-      setErrors(errs);
+      setErrors(errs as Partial<Record<keyof typeof values, string>>);
       return;
     }
     setErrors({});
