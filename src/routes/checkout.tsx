@@ -133,12 +133,14 @@ function Checkout() {
         // Demo mode: no charge and no card/Yape data sent; the order is confirmed for testing.
         await payDemo({ data: { orderId: id! } });
         qc.invalidateQueries({ queryKey: ["buyer-orders"] });
+        qc.invalidateQueries({ queryKey: ["cart", user?.id] });
         navigate({ to: "/compra-confirmada/$id", params: { id: id! }, replace: true });
         return;
       }
       const { cardType: _c, ...payload } = t;
       const res = await pay({ data: { orderId: id!, ...payload } });
       if (res.status === "approved") {
+        qc.invalidateQueries({ queryKey: ["cart", user?.id] });
         navigate({ to: "/compra-confirmada/$id", params: { id: id! }, replace: true });
         return;
       }

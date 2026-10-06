@@ -64,6 +64,13 @@
       "when": 1791312800986,
       "tag": "0008_artisan_status_forward_any",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1791313353797,
+      "tag": "0009_cart_cleared_only_on_paid",
+      "breakpoints": true
     }
   ]
 }
