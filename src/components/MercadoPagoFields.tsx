@@ -1,6 +1,8 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { formatPEN } from "@/lib/catalog";
+import { DEMO_INSTALLMENTS, installmentLabel, installmentPlan } from "@/lib/installments";
 
 /* Mercado Pago's browser SDK (loaded from its own domain). Card numbers, CVV and Yape codes
    are typed into fields controlled by Mercado Pago and turned into a one-time token; AYNI never
@@ -104,17 +106,18 @@ const RealCard = forwardRef<PaymentFieldsHandle, { publicKey: string; amount: nu
 });
 
 export const CardFields = forwardRef<PaymentFieldsHandle, { publicKey: string | null; amount: number; kind: "credit" | "debit" }>(function CardFields({ publicKey, amount, kind }, ref) {
-  return publicKey ? <RealCard key={kind} ref={ref} publicKey={publicKey} amount={amount} kind={kind} /> : <DemoCard key={kind} ref={ref} kind={kind} />;
+  return publicKey ? <RealCard key={kind} ref={ref} publicKey={publicKey} amount={amount} kind={kind} /> : <DemoCard key={kind} ref={ref} kind={kind} amount={amount} />;
 });
 
 /** Demo mode while Mercado Pago is not connected: values live only in this component's memory,
     are validated locally, cleared after use and never sent to AYNI or any server. */
-const DemoCard = forwardRef<PaymentFieldsHandle, { kind: "credit" | "debit" }>(function DemoCard({ kind }, ref) {
+const DemoCard = forwardRef<PaymentFieldsHandle, { kind: "credit" | "debit"; amount: number }>(function DemoCard({ kind, amount }, ref) {
   const [num, setNum] = useState("");
   const [name, setName] = useState("");
   const [exp, setExp] = useState("");
   const [cvv, setCvv] = useState("");
   const [inst, setInst] = useState("1");
+  const plan = installmentPlan(amount, Number(inst) || 1);
   useImperativeHandle(ref, () => ({
     async tokenize() {
       const digits = num.replace(/\D/g, "");
