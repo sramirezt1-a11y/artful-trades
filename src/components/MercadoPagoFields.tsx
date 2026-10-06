@@ -24,10 +24,10 @@ export type CardFormData = {
 export type PaymentToken = {
   token: string;
   paymentMethodId: string;
-  issuerId?: string;
+  issuerId?: string | undefined;
   installments: number;
-  identification?: { type: string; number: string };
-  cardType?: "credit" | "debit";
+  identification?: { type: string; number: string } | undefined;
+  cardType?: "credit" | "debit" | undefined;
 };
 export type PaymentFieldsHandle = { tokenize: () => Promise<PaymentToken> };
 
