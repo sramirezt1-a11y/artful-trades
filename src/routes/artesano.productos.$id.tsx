@@ -57,6 +57,7 @@ function EditarProducto() {
           price: String(data.price),
           stock: String(data.stock),
           material: data.material,
+          size: data.size ?? "",
           technique: data.technique ?? "",
           dimensions: data.dimensions ?? "",
           weight_kg: data.weight_kg != null ? String(data.weight_kg) : "",

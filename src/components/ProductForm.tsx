@@ -8,7 +8,7 @@ import { selectCls } from "@/components/UbigeoSelects";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { MATERIALS, PRODUCT_BUCKET, useCategories, useImageUrls } from "@/lib/catalog";
-import { productSchema } from "@/lib/validation";
+import { productSchema, SIZES } from "@/lib/validation";
 
 export type ProductValues = {
   name: string;
@@ -18,6 +18,7 @@ export type ProductValues = {
   price: string;
   stock: string;
   material: string;
+  size: string;
   technique: string;
   dimensions: string;
   weight_kg: string;
@@ -33,6 +34,7 @@ export const emptyProduct: ProductValues = {
   price: "",
   stock: "",
   material: "",
+  size: "",
   technique: "",
   dimensions: "",
   weight_kg: "",
@@ -188,6 +190,20 @@ export function ProductForm({
                 {m}
               </option>
             ))}
+          </select>
+        </Field>
+        <Field id="size" label="Talla (opcional)" error={errors.size}>
+          <select id="size" className={selectCls} value={v.size} onChange={set("size")}>
+            <option value="">Sin talla</option>
+            <optgroup label="Prendas">
+              {SIZES.slice(0, 6).map((s) => <option key={s} value={s}>{s}</option>)}
+            </optgroup>
+            <optgroup label="Sin talla específica">
+              <option value="Única">Única</option>
+            </optgroup>
+            <optgroup label="Calzado">
+              {SIZES.slice(7).map((s) => <option key={s} value={s}>{s}</option>)}
+            </optgroup>
           </select>
         </Field>
         <Field id="technique" label="Técnica (opcional)" error={errors.technique}>
