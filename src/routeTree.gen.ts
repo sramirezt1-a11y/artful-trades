@@ -23,10 +23,10 @@ import { Route as ArtesanosIdRouteImport } from './routes/artesanos.$id'
 import { Route as MiCuentaIndexRouteImport } from './routes/mi-cuenta.index'
 import { Route as MiCuentaCarritoRouteImport } from './routes/mi-cuenta.carrito'
 import { Route as MiCuentaDireccionesRouteImport } from './routes/mi-cuenta.direcciones'
-import { Route as MiCuentaPedidosRouteImport } from './routes/mi-cuenta.pedidos'
 import { Route as RegistroIndexRouteImport } from './routes/registro.index'
 import { Route as RegistroArtesanoRouteImport } from './routes/registro.artesano'
 import { Route as RegistroCompradorRouteImport } from './routes/registro.comprador'
+import { Route as ApiPublicMercadopagoRouteImport } from './routes/api/public/mercadopago'
 import { Route as ArtesanoProductosIndexRouteImport } from './routes/artesano.productos.index'
 import { Route as ArtesanoProductosIdRouteImport } from './routes/artesano.productos.$id'
 import { Route as ArtesanoProductosNuevoRouteImport } from './routes/artesano.productos.nuevo'
@@ -101,11 +101,6 @@ const MiCuentaDireccionesRoute = MiCuentaDireccionesRouteImport.update({
   path: '/direcciones',
   getParentRoute: () => MiCuentaRoute,
 } as any)
-const MiCuentaPedidosRoute = MiCuentaPedidosRouteImport.update({
-  id: '/pedidos',
-  path: '/pedidos',
-  getParentRoute: () => MiCuentaRoute,
-} as any)
 const RegistroIndexRoute = RegistroIndexRouteImport.update({
   id: '/registro/',
   path: '/registro/',
@@ -119,6 +114,11 @@ const RegistroArtesanoRoute = RegistroArtesanoRouteImport.update({
 const RegistroCompradorRoute = RegistroCompradorRouteImport.update({
   id: '/registro/comprador',
   path: '/registro/comprador',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMercadopagoRoute = ApiPublicMercadopagoRouteImport.update({
+  id: '/api/public/mercadopago',
+  path: '/api/public/mercadopago',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ArtesanoProductosIndexRoute = ArtesanoProductosIndexRouteImport.update({
@@ -150,12 +150,12 @@ export interface FileRoutesByFullPath {
   '/artesanos/$id': typeof ArtesanosIdRoute
   '/mi-cuenta/carrito': typeof MiCuentaCarritoRoute
   '/mi-cuenta/direcciones': typeof MiCuentaDireccionesRoute
-  '/mi-cuenta/pedidos': typeof MiCuentaPedidosRoute
   '/registro/artesano': typeof RegistroArtesanoRoute
   '/registro/comprador': typeof RegistroCompradorRoute
   '/artesano/': typeof ArtesanoIndexRoute
   '/mi-cuenta/': typeof MiCuentaIndexRoute
   '/registro/': typeof RegistroIndexRoute
+  '/api/public/mercadopago': typeof ApiPublicMercadopagoRoute
   '/artesano/productos/$id': typeof ArtesanoProductosIdRoute
   '/artesano/productos/nuevo': typeof ArtesanoProductosNuevoRoute
   '/artesano/productos/': typeof ArtesanoProductosIndexRoute
@@ -171,12 +171,12 @@ export interface FileRoutesByTo {
   '/artesanos/$id': typeof ArtesanosIdRoute
   '/mi-cuenta/carrito': typeof MiCuentaCarritoRoute
   '/mi-cuenta/direcciones': typeof MiCuentaDireccionesRoute
-  '/mi-cuenta/pedidos': typeof MiCuentaPedidosRoute
   '/registro/artesano': typeof RegistroArtesanoRoute
   '/registro/comprador': typeof RegistroCompradorRoute
   '/artesano': typeof ArtesanoIndexRoute
   '/mi-cuenta': typeof MiCuentaIndexRoute
   '/registro': typeof RegistroIndexRoute
+  '/api/public/mercadopago': typeof ApiPublicMercadopagoRoute
   '/artesano/productos/$id': typeof ArtesanoProductosIdRoute
   '/artesano/productos/nuevo': typeof ArtesanoProductosNuevoRoute
   '/artesano/productos': typeof ArtesanoProductosIndexRoute
@@ -195,12 +195,12 @@ export interface FileRoutesById {
   '/artesanos/$id': typeof ArtesanosIdRoute
   '/mi-cuenta/carrito': typeof MiCuentaCarritoRoute
   '/mi-cuenta/direcciones': typeof MiCuentaDireccionesRoute
-  '/mi-cuenta/pedidos': typeof MiCuentaPedidosRoute
   '/registro/artesano': typeof RegistroArtesanoRoute
   '/registro/comprador': typeof RegistroCompradorRoute
   '/artesano/': typeof ArtesanoIndexRoute
   '/mi-cuenta/': typeof MiCuentaIndexRoute
   '/registro/': typeof RegistroIndexRoute
+  '/api/public/mercadopago': typeof ApiPublicMercadopagoRoute
   '/artesano/productos/$id': typeof ArtesanoProductosIdRoute
   '/artesano/productos/nuevo': typeof ArtesanoProductosNuevoRoute
   '/artesano/productos/': typeof ArtesanoProductosIndexRoute
@@ -220,12 +220,12 @@ export interface FileRouteTypes {
     | '/artesanos/$id'
     | '/mi-cuenta/carrito'
     | '/mi-cuenta/direcciones'
-    | '/mi-cuenta/pedidos'
     | '/registro/artesano'
     | '/registro/comprador'
     | '/artesano/'
     | '/mi-cuenta/'
     | '/registro/'
+    | '/api/public/mercadopago'
     | '/artesano/productos/$id'
     | '/artesano/productos/nuevo'
     | '/artesano/productos/'
@@ -241,12 +241,12 @@ export interface FileRouteTypes {
     | '/artesanos/$id'
     | '/mi-cuenta/carrito'
     | '/mi-cuenta/direcciones'
-    | '/mi-cuenta/pedidos'
     | '/registro/artesano'
     | '/registro/comprador'
     | '/artesano'
     | '/mi-cuenta'
     | '/registro'
+    | '/api/public/mercadopago'
     | '/artesano/productos/$id'
     | '/artesano/productos/nuevo'
     | '/artesano/productos'
@@ -264,12 +264,12 @@ export interface FileRouteTypes {
     | '/artesanos/$id'
     | '/mi-cuenta/carrito'
     | '/mi-cuenta/direcciones'
-    | '/mi-cuenta/pedidos'
     | '/registro/artesano'
     | '/registro/comprador'
     | '/artesano/'
     | '/mi-cuenta/'
     | '/registro/'
+    | '/api/public/mercadopago'
     | '/artesano/productos/$id'
     | '/artesano/productos/nuevo'
     | '/artesano/productos/'
@@ -285,6 +285,7 @@ export interface RootRouteChildren {
   RegistroArtesanoRoute: typeof RegistroArtesanoRoute
   RegistroCompradorRoute: typeof RegistroCompradorRoute
   RegistroIndexRoute: typeof RegistroIndexRoute
+  ApiPublicMercadopagoRoute: typeof ApiPublicMercadopagoRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -387,13 +388,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MiCuentaDireccionesRouteImport
       parentRoute: typeof MiCuentaRoute
     }
-    '/mi-cuenta/pedidos': {
-      id: '/mi-cuenta/pedidos'
-      path: '/pedidos'
-      fullPath: '/mi-cuenta/pedidos'
-      preLoaderRoute: typeof MiCuentaPedidosRouteImport
-      parentRoute: typeof MiCuentaRoute
-    }
     '/registro/': {
       id: '/registro/'
       path: '/registro'
@@ -413,6 +407,13 @@ declare module '@tanstack/react-router' {
       path: '/registro/comprador'
       fullPath: '/registro/comprador'
       preLoaderRoute: typeof RegistroCompradorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/mercadopago': {
+      id: '/api/public/mercadopago'
+      path: '/api/public/mercadopago'
+      fullPath: '/api/public/mercadopago'
+      preLoaderRoute: typeof ApiPublicMercadopagoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/artesano/productos/': {
@@ -468,14 +469,12 @@ const ArtesanoRouteWithChildren = ArtesanoRoute._addFileChildren(
 interface MiCuentaRouteChildren {
   MiCuentaCarritoRoute: typeof MiCuentaCarritoRoute
   MiCuentaDireccionesRoute: typeof MiCuentaDireccionesRoute
-  MiCuentaPedidosRoute: typeof MiCuentaPedidosRoute
   MiCuentaIndexRoute: typeof MiCuentaIndexRoute
 }
 
 const MiCuentaRouteChildren: MiCuentaRouteChildren = {
   MiCuentaCarritoRoute: MiCuentaCarritoRoute,
   MiCuentaDireccionesRoute: MiCuentaDireccionesRoute,
-  MiCuentaPedidosRoute: MiCuentaPedidosRoute,
   MiCuentaIndexRoute: MiCuentaIndexRoute,
 }
 
@@ -493,6 +492,7 @@ const rootRouteChildren: RootRouteChildren = {
   RegistroArtesanoRoute: RegistroArtesanoRoute,
   RegistroCompradorRoute: RegistroCompradorRoute,
   RegistroIndexRoute: RegistroIndexRoute,
+  ApiPublicMercadopagoRoute: ApiPublicMercadopagoRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
