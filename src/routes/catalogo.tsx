@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { MapPin, PackageSearch } from "lucide-react";
 import { useState } from "react";
@@ -189,7 +189,11 @@ function Catalogo() {
                           {p.origin_district.name}, {p.origin_province?.name}, {p.origin_province?.department?.name}
                         </p>
                       )}
-                      {p.artisan && <p className="mt-1 text-xs text-muted-foreground">{p.artisan.workshop_name}</p>}
+                      {p.artisan && (
+                        <Link to="/artesanos/$id" params={{ id: p.artisan.artisan_id ?? "" }} className="mt-1 block text-xs text-muted-foreground hover:text-primary hover:underline">
+                          {p.artisan.workshop_name}
+                        </Link>
+                      )}
                     </div>
                   </article>
                 );

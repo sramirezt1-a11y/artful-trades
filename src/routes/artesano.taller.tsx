@@ -1,4 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArtisanAvatar } from "@/components/ArtisanAvatar";
+import { SocialLinks } from "@/components/ArtisanMedia";
+import { AvatarCard, PresenceCard, StoryCard } from "@/components/WorkshopExtras";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { BadgeCheck, Clock, MapPin } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -103,6 +106,8 @@ function TallerPage() {
     <div>
       <h1 className="font-display text-4xl font-semibold text-earth">Perfil del taller</h1>
       <div className="mt-8 grid gap-8 xl:grid-cols-[1fr_320px]">
+        <div className="space-y-8">
+        <AvatarCard />
         <form onSubmit={submit} noValidate className="space-y-5 rounded-2xl border border-border bg-card p-6">
           <h2 className="font-display text-2xl font-semibold text-earth">Información del taller</h2>
           <Field id="workshop_name" label="Nombre del taller *" error={errors.workshop_name}>
@@ -130,11 +135,15 @@ function TallerPage() {
             </Button>
           </div>
         </form>
+        <StoryCard />
+        <PresenceCard />
+        </div>
 
-        <aside>
+        <aside className="xl:sticky xl:top-6 xl:self-start">
           <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-secondary">Así te verán en AYNI</p>
           <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm" data-testid="public-preview">
             <div className="bg-earth px-5 py-6 text-earth-foreground">
+              <ArtisanAvatar path={profile?.avatar_url} name={profile?.full_name} className="mb-3 h-14 w-14 text-lg" />
               <p className="text-xs uppercase tracking-widest opacity-80">Hecho en Perú</p>
               <p className="mt-1 font-display text-2xl font-semibold">{workshop?.workshop_name}</p>
               <p className="text-sm opacity-90">por {profile?.full_name}</p>
@@ -145,6 +154,7 @@ function TallerPage() {
                 {locationText(workshop) ?? <span className="text-muted-foreground">Ubicación sin registrar</span>}
               </p>
               <p className="line-clamp-4 text-muted-foreground">{workshop?.bio}</p>
+              {workshop && <SocialLinks s={workshop} />}
               <div className="flex items-center justify-between border-t border-border pt-3">
                 <Badge
                   className={
@@ -160,6 +170,11 @@ function TallerPage() {
               </div>
             </div>
           </div>
+          {user && (
+            <Button asChild variant="outline" className="mt-3 w-full">
+              <Link to="/artesanos/$id" params={{ id: user.id }}>Ver mi perfil público</Link>
+            </Button>
+          )}
         </aside>
       </div>
     </div>

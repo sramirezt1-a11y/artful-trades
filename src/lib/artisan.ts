@@ -51,3 +51,56 @@ export function locationText(w: {
   if (!w?.district) return null;
   return `${w.district.name}, ${w.province?.name}, ${w.province?.department?.name}`;
 }
+
+export const orderStatusLabel: Record<string, string> = {
+  pending: "Pendiente",
+  confirmed: "Confirmado",
+  preparing: "En preparación",
+  shipped: "Enviado",
+  completed: "Completado",
+  cancelled: "Cancelado",
+};
+
+/** Real order lines for the signed-in artisan (RLS limits rows to their own items). */
+export function useMyOrderItems() {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["my-order-items", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("order_items")
+        .select(
+          "id, order_id, product_name, unit_price, quantity, created_at, order:orders(order_number, status, created_at, delivery_district_code)",
+        )
+        .eq("artisan_id", user!.id)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      const codes = [...new Set(data.map((d) => d.order?.delivery_district_code).filter(Boolean))] as string[];
+      const locs = new Map<string, string>();
+      if (codes.length) {
+        const { data: ds } = await supabase
+          .from("ubigeo_districts")
+          .select("code, name, province:ubigeo_provinces(name, department:ubigeo_departments(name))")
+          .in("code", codes);
+        ds?.forEach((d) => locs.set(d.code, `${d.name}, ${d.province?.name}, ${d.province?.department?.name}`));
+      }
+      return data.map((d) => ({
+        ...d,
+        status: d.order?.status ?? "pending",
+        order_number: d.order?.order_number,
+        order_date: d.order?.created_at ?? d.created_at,
+        location: d.order?.delivery_district_code ? (locs.get(d.order.delivery_district_code) ?? null) : null,
+      }));
+    },
+  });
+}
+
+export function initials(name?: string | null) {
+  return (name ?? "")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? "")
+    .join("") || "A";
+}
