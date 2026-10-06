@@ -1,6 +1,8 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { formatPEN } from "@/lib/catalog";
+import { DEMO_INSTALLMENTS, installmentLabel, installmentPlan } from "@/lib/installments";
 
 /* Mercado Pago's browser SDK (loaded from its own domain). Card numbers, CVV and Yape codes
    are typed into fields controlled by Mercado Pago and turned into a one-time token; AYNI never
@@ -104,17 +106,18 @@ const RealCard = forwardRef<PaymentFieldsHandle, { publicKey: string; amount: nu
 });
 
 export const CardFields = forwardRef<PaymentFieldsHandle, { publicKey: string | null; amount: number; kind: "credit" | "debit" }>(function CardFields({ publicKey, amount, kind }, ref) {
-  return publicKey ? <RealCard key={kind} ref={ref} publicKey={publicKey} amount={amount} kind={kind} /> : <DemoCard key={kind} ref={ref} kind={kind} />;
+  return publicKey ? <RealCard key={kind} ref={ref} publicKey={publicKey} amount={amount} kind={kind} /> : <DemoCard key={kind} ref={ref} kind={kind} amount={amount} />;
 });
 
 /** Demo mode while Mercado Pago is not connected: values live only in this component's memory,
     are validated locally, cleared after use and never sent to AYNI or any server. */
-const DemoCard = forwardRef<PaymentFieldsHandle, { kind: "credit" | "debit" }>(function DemoCard({ kind }, ref) {
+const DemoCard = forwardRef<PaymentFieldsHandle, { kind: "credit" | "debit"; amount: number }>(function DemoCard({ kind, amount }, ref) {
   const [num, setNum] = useState("");
   const [name, setName] = useState("");
   const [exp, setExp] = useState("");
   const [cvv, setCvv] = useState("");
   const [inst, setInst] = useState("1");
+  const plan = installmentPlan(amount, Number(inst) || 1);
   useImperativeHandle(ref, () => ({
     async tokenize() {
       const digits = num.replace(/\D/g, "");
@@ -155,9 +158,14 @@ const DemoCard = forwardRef<PaymentFieldsHandle, { kind: "credit" | "debit" }>(f
       {kind === "credit" && <div>
         <Label htmlFor="demo-inst">Cuotas (ejemplo de demostración)</Label>
         <select id="demo-inst" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={inst} onChange={(e) => setInst(e.target.value)}>
-          {["1", "3", "6", "12"].map((n) => <option key={n} value={n}>{n} {n === "1" ? "cuota" : "cuotas"}</option>)}
+          {DEMO_INSTALLMENTS.map((n) => <option key={n} value={String(n)}>{n} {n === 1 ? "cuota" : "cuotas"}</option>)}
         </select>
-        <p className="mt-1 text-xs text-muted-foreground">Con Mercado Pago real, las cuotas dependerán de tu tarjeta.</p>
+        {amount > 0 && <div className="mt-2 rounded-xl border border-border bg-muted/50 p-3">
+          <p className="text-sm font-semibold text-primary">{installmentLabel(plan)}</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Total financiado: {formatPEN(plan.total)}</p>
+          {plan.adjusted && <p className="mt-0.5 text-xs text-muted-foreground">La última cuota es de {formatPEN(plan.lastAmount)} para que la suma de las cuotas coincida con el total.</p>}
+        </div>}
+        <p className="mt-1 text-xs text-muted-foreground">Cálculo demostrativo: se divide el total a pagar (productos + envío) en partes iguales, sin intereses. Con Mercado Pago real, las cuotas y condiciones dependerán de tu tarjeta.</p>
       </div>}
     </div>
   );
