@@ -94,13 +94,14 @@ const locationShape = {
     reference: optionalText(250),
 };
 
-const ubigeoChecks = <T extends z.ZodTypeAny>(schema: T) =>
+type Ubi = { department_code: string; province_code: string; district_code: string };
+const ubigeoChecks = <O extends Ubi, T extends z.ZodType<O, z.ZodTypeDef, unknown>>(schema: T) =>
   schema
-  .refine((a: { province_code: string; department_code: string }) => a.province_code.startsWith(a.department_code), {
+  .refine((a) => a.province_code.startsWith(a.department_code), {
     path: ["province_code"],
     message: "La provincia no pertenece al departamento",
   })
-  .refine((a: { district_code: string; province_code: string }) => a.district_code.startsWith(a.province_code), {
+  .refine((a) => a.district_code.startsWith(a.province_code), {
     path: ["district_code"],
     message: "El distrito no pertenece a la provincia",
   });
