@@ -38,7 +38,7 @@ export function useCart() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("cart_items")
-        .select("id, quantity, product:products(id, name, price, stock, status, main_image_path, material)")
+        .select("id, quantity, product:products(id, name, price, stock, status, main_image_path, material, artisan_id)")
         .order("created_at");
       if (error) throw error;
       return data.filter((c) => c.product);

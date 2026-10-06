@@ -32,7 +32,7 @@ export const Route = createFileRoute("/checkout")({
   ),
 });
 
-const STEPS = ["Dirección", "Pago", "Confirmación"];
+const STEPS = ["Envío", "Pago", "Confirmación"];
 
 function Checkout() {
   const { user } = useAuth();
