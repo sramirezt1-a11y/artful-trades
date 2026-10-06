@@ -50,6 +50,13 @@
       "when": 1791309074438,
       "tag": "0006_artisan_story_social_orders",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1791310304884,
+      "tag": "0007_checkout_cart_shipping_tracking",
+      "breakpoints": true
     }
   ]
 }
