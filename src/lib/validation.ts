@@ -115,6 +115,9 @@ export const workshopSchema = ubigeoChecks(
   }),
 );
 
+/** Optional product sizes: clothing, shoes, or one-size. */
+export const SIZES = ["XS", "S", "M", "L", "XL", "XXL", "Única", "34", "35", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45"] as const;
+
 export const productSchema = z.object({
   name: z.string().trim().min(3, { message: "Mínimo 3 caracteres" }).max(120, { message: "Máximo 120 caracteres" }),
   description: z.string().trim().min(10, { message: "Mínimo 10 caracteres" }).max(2000, { message: "Máximo 2000 caracteres" }),
@@ -127,6 +130,11 @@ export const productSchema = z.object({
     .refine((n) => Math.round(n * 100) === n * 100, { message: "Máximo 2 decimales" }),
   stock: z.coerce.number({ invalid_type_error: "Ingresa el stock" }).int({ message: "Debe ser un número entero" }).min(0, { message: "No puede ser negativo" }).max(100000),
   material: z.string().trim().min(2, { message: "Selecciona un material" }).max(60),
+  size: z
+    .string()
+    .default("")
+    .refine((v) => v === "" || (SIZES as readonly string[]).includes(v), { message: "Talla inválida" })
+    .transform((v) => (v === "" ? null : v)),
   technique: optionalText(80),
   dimensions: optionalText(100),
   weight_kg: z

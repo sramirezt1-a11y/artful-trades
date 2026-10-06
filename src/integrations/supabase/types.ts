@@ -188,6 +188,7 @@ export type Database = {
           material: string
           name: string
           price: number
+          size: string | null
           status: Database["public"]["Enums"]["product_status"]
           stock: number
           subcategory_id: number
@@ -207,6 +208,7 @@ export type Database = {
           material: string
           name: string
           price: number
+          size?: string | null
           status?: Database["public"]["Enums"]["product_status"]
           stock: number
           subcategory_id: number
@@ -226,6 +228,7 @@ export type Database = {
           material?: string
           name?: string
           price?: number
+          size?: string | null
           status?: Database["public"]["Enums"]["product_status"]
           stock?: number
           subcategory_id?: number
