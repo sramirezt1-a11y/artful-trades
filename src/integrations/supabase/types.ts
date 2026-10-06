@@ -92,13 +92,22 @@ export type Database = {
           created_at: string
           department_code: string | null
           district_code: string | null
+          facebook_url: string | null
           id: string
+          inspiration: string | null
+          instagram_url: string | null
           postal_code: string | null
           province_code: string | null
           reference: string | null
+          story: string | null
+          team: string | null
+          tiktok_url: string | null
           user_id: string
           verification_status: string
+          video_url: string | null
+          work_meaning: string | null
           workshop_name: string
+          years_experience: number | null
         }
         Insert: {
           address_line?: string | null
@@ -107,13 +116,22 @@ export type Database = {
           created_at?: string
           department_code?: string | null
           district_code?: string | null
+          facebook_url?: string | null
           id?: string
+          inspiration?: string | null
+          instagram_url?: string | null
           postal_code?: string | null
           province_code?: string | null
           reference?: string | null
+          story?: string | null
+          team?: string | null
+          tiktok_url?: string | null
           user_id: string
           verification_status?: string
+          video_url?: string | null
+          work_meaning?: string | null
           workshop_name: string
+          years_experience?: number | null
         }
         Update: {
           address_line?: string | null
@@ -122,13 +140,22 @@ export type Database = {
           created_at?: string
           department_code?: string | null
           district_code?: string | null
+          facebook_url?: string | null
           id?: string
+          inspiration?: string | null
+          instagram_url?: string | null
           postal_code?: string | null
           province_code?: string | null
           reference?: string | null
+          story?: string | null
+          team?: string | null
+          tiktok_url?: string | null
           user_id?: string
           verification_status?: string
+          video_url?: string | null
+          work_meaning?: string | null
           workshop_name?: string
+          years_experience?: number | null
         }
         Relationships: [
           {
@@ -174,6 +201,112 @@ export type Database = {
           sort_order?: number
         }
         Relationships: []
+      }
+      order_items: {
+        Row: {
+          artisan_id: string
+          created_at: string
+          id: string
+          order_id: string
+          product_id: string | null
+          product_name: string
+          quantity: number
+          unit_price: number
+        }
+        Insert: {
+          artisan_id: string
+          created_at?: string
+          id?: string
+          order_id: string
+          product_id?: string | null
+          product_name: string
+          quantity: number
+          unit_price: number
+        }
+        Update: {
+          artisan_id?: string
+          created_at?: string
+          id?: string
+          order_id?: string
+          product_id?: string | null
+          product_name?: string
+          quantity?: number
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_items_artisan_id_fkey"
+            columns: ["artisan_id"]
+            isOneToOne: false
+            referencedRelation: "artisan_workshops"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "order_items_artisan_id_fkey"
+            columns: ["artisan_id"]
+            isOneToOne: false
+            referencedRelation: "public_artisans"
+            referencedColumns: ["artisan_id"]
+          },
+          {
+            foreignKeyName: "order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          buyer_id: string
+          created_at: string
+          delivery_department_code: string | null
+          delivery_district_code: string | null
+          delivery_province_code: string | null
+          id: string
+          order_number: number
+          status: Database["public"]["Enums"]["order_status"]
+          updated_at: string
+        }
+        Insert: {
+          buyer_id: string
+          created_at?: string
+          delivery_department_code?: string | null
+          delivery_district_code?: string | null
+          delivery_province_code?: string | null
+          id?: string
+          order_number?: never
+          status?: Database["public"]["Enums"]["order_status"]
+          updated_at?: string
+        }
+        Update: {
+          buyer_id?: string
+          created_at?: string
+          delivery_department_code?: string | null
+          delivery_district_code?: string | null
+          delivery_province_code?: string | null
+          id?: string
+          order_number?: never
+          status?: Database["public"]["Enums"]["order_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_buyer_id_fkey"
+            columns: ["buyer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       products: {
         Row: {
@@ -443,15 +576,25 @@ export type Database = {
         Row: {
           artisan_id: string | null
           artisan_name: string | null
+          avatar_path: string | null
           bio: string | null
           department_code: string | null
           department_name: string | null
           district_code: string | null
           district_name: string | null
+          facebook_url: string | null
+          inspiration: string | null
+          instagram_url: string | null
           province_code: string | null
           province_name: string | null
+          story: string | null
+          team: string | null
+          tiktok_url: string | null
           verification_status: string | null
+          video_url: string | null
+          work_meaning: string | null
           workshop_name: string | null
+          years_experience: number | null
         }
         Relationships: [
           {
@@ -486,10 +629,19 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_order_artisan: { Args: { _order_id: string }; Returns: boolean }
+      is_order_buyer: { Args: { _order_id: string }; Returns: boolean }
       set_default_address: { Args: { _address_id: string }; Returns: undefined }
     }
     Enums: {
       app_role: "buyer" | "artisan" | "admin"
+      order_status:
+        | "pending"
+        | "confirmed"
+        | "preparing"
+        | "shipped"
+        | "completed"
+        | "cancelled"
       product_status: "draft" | "published"
     }
     CompositeTypes: {
@@ -619,6 +771,14 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["buyer", "artisan", "admin"],
+      order_status: [
+        "pending",
+        "confirmed",
+        "preparing",
+        "shipped",
+        "completed",
+        "cancelled",
+      ],
       product_status: ["draft", "published"],
     },
   },
