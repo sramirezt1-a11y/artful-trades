@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { CheckCircle2, Circle, CircleDot, Clock } from "lucide-react";
+import { Check, CheckCircle2, Clock } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { OrderTotals } from "@/components/OrderTotals";
@@ -92,20 +92,27 @@ function OrderDetail() {
       {paid && (
         <section className="rounded-2xl border border-border bg-card p-6">
           <h2 className="font-display text-2xl font-semibold text-earth">Seguimiento</h2>
-          <ol className="mt-4 space-y-3">
+          <ol className="mt-6 flex flex-col gap-0 md:flex-row">
             {TRACKING_STEPS.map((s, i) => {
               const done = currentIdx >= 0 && i < currentIdx;
               const now = i === currentIdx;
-              const Icon = done ? CheckCircle2 : now ? CircleDot : Circle;
+              const last = i === TRACKING_STEPS.length - 1;
               return (
-                <li key={s} className="flex items-center gap-3 text-sm">
-                  <Icon className={`h-5 w-5 ${done ? "text-secondary" : now ? "text-primary" : "text-muted-foreground/40"}`} />
-                  <span className={done || now ? "font-medium text-earth" : "text-muted-foreground"}>{orderStatusLabel[s]}</span>
-                  {when.get(s) && <span className="ml-auto text-xs text-muted-foreground">{fmt(when.get(s)!)}</span>}
+                <li key={s} className="relative flex gap-3 pb-6 md:flex-1 md:flex-col md:items-center md:pb-0 md:text-center">
+                  {!last && <span className={`absolute left-[13px] top-7 h-[calc(100%-1.75rem)] w-0.5 md:left-[calc(50%+14px)] md:top-[13px] md:h-0.5 md:w-[calc(100%-28px)] ${done ? "bg-secondary" : "bg-border"}`} />}
+                  <span className={`relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${done ? "bg-secondary text-secondary-foreground" : now ? "bg-primary text-primary-foreground ring-4 ring-primary/20" : "border-2 border-border bg-card text-muted-foreground"}`}>
+                    {done ? <Check className="h-4 w-4" /> : i + 1}
+                  </span>
+                  <span className="md:mt-2">
+                    <span className={`block text-sm ${now ? "font-semibold text-primary" : done ? "font-medium text-earth" : "text-muted-foreground"}`}>{orderStatusLabel[s]}</span>
+                    {when.get(s) && <span className="block text-xs text-muted-foreground">{fmt(when.get(s)!)}</span>}
+                  </span>
                 </li>
               );
             })}
           </ol>
+          <p className="mt-4 text-sm text-muted-foreground">Última actualización: <span className="text-earth">{fmt(events.at(-1)?.created_at ?? o.updated_at)}</span></p>
+          {o.payment_provider === "demo" && <p className="mt-1 text-xs text-muted-foreground">Compra realizada en modo demostración. No se realizó ningún cobro.</p>}
           {o.shipping_eta && <p className="mt-4 text-xs text-muted-foreground">Tiempo estimado de entrega: {o.shipping_eta} desde el envío.</p>}
           {o.tracking_code && <p className="mt-1 text-xs">Código de seguimiento: {o.carrier} {o.tracking_code}</p>}
         </section>
