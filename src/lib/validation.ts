@@ -143,3 +143,33 @@ export const productSchema = z.object({
     .refine((v) => v === "" || (/^\d+(\.\d{1,3})?$/.test(v) && Number(v) > 0), { message: "Peso inválido" })
     .transform((v) => (v === "" ? null : Number(v))),
 });
+
+/** Empty string -> null so optional fields never block saving. */
+const optText = (max: number) =>
+  z.string().trim().max(max, { message: `Máximo ${max} caracteres` }).transform((v) => (v === "" ? null : v));
+
+const optUrl = (re: RegExp, msg: string) =>
+  z
+    .string()
+    .trim()
+    .transform((v) => (v === "" ? null : /^https?:\/\//i.test(v) ? v.replace(/^http:/i, "https:") : `https://${v}`))
+    .refine((v) => v === null || re.test(v), { message: msg });
+
+export const storySchema = z.object({
+  story: optText(3000),
+  years_experience: z
+    .string()
+    .trim()
+    .refine((v) => v === "" || (/^\d{1,3}$/.test(v) && Number(v) <= 100), { message: "Ingresa un número entre 0 y 100" })
+    .transform((v) => (v === "" ? null : Number(v))),
+  team: optText(500),
+  work_meaning: optText(1000),
+  inspiration: optText(1000),
+});
+
+export const presenceSchema = z.object({
+  instagram_url: optUrl(/^https:\/\/(www\.)?instagram\.com\/.+/, "Usa un enlace de instagram.com"),
+  tiktok_url: optUrl(/^https:\/\/(www\.)?tiktok\.com\/.+/, "Usa un enlace de tiktok.com"),
+  facebook_url: optUrl(/^https:\/\/(www\.|m\.)?(facebook|fb)\.com\/.+/, "Usa un enlace de facebook.com"),
+  video_url: optUrl(/^https:\/\/\S+\.\S+/, "Ingresa un enlace de video válido"),
+});

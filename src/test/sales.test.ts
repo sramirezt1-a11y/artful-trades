@@ -1,0 +1,47 @@
+import { describe, expect, it } from "vitest";
+import { periodRange, summarize, type SaleLine } from "@/lib/sales";
+import { presenceSchema, storySchema } from "@/lib/validation";
+
+const l = (o: Partial<SaleLine>): SaleLine => ({ order_id: "a", created_at: "2026-10-03T12:00:00", status: "completed", product_name: "Manta", unit_price: 100, quantity: 1, ...o });
+
+describe("ventas", () => {
+  it("excluye pedidos cancelados", () => {
+    const s = summarize([l({}), l({ order_id: "b", status: "cancelled", unit_price: 500 })]);
+    expect(s.revenue).toBe(100);
+    expect(s.orders).toBe(1);
+  });
+  it("calcula ticket promedio y producto más vendido", () => {
+    const s = summarize([l({ quantity: 2 }), l({ order_id: "b", product_name: "Chullo", unit_price: 50 })]);
+    expect(s.revenue).toBe(250);
+    expect(s.avgTicket).toBe(125);
+    expect(s.topProduct).toEqual({ name: "Manta", units: 2 });
+  });
+  it("filtra por mes anterior", () => {
+    const r = periodRange("last_month", new Date(2026, 9, 6));
+    const s = summarize([l({}), l({ order_id: "b", created_at: "2026-09-15T10:00:00", unit_price: 70 })], r);
+    expect(s.revenue).toBe(70);
+  });
+  it("mes con más ventas", () => {
+    const s = summarize([l({}), l({ order_id: "b", created_at: "2026-09-15T10:00:00", unit_price: 300 })]);
+    expect(s.bestMonth?.longLabel).toBe("Septiembre 2026");
+  });
+});
+
+describe("perfil opcional", () => {
+  it("todas las redes y el video vacíos son válidos", () => {
+    const r = presenceSchema.safeParse({ instagram_url: "", tiktok_url: "", facebook_url: "", video_url: "" });
+    expect(r.success && r.data.instagram_url).toBe(null);
+  });
+  it("acepta solo Instagram sin https", () => {
+    const r = presenceSchema.parse({ instagram_url: "instagram.com/ayni", tiktok_url: "", facebook_url: "", video_url: "" });
+    expect(r.instagram_url).toBe("https://instagram.com/ayni");
+  });
+  it("rechaza un enlace de otra red en Instagram", () => {
+    expect(presenceSchema.safeParse({ instagram_url: "https://tiktok.com/@x", tiktok_url: "", facebook_url: "", video_url: "" }).success).toBe(false);
+  });
+  it("historia vacía es válida y años > 100 no", () => {
+    const empty = { story: "", years_experience: "", team: "", work_meaning: "", inspiration: "" };
+    expect(storySchema.safeParse(empty).success).toBe(true);
+    expect(storySchema.safeParse({ ...empty, years_experience: "150" }).success).toBe(false);
+  });
+});
