@@ -1,0 +1,144 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { CheckCircle2, Circle, CircleDot, Clock } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+import { OrderTotals } from "@/components/OrderTotals";
+import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+import { formatPEN } from "@/lib/catalog";
+import { orderStatusLabel, paymentLabel, TRACKING_STEPS } from "@/lib/orders";
+import { startPayment } from "@/lib/payments.functions";
+
+export const Route = createFileRoute("/mi-cuenta/pedidos/$id")({
+  head: () => ({
+    meta: [
+      { title: "Detalle del pedido — AYNI" },
+      { name: "description", content: "Estado y seguimiento de tu pedido en AYNI." },
+      { property: "og:title", content: "Detalle del pedido — AYNI" },
+      { property: "og:description", content: "Estado y seguimiento de tu pedido en AYNI." },
+    ],
+  }),
+  component: OrderDetail,
+});
+
+const fmt = (d: string) => new Date(d).toLocaleString("es-PE", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+
+function OrderDetail() {
+  const { id } = Route.useParams();
+  const pay = useServerFn(startPayment);
+  const [paying, setPaying] = useState(false);
+  const { data, isLoading } = useQuery({
+    queryKey: ["buyer-order", id],
+    refetchInterval: (q) => (q.state.data?.o.status === "pending" ? 8000 : false),
+    queryFn: async () => {
+      const { data: o, error } = await supabase
+        .from("orders")
+        .select("*, order_items(id, product_name, unit_price, quantity), district:ubigeo_districts!orders_delivery_district_code_fkey(name)")
+        .eq("id", id)
+        .maybeSingle();
+      if (error) throw error;
+      if (!o) return null;
+      const { data: ev } = await supabase.from("order_status_events").select("status, created_at").eq("order_id", id).order("created_at");
+      const loc = o.delivery_district_code
+        ? (await supabase.from("ubigeo_districts").select("name, province:ubigeo_provinces(name, department:ubigeo_departments(name))").eq("code", o.delivery_district_code).maybeSingle()).data
+        : null;
+      return { o, events: ev ?? [], loc };
+    },
+  });
+
+  if (isLoading) return <p className="text-muted-foreground">Cargando…</p>;
+  if (!data) return <p className="text-muted-foreground">Pedido no encontrado.</p>;
+  const { o, events, loc } = data;
+  const when = new Map(events.map((e) => [e.status, e.created_at]));
+  const currentIdx = TRACKING_STEPS.indexOf(o.status as (typeof TRACKING_STEPS)[number]);
+  const paid = o.status !== "pending" && o.status !== "cancelled";
+
+  async function retryPay() {
+    setPaying(true);
+    try {
+      const res = await pay({ data: { orderId: o.id, origin: window.location.origin } });
+      if (res.configured) window.location.href = res.url;
+      else toast.info("El pago en línea aún no está activado en AYNI.");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "No se pudo iniciar el pago");
+    } finally {
+      setPaying(false);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      {paid ? (
+        <div className="rounded-2xl border border-secondary/40 bg-secondary/10 p-6">
+          <CheckCircle2 className="h-8 w-8 text-secondary" />
+          <h1 className="mt-2 font-display text-3xl font-semibold text-earth">¡Compra confirmada!</h1>
+          <p className="text-muted-foreground">Pedido #{o.order_number} · {fmt(o.paid_at ?? o.created_at)}</p>
+        </div>
+      ) : o.status === "pending" ? (
+        <div className="rounded-2xl border border-primary/30 bg-primary/5 p-6">
+          <Clock className="h-8 w-8 text-primary" />
+          <h1 className="mt-2 font-display text-3xl font-semibold text-earth">Pedido #{o.order_number} — esperando pago</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Tu pedido está reservado. Se confirmará en cuanto la pasarela de pago nos avise que el pago fue aprobado.
+          </p>
+          <Button className="mt-4" disabled={paying} onClick={retryPay}>{paying ? "Abriendo…" : "Pagar ahora"}</Button>
+        </div>
+      ) : (
+        <h1 className="font-display text-3xl font-semibold text-earth">Pedido #{o.order_number} — {orderStatusLabel[o.status]}</h1>
+      )}
+
+      {o.status !== "cancelled" && (
+        <section className="rounded-2xl border border-border bg-card p-6">
+          <h2 className="font-display text-2xl font-semibold text-earth">Seguimiento</h2>
+          <ol className="mt-4 space-y-3">
+            {TRACKING_STEPS.map((s, i) => {
+              const done = currentIdx >= 0 && i < currentIdx;
+              const now = i === currentIdx;
+              const Icon = done ? CheckCircle2 : now ? CircleDot : Circle;
+              return (
+                <li key={s} className="flex items-center gap-3 text-sm">
+                  <Icon className={`h-5 w-5 ${done ? "text-secondary" : now ? "text-primary" : "text-muted-foreground/40"}`} />
+                  <span className={done || now ? "font-medium text-earth" : "text-muted-foreground"}>{orderStatusLabel[s]}</span>
+                  {when.get(s) && <span className="ml-auto text-xs text-muted-foreground">{fmt(when.get(s)!)}</span>}
+                </li>
+              );
+            })}
+          </ol>
+          {o.shipping_eta && <p className="mt-4 text-xs text-muted-foreground">Tiempo estimado de entrega: {o.shipping_eta} desde el envío.</p>}
+          {o.tracking_code && <p className="mt-1 text-xs">Código de seguimiento: {o.carrier} {o.tracking_code}</p>}
+        </section>
+      )}
+
+      <div className="grid gap-6 md:grid-cols-2">
+        <section className="rounded-2xl border border-border bg-card p-6">
+          <h2 className="mb-3 font-display text-xl font-semibold text-earth">Productos</h2>
+          <ul className="mb-4 space-y-1 text-sm">
+            {o.order_items.map((i) => (
+              <li key={i.id} className="flex justify-between"><span>{i.product_name} × {i.quantity}</span><span>{formatPEN(Number(i.unit_price) * i.quantity)}</span></li>
+            ))}
+          </ul>
+          <OrderTotals subtotal={Number(o.subtotal)} shipping={Number(o.shipping_cost)} />
+        </section>
+        <section className="space-y-4 rounded-2xl border border-border bg-card p-6 text-sm">
+          <div>
+            <p className="text-xs text-muted-foreground">Dirección de entrega</p>
+            <p className="font-medium">{o.ship_label || "Dirección"}</p>
+            <p>{o.ship_address_line}{o.ship_address_number ? ` ${o.ship_address_number}` : ""}</p>
+            {loc && <p className="text-muted-foreground">{loc.name}, {loc.province?.name}, {loc.province?.department?.name}</p>}
+            {o.ship_reference && <p className="text-xs text-muted-foreground">Ref.: {o.ship_reference}</p>}
+          </div>
+          <div>
+            <p className="text-xs text-muted-foreground">Método de pago</p>
+            <p>{paymentLabel(o.payment_method, o.card_type)}</p>
+          </div>
+          <div className="flex flex-wrap gap-2 pt-2">
+            <Button asChild variant="outline"><Link to="/mi-cuenta/pedidos">Ver todos mis pedidos</Link></Button>
+            <Button asChild variant="ghost"><Link to="/catalogo">Seguir explorando AYNI</Link></Button>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}

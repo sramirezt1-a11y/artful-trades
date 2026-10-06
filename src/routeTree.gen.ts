@@ -23,6 +23,7 @@ import { Route as ArtesanosIdRouteImport } from './routes/artesanos.$id'
 import { Route as MiCuentaIndexRouteImport } from './routes/mi-cuenta.index'
 import { Route as MiCuentaCarritoRouteImport } from './routes/mi-cuenta.carrito'
 import { Route as MiCuentaDireccionesRouteImport } from './routes/mi-cuenta.direcciones'
+import { Route as ProductoIdRouteImport } from './routes/producto.$id'
 import { Route as RegistroIndexRouteImport } from './routes/registro.index'
 import { Route as RegistroArtesanoRouteImport } from './routes/registro.artesano'
 import { Route as RegistroCompradorRouteImport } from './routes/registro.comprador'
@@ -101,6 +102,11 @@ const MiCuentaDireccionesRoute = MiCuentaDireccionesRouteImport.update({
   path: '/direcciones',
   getParentRoute: () => MiCuentaRoute,
 } as any)
+const ProductoIdRoute = ProductoIdRouteImport.update({
+  id: '/producto/$id',
+  path: '/producto/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RegistroIndexRoute = RegistroIndexRouteImport.update({
   id: '/registro/',
   path: '/registro/',
@@ -150,6 +156,7 @@ export interface FileRoutesByFullPath {
   '/artesanos/$id': typeof ArtesanosIdRoute
   '/mi-cuenta/carrito': typeof MiCuentaCarritoRoute
   '/mi-cuenta/direcciones': typeof MiCuentaDireccionesRoute
+  '/producto/$id': typeof ProductoIdRoute
   '/registro/artesano': typeof RegistroArtesanoRoute
   '/registro/comprador': typeof RegistroCompradorRoute
   '/artesano/': typeof ArtesanoIndexRoute
@@ -171,6 +178,7 @@ export interface FileRoutesByTo {
   '/artesanos/$id': typeof ArtesanosIdRoute
   '/mi-cuenta/carrito': typeof MiCuentaCarritoRoute
   '/mi-cuenta/direcciones': typeof MiCuentaDireccionesRoute
+  '/producto/$id': typeof ProductoIdRoute
   '/registro/artesano': typeof RegistroArtesanoRoute
   '/registro/comprador': typeof RegistroCompradorRoute
   '/artesano': typeof ArtesanoIndexRoute
@@ -195,6 +203,7 @@ export interface FileRoutesById {
   '/artesanos/$id': typeof ArtesanosIdRoute
   '/mi-cuenta/carrito': typeof MiCuentaCarritoRoute
   '/mi-cuenta/direcciones': typeof MiCuentaDireccionesRoute
+  '/producto/$id': typeof ProductoIdRoute
   '/registro/artesano': typeof RegistroArtesanoRoute
   '/registro/comprador': typeof RegistroCompradorRoute
   '/artesano/': typeof ArtesanoIndexRoute
@@ -220,6 +229,7 @@ export interface FileRouteTypes {
     | '/artesanos/$id'
     | '/mi-cuenta/carrito'
     | '/mi-cuenta/direcciones'
+    | '/producto/$id'
     | '/registro/artesano'
     | '/registro/comprador'
     | '/artesano/'
@@ -241,6 +251,7 @@ export interface FileRouteTypes {
     | '/artesanos/$id'
     | '/mi-cuenta/carrito'
     | '/mi-cuenta/direcciones'
+    | '/producto/$id'
     | '/registro/artesano'
     | '/registro/comprador'
     | '/artesano'
@@ -264,6 +275,7 @@ export interface FileRouteTypes {
     | '/artesanos/$id'
     | '/mi-cuenta/carrito'
     | '/mi-cuenta/direcciones'
+    | '/producto/$id'
     | '/registro/artesano'
     | '/registro/comprador'
     | '/artesano/'
@@ -282,6 +294,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   MiCuentaRoute: typeof MiCuentaRouteWithChildren
   ArtesanosIdRoute: typeof ArtesanosIdRoute
+  ProductoIdRoute: typeof ProductoIdRoute
   RegistroArtesanoRoute: typeof RegistroArtesanoRoute
   RegistroCompradorRoute: typeof RegistroCompradorRoute
   RegistroIndexRoute: typeof RegistroIndexRoute
@@ -388,6 +401,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MiCuentaDireccionesRouteImport
       parentRoute: typeof MiCuentaRoute
     }
+    '/producto/$id': {
+      id: '/producto/$id'
+      path: '/producto/$id'
+      fullPath: '/producto/$id'
+      preLoaderRoute: typeof ProductoIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/registro/': {
       id: '/registro/'
       path: '/registro'
@@ -489,6 +509,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   MiCuentaRoute: MiCuentaRouteWithChildren,
   ArtesanosIdRoute: ArtesanosIdRoute,
+  ProductoIdRoute: ProductoIdRoute,
   RegistroArtesanoRoute: RegistroArtesanoRoute,
   RegistroCompradorRoute: RegistroCompradorRoute,
   RegistroIndexRoute: RegistroIndexRoute,
