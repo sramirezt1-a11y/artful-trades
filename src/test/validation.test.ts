@@ -99,3 +99,11 @@ describe("ubicación del taller", () => {
     expect(workshopSchema.safeParse({ ...ok, district_code: "081301" }).success).toBe(false);
   });
 });
+
+import { productSchema as ps } from "@/lib/validation";
+describe("talla de producto", () => {
+  const base = { name: "Chompa", description: "Chompa tejida a mano", category_id: "1", subcategory_id: "1", price: "100", stock: "1", material: "Alpaca", technique: "", dimensions: "", weight_kg: "" };
+  it("es opcional (vacío = sin talla)", () => expect(ps.parse({ ...base, size: "" }).size).toBeNull());
+  it("acepta M y 38", () => { expect(ps.parse({ ...base, size: "M" }).size).toBe("M"); expect(ps.parse({ ...base, size: "38" }).size).toBe("38"); });
+  it("rechaza tallas fuera de la lista", () => expect(ps.safeParse({ ...base, size: "46" }).success).toBe(false));
+});
