@@ -52,9 +52,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [load]);
 
   const refreshRoles = useCallback(async () => {
-    const { data } = await supabase.auth.getUser();
-    const r = data.user ? await fetchRoles(data.user.id) : [];
+    const { data } = await supabase.auth.getSession();
+    const r = data.session?.user ? await fetchRoles(data.session.user.id) : [];
+    setSession(data.session);
     setRoles(r);
+    setLoading(false);
     return r;
   }, []);
 

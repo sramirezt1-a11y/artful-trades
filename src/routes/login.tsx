@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
-import { fetchRoles, homeForRoles } from "@/hooks/useAuth";
+import { homeForRoles, useAuth } from "@/hooks/useAuth";
 import { loginSchema } from "@/lib/validation";
 import { AuthCard, Field, translateAuthError } from "@/components/auth-fields";
 
@@ -22,6 +22,7 @@ export const Route = createFileRoute("/login")({
 
 function LoginPage() {
   const navigate = useNavigate();
+  const { refreshRoles } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<Partial<Record<"email" | "password", string>>>({});
@@ -44,7 +45,7 @@ function LoginPage() {
       toast.error(translateAuthError(error?.message ?? "Error al iniciar sesión"));
       return;
     }
-    const roles = await fetchRoles(data.user.id);
+    const roles = await refreshRoles();
     setLoading(false);
     navigate({ to: homeForRoles(roles), replace: true });
   }
