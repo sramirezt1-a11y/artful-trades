@@ -1,12 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Field } from "@/components/auth-fields";
-import { supabase } from "@/integrations/supabase/client";
+import { UbigeoSelects } from "@/components/UbigeoSelects";
 import { addressSchema } from "@/lib/validation";
-import { cn } from "@/lib/utils";
 
 export type AddressValues = {
   label: string;
@@ -41,9 +39,6 @@ export const emptyAddress: AddressValues = {
   reference: "",
 };
 
-const selectCls =
-  "flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
-
 export function AddressForm({
   initial,
   onSubmit,
@@ -57,44 +52,6 @@ export function AddressForm({
 }) {
   const [v, setV] = useState<AddressValues>(initial);
   const [errors, setErrors] = useState<Partial<Record<keyof AddressValues, string>>>({});
-
-  const deps = useQuery({
-    queryKey: ["ubigeo", "departments"],
-    staleTime: Infinity,
-    queryFn: async () => {
-      const { data, error } = await supabase.from("ubigeo_departments").select("code,name").order("name");
-      if (error) throw error;
-      return data;
-    },
-  });
-  const provs = useQuery({
-    queryKey: ["ubigeo", "provinces", v.department_code],
-    enabled: !!v.department_code,
-    staleTime: Infinity,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("ubigeo_provinces")
-        .select("code,name")
-        .eq("department_code", v.department_code)
-        .order("name");
-      if (error) throw error;
-      return data;
-    },
-  });
-  const dists = useQuery({
-    queryKey: ["ubigeo", "districts", v.province_code],
-    enabled: !!v.province_code,
-    staleTime: Infinity,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("ubigeo_districts")
-        .select("code,name")
-        .eq("province_code", v.province_code)
-        .order("name");
-      if (error) throw error;
-      return data;
-    },
-  });
 
   const set = (k: keyof AddressValues) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setV((p) => ({ ...p, [k]: e.target.value }));
@@ -121,62 +78,53 @@ export function AddressForm({
         <Input id="label" placeholder="Casa, Trabajo…" value={v.label} onChange={set("label")} />
       </Field>
       <div className="grid gap-4 sm:grid-cols-3">
-        <Field id="department" label="Departamento *" error={errors.department_code}>
-          <select
-            id="department"
-            className={selectCls}
-            value={v.department_code}
-            onChange={(e) =>
-              setV((p) => ({ ...p, department_code: e.target.value, province_code: "", district_code: "" }))
-            }
-          >
-            <option value="">Selecciona</option>
-            {deps.data?.map((d) => (
-              <option key={d.code} value={d.code}>
-                {d.name}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field id="province" label="Provincia *" error={errors.province_code}>
-          <select
-            id="province"
-            className={selectCls}
-            value={v.province_code}
-            disabled={!v.department_code}
-            onChange={(e) => setV((p) => ({ ...p, province_code: e.target.value, district_code: "" }))}
-          >
-            <option value="">{v.department_code ? "Selecciona" : "Elige un departamento"}</option>
-            {provs.data?.map((d) => (
-              <option key={d.code} value={d.code}>
-                {d.name}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field id="district" label="Distrito *" error={errors.district_code}>
-          <select
-            id="district"
-            className={selectCls}
-            value={v.district_code}
-            disabled={!v.province_code}
-            onChange={(e) => setV((p) => ({ ...p, district_code: e.target.value }))}
-          >
-            <option value="">{v.province_code ? "Selecciona" : "Elige una provincia"}</option>
-            {dists.data?.map((d) => (
-              <option key={d.code} value={d.code}>
-                {d.name}
-              </option>
-            ))}
-          </select>
-        </Field>
+        <UbigeoSelects value={v} errors={errors} onChange={(u) => setV((p) => ({ ...p, ...u }))} />
       </div>
-      <Field id="address_line" label="Dirección / avenida / calle *" error={errors.address_line}>
-        <Input id="address_line" placeholder="Av. España" value={v.address_line} onChange={set("address_line")} />
+      <LocationDetailFields v={v} setV={setV} errors={errors} />
+      <div className="flex justify-end gap-2 pt-2">
+        <Button type="button" variant="outline" onClick={onCancel}>
+          Cancelar
+        </Button>
+        <Button type="submit" disabled={saving}>
+          {saving ? "Guardando…" : "Guardar"}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+type DetailValues = { address_line: string; address_number: string; postal_code: string; reference: string };
+
+/** Street, number, postal code and reference fields shared by buyer addresses and workshop location. */
+export function LocationDetailFields<T extends DetailValues>({
+  v,
+  setV,
+  errors,
+  streetLabel = "Dirección / avenida / calle *",
+}: {
+  v: T;
+  setV: React.Dispatch<React.SetStateAction<T>>;
+  errors: Partial<Record<keyof DetailValues, string | undefined>>;
+  streetLabel?: string;
+}) {
+  return (
+    <>
+      <Field id="address_line" label={streetLabel} error={errors.address_line}>
+        <Input
+          id="address_line"
+          placeholder="Av. España"
+          value={v.address_line}
+          onChange={(e) => setV((p) => ({ ...p, address_line: e.target.value }))}
+        />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="address_number" label="Número / departamento (opcional)" error={errors.address_number}>
-          <Input id="address_number" placeholder="123, Dpto. 402" value={v.address_number} onChange={set("address_number")} />
+          <Input
+            id="address_number"
+            placeholder="123, Dpto. 402"
+            value={v.address_number}
+            onChange={(e) => setV((p) => ({ ...p, address_number: e.target.value }))}
+          />
         </Field>
         <Field id="postal_code" label="Código postal (opcional)" error={errors.postal_code}>
           <Input
@@ -190,16 +138,14 @@ export function AddressForm({
         </Field>
       </div>
       <Field id="reference" label="Referencia (opcional)" error={errors.reference}>
-        <Textarea id="reference" rows={2} placeholder="Frente al parque…" value={v.reference} onChange={set("reference")} />
+        <Textarea
+          id="reference"
+          rows={2}
+          placeholder="Frente al parque…"
+          value={v.reference}
+          onChange={(e) => setV((p) => ({ ...p, reference: e.target.value }))}
+        />
       </Field>
-      <div className={cn("flex justify-end gap-2 pt-2")}>
-        <Button type="button" variant="outline" onClick={onCancel}>
-          Cancelar
-        </Button>
-        <Button type="submit" disabled={saving}>
-          {saving ? "Guardando…" : "Guardar"}
-        </Button>
-      </div>
-    </form>
+    </>
   );
 }
