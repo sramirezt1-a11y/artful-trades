@@ -10,6 +10,7 @@ import { ArtisanAvatar } from "@/components/ArtisanAvatar";
 import { VideoEmbed } from "@/components/ArtisanMedia";
 import { useProfile } from "@/components/ProfileForm";
 import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
 import { useAuth } from "@/hooks/useAuth";
 import { useMyWorkshop } from "@/lib/artisan";
 import { PRODUCT_BUCKET } from "@/lib/catalog";
@@ -44,10 +45,16 @@ export function AvatarCard() {
     await qc.invalidateQueries({ queryKey: ["profile", user?.id] });
   }
 
-  async function onFile(f: File | undefined) {
+  async function onFile(f: File | undefined): Promise<void> {
     if (!f) return;
-    if (!/^image\/(jpeg|png|webp)$/.test(f.type)) return toast.error("Usa una imagen JPG, PNG o WEBP");
-    if (f.size > MAX) return toast.error("La foto no debe superar 5 MB");
+    if (!/^image\/(jpeg|png|webp)$/.test(f.type)) {
+      toast.error("Usa una imagen JPG, PNG o WEBP");
+      return;
+    }
+    if (f.size > MAX) {
+      toast.error("La foto no debe superar 5 MB");
+      return;
+    }
     setBusy(true);
     try {
       const path = `${user!.id}/avatar-${Date.now()}.${f.name.split(".").pop()}`;
@@ -66,7 +73,7 @@ export function AvatarCard() {
   return (
     <Card title="Foto de perfil" hint="Opcional. Aparecerá en tu panel, tu ficha pública y junto a tus productos.">
       <div className="flex flex-wrap items-center gap-5">
-        <ArtisanAvatar path={profile?.avatar_url} name={profile?.full_name} className="h-24 w-24 text-3xl" />
+        <ArtisanAvatar path={profile?.avatar_url ?? null} name={profile?.full_name ?? null} className="h-24 w-24 text-3xl" />
         <div className="flex flex-wrap gap-2">
           <input ref={ref} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => onFile(e.target.files?.[0])} aria-label="Subir foto de perfil" />
           <Button type="button" variant="outline" disabled={busy} onClick={() => ref.current?.click()}>
@@ -103,7 +110,7 @@ function useWorkshopSave(msg: string) {
   const { user } = useAuth();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (payload: Record<string, string | number | null>) => {
+    mutationFn: async (payload: Database["public"]["Tables"]["artisan_workshops"]["Update"]) => {
       const { error } = await supabase.from("artisan_workshops").update(payload).eq("user_id", user!.id);
       if (error) throw error;
     },
@@ -165,11 +172,11 @@ export function StoryCard() {
           </Field>
         ))}
         <Field id="years_experience" label="Años de experiencia" error={errors.years_experience}>
-          <Input id="years_experience" inputMode="numeric" className="max-w-[140px]" value={v.years_experience} onChange={(e) => setV({ ...v, years_experience: e.target.value.replace(/\D/g, "").slice(0, 3) })} />
+          <Input id="years_experience" inputMode="numeric" className="max-w-[140px]" value={v["years_experience"]} onChange={(e) => setV({ ...v, years_experience: e.target.value.replace(/\D/g, "").slice(0, 3) })} />
         </Field>
         {STORY_FIELDS.slice(1).map((f) => (
           <Field key={f.k} id={f.k} label={f.label} error={errors[f.k]}>
-            <Textarea id={f.k} rows={f.rows} placeholder={"ph" in f ? f.ph : undefined} value={v[f.k]} onChange={(e) => setV({ ...v, [f.k]: e.target.value })} />
+            <Textarea id={f.k} rows={f.rows} placeholder={"ph" in f ? (f as { ph: string }).ph : undefined} value={v[f.k]} onChange={(e) => setV({ ...v, [f.k]: e.target.value })} />
           </Field>
         ))}
         <div className="flex justify-end">
@@ -227,8 +234,8 @@ export function PresenceCard() {
       <Card title="Video de presentación" hint="Cuéntale a la comunidad AYNI quién eres, qué haces y qué significa tu trabajo.">
         <Field id="video_url" label="Enlace del video (YouTube, Vimeo, TikTok…) — opcional" error={errors.video_url}>
           <div className="flex gap-2">
-            <Input id="video_url" placeholder="https://youtube.com/watch?v=…" value={v.video_url} onChange={(e) => setV({ ...v, video_url: e.target.value })} />
-            {v.video_url && (
+            <Input id="video_url" placeholder="https://youtube.com/watch?v=…" value={v["video_url"]} onChange={(e) => setV({ ...v, video_url: e.target.value })} />
+            {v["video_url"] && (
               <Button type="button" variant="ghost" onClick={() => setV({ ...v, video_url: "" })} aria-label="Quitar video">
                 <Trash2 className="h-4 w-4" />
               </Button>

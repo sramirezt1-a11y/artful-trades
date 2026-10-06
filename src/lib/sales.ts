@@ -66,7 +66,7 @@ export function summarize(lines: SaleLine[], range?: { start: Date; end: Date })
   locOrders.forEach((s, k) => byLoc.set(k, s.size));
   const top = [...byProduct.entries()].sort((a, b) => b[1] - a[1])[0];
   const months = [...byMonth.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([k, total]) => {
-    const [yy, mm] = k.split("-").map(Number);
+    const [yy = 0, mm = 0] = k.split("-").map(Number);
     return { key: k, label: `${MONTHS[mm].slice(0, 3)} ${yy}`, longLabel: `${MONTHS[mm]} ${yy}`, total };
   });
   const bestMonth = [...months].sort((a, b) => b.total - a.total)[0];

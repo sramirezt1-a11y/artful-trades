@@ -45,7 +45,7 @@ function Pedidos() {
       <h1 className="font-display text-4xl font-semibold text-earth">Mis pedidos</h1>
       <div className="mt-8 space-y-3">
         {[...groups.entries()].map(([id, lines]) => {
-          const f = lines[0];
+          const f = lines[0]!;
           const total = lines.reduce((s, l) => s + Number(l.unit_price) * l.quantity, 0);
           return (
             <div key={id} className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-card p-5">
