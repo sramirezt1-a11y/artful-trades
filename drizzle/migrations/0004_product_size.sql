@@ -1,0 +1,2 @@
+ALTER TABLE public.products ADD COLUMN size text;
+ALTER TABLE public.products ADD CONSTRAINT products_size_check CHECK (size IS NULL OR size IN ('XS','S','M','L','XL','XXL','Única','34','35','36','37','38','39','40','41','42','43','44','45'));
