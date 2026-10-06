@@ -35,7 +35,7 @@ function OrderDetail() {
     queryFn: async () => {
       const { data: o, error } = await supabase
         .from("orders")
-        .select("*, order_items(id, product_name, unit_price, quantity), district:ubigeo_districts!orders_delivery_district_code_fkey(name)")
+        .select("*, order_items(id, product_name, unit_price, quantity)")
         .eq("id", id)
         .maybeSingle();
       if (error) throw error;

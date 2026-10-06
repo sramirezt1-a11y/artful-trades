@@ -5,7 +5,11 @@ import { PanelEmpty } from "@/components/PanelEmpty";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { orderStatusLabel, useMyOrderItems } from "@/lib/artisan";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { useMyOrderItems } from "@/lib/artisan";
+import { ARTISAN_NEXT, orderStatusLabel } from "@/lib/orders";
 import { formatPEN } from "@/lib/catalog";
 
 export const Route = createFileRoute("/artesano/pedidos")({
@@ -25,6 +29,16 @@ const fmtDate = (d: string) => new Date(d).toLocaleDateString("es-PE", { day: "2
 function Pedidos() {
   const { data = [], isLoading } = useMyOrderItems();
   const [open, setOpen] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const qc = useQueryClient();
+  async function advance(orderId: string, status: string) {
+    setBusy(orderId);
+    const { error } = await supabase.rpc("artisan_update_order_status", { _order_id: orderId, _status: status });
+    setBusy(null);
+    if (error) return toast.error("No se pudo actualizar el estado");
+    toast.success(`Pedido marcado como «${orderStatusLabel[status]}»`);
+    qc.invalidateQueries({ queryKey: ["my-order-items"] });
+  }
   if (isLoading) return <p className="text-muted-foreground">Cargando…</p>;
   if (!data.length)
     return (
@@ -58,6 +72,11 @@ function Pedidos() {
               </p>
               <p className="font-semibold text-primary">{formatPEN(total)}</p>
               <Badge variant="outline">{orderStatusLabel[f.status]}</Badge>
+              {ARTISAN_NEXT[f.status] && (
+                <Button size="sm" disabled={busy === id} onClick={() => advance(id, ARTISAN_NEXT[f.status]!)}>
+                  Marcar «{orderStatusLabel[ARTISAN_NEXT[f.status]!]}»
+                </Button>
+              )}
               <Button size="sm" variant="outline" onClick={() => setOpen(id)}>Ver detalle</Button>
             </div>
           );
@@ -73,7 +92,18 @@ function Pedidos() {
               <dl className="grid grid-cols-2 gap-2 text-sm">
                 <dt className="text-muted-foreground">Fecha de compra</dt><dd>{fmtDate(detail[0]!.order_date)}</dd>
                 <dt className="text-muted-foreground">Estado</dt><dd>{orderStatusLabel[detail[0]!.status]}</dd>
-                <dt className="text-muted-foreground">Entrega</dt><dd>{detail[0]!.location ?? "—"}</dd>
+                <dt className="text-muted-foreground">Destino</dt><dd>{detail[0]!.location ?? "—"}</dd>
+                {detail[0]!.status !== "pending" && detail[0]!.order?.recipient_name && (
+                  <>
+                    <dt className="text-muted-foreground">Entregar a</dt>
+                    <dd>{detail[0]!.order.recipient_name} · +51 {detail[0]!.order.recipient_phone}</dd>
+                    <dt className="text-muted-foreground">Dirección</dt>
+                    <dd>
+                      {detail[0]!.order.ship_address_line} {detail[0]!.order.ship_address_number ?? ""}
+                      {detail[0]!.order.ship_reference && <span className="block text-xs text-muted-foreground">Ref.: {detail[0]!.order.ship_reference}</span>}
+                    </dd>
+                  </>
+                )}
               </dl>
               <table className="mt-2 w-full text-sm">
                 <thead className="text-left text-muted-foreground">
