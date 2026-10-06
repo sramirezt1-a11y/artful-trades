@@ -79,9 +79,9 @@ function OrderDetail() {
       ) : o.status === "pending" ? (
         <div className="rounded-2xl border border-primary/30 bg-primary/5 p-6">
           <Clock className="h-8 w-8 text-primary" />
-          <h1 className="mt-2 font-display text-3xl font-semibold text-earth">Pedido #{o.order_number} — esperando pago</h1>
+          <h1 className="mt-2 font-display text-3xl font-semibold text-earth">Pedido #{o.order_number} — Pago pendiente</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Tu pedido está reservado. Se confirmará en cuanto la pasarela de pago nos avise que el pago fue aprobado.
+            Aún no recibimos la confirmación de tu pago. El seguimiento aparecerá cuando Mercado Pago confirme el pago.
           </p>
           <Button className="mt-4" disabled={paying} onClick={retryPay}>{paying ? "Abriendo…" : "Pagar ahora"}</Button>
         </div>
@@ -89,7 +89,7 @@ function OrderDetail() {
         <h1 className="font-display text-3xl font-semibold text-earth">Pedido #{o.order_number} — {orderStatusLabel[o.status]}</h1>
       )}
 
-      {o.status !== "cancelled" && (
+      {paid && (
         <section className="rounded-2xl border border-border bg-card p-6">
           <h2 className="font-display text-2xl font-semibold text-earth">Seguimiento</h2>
           <ol className="mt-4 space-y-3">

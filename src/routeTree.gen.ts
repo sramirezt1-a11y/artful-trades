@@ -22,6 +22,7 @@ import { Route as ArtesanoPedidosRouteImport } from './routes/artesano.pedidos'
 import { Route as ArtesanoTallerRouteImport } from './routes/artesano.taller'
 import { Route as ArtesanoVentasRouteImport } from './routes/artesano.ventas'
 import { Route as ArtesanosIdRouteImport } from './routes/artesanos.$id'
+import { Route as CompraConfirmadaIdRouteImport } from './routes/compra-confirmada.$id'
 import { Route as MiCuentaIndexRouteImport } from './routes/mi-cuenta.index'
 import { Route as MiCuentaCarritoRouteImport } from './routes/mi-cuenta.carrito'
 import { Route as MiCuentaDireccionesRouteImport } from './routes/mi-cuenta.direcciones'
@@ -99,6 +100,11 @@ const ArtesanoVentasRoute = ArtesanoVentasRouteImport.update({
 const ArtesanosIdRoute = ArtesanosIdRouteImport.update({
   id: '/artesanos/$id',
   path: '/artesanos/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompraConfirmadaIdRoute = CompraConfirmadaIdRouteImport.update({
+  id: '/compra-confirmada/$id',
+  path: '/compra-confirmada/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MiCuentaIndexRoute = MiCuentaIndexRouteImport.update({
@@ -180,6 +186,7 @@ export interface FileRoutesByFullPath {
   '/artesano/taller': typeof ArtesanoTallerRoute
   '/artesano/ventas': typeof ArtesanoVentasRoute
   '/artesanos/$id': typeof ArtesanosIdRoute
+  '/compra-confirmada/$id': typeof CompraConfirmadaIdRoute
   '/mi-cuenta/carrito': typeof MiCuentaCarritoRoute
   '/mi-cuenta/direcciones': typeof MiCuentaDireccionesRoute
   '/producto/$id': typeof ProductoIdRoute
@@ -206,6 +213,7 @@ export interface FileRoutesByTo {
   '/artesano/taller': typeof ArtesanoTallerRoute
   '/artesano/ventas': typeof ArtesanoVentasRoute
   '/artesanos/$id': typeof ArtesanosIdRoute
+  '/compra-confirmada/$id': typeof CompraConfirmadaIdRoute
   '/mi-cuenta/carrito': typeof MiCuentaCarritoRoute
   '/mi-cuenta/direcciones': typeof MiCuentaDireccionesRoute
   '/producto/$id': typeof ProductoIdRoute
@@ -235,6 +243,7 @@ export interface FileRoutesById {
   '/artesano/taller': typeof ArtesanoTallerRoute
   '/artesano/ventas': typeof ArtesanoVentasRoute
   '/artesanos/$id': typeof ArtesanosIdRoute
+  '/compra-confirmada/$id': typeof CompraConfirmadaIdRoute
   '/mi-cuenta/carrito': typeof MiCuentaCarritoRoute
   '/mi-cuenta/direcciones': typeof MiCuentaDireccionesRoute
   '/producto/$id': typeof ProductoIdRoute
@@ -265,6 +274,7 @@ export interface FileRouteTypes {
     | '/artesano/taller'
     | '/artesano/ventas'
     | '/artesanos/$id'
+    | '/compra-confirmada/$id'
     | '/mi-cuenta/carrito'
     | '/mi-cuenta/direcciones'
     | '/producto/$id'
@@ -291,6 +301,7 @@ export interface FileRouteTypes {
     | '/artesano/taller'
     | '/artesano/ventas'
     | '/artesanos/$id'
+    | '/compra-confirmada/$id'
     | '/mi-cuenta/carrito'
     | '/mi-cuenta/direcciones'
     | '/producto/$id'
@@ -319,6 +330,7 @@ export interface FileRouteTypes {
     | '/artesano/taller'
     | '/artesano/ventas'
     | '/artesanos/$id'
+    | '/compra-confirmada/$id'
     | '/mi-cuenta/carrito'
     | '/mi-cuenta/direcciones'
     | '/producto/$id'
@@ -344,6 +356,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   MiCuentaRoute: typeof MiCuentaRouteWithChildren
   ArtesanosIdRoute: typeof ArtesanosIdRoute
+  CompraConfirmadaIdRoute: typeof CompraConfirmadaIdRoute
   ProductoIdRoute: typeof ProductoIdRoute
   RegistroArtesanoRoute: typeof RegistroArtesanoRoute
   RegistroCompradorRoute: typeof RegistroCompradorRoute
@@ -442,6 +455,13 @@ declare module '@tanstack/react-router' {
       path: '/artesanos/$id'
       fullPath: '/artesanos/$id'
       preLoaderRoute: typeof ArtesanosIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compra-confirmada/$id': {
+      id: '/compra-confirmada/$id'
+      path: '/compra-confirmada/$id'
+      fullPath: '/compra-confirmada/$id'
+      preLoaderRoute: typeof CompraConfirmadaIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mi-cuenta/': {
@@ -593,6 +613,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   MiCuentaRoute: MiCuentaRouteWithChildren,
   ArtesanosIdRoute: ArtesanosIdRoute,
+  CompraConfirmadaIdRoute: CompraConfirmadaIdRoute,
   ProductoIdRoute: ProductoIdRoute,
   RegistroArtesanoRoute: RegistroArtesanoRoute,
   RegistroCompradorRoute: RegistroCompradorRoute,

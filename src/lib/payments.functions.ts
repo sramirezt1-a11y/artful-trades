@@ -53,3 +53,75 @@ export const startPayment = createServerFn({ method: "POST" })
     const pref = (await res.json()) as { id: string; init_point: string };
     return { configured: true as const, url: pref.init_point };
   });
+
+/** Public (browser-safe) Mercado Pago key; payments are only offered when both keys exist. */
+export const getPaymentConfig = createServerFn({ method: "GET" }).handler(async () => {
+  const publicKey = process.env["MERCADOPAGO_PUBLIC_KEY"] ?? null;
+  const ready = !!publicKey && !!process.env["MERCADOPAGO_ACCESS_TOKEN"];
+  return { ready, publicKey: ready ? publicKey : null };
+});
+
+/**
+ * Charges one of the caller's pending orders with a one-time token produced by Mercado Pago's
+ * secure card fields or Yape SDK. AYNI only receives that token — never card numbers, CVV or
+ * Yape codes. The amount always comes from the order in the database; the order is marked paid
+ * only when Mercado Pago itself answers "approved".
+ */
+export const payOrder = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z
+      .object({
+        orderId: z.string().uuid(),
+        token: z.string().min(1).max(200),
+        paymentMethodId: z.string().min(1).max(50),
+        issuerId: z.string().max(50).optional(),
+        installments: z.number().int().min(1).max(48),
+        identification: z.object({ type: z.string().max(20), number: z.string().max(30) }).optional(),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const token = process.env["MERCADOPAGO_ACCESS_TOKEN"];
+    if (!token) throw new Error("El pago en línea aún no está activado en AYNI.");
+    const { data: order, error } = await context.supabase
+      .from("orders")
+      .select("id, order_number, status, buyer_id, total")
+      .eq("id", data.orderId)
+      .single();
+    if (error || !order || order.buyer_id !== context.userId) throw new Error("Pedido no encontrado");
+    if (order.status !== "pending") return { status: "approved" as const };
+    const email = (context.claims as { email?: string }).email;
+
+    const res = await fetch("https://api.mercadopago.com/v1/payments", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        "X-Idempotency-Key": `${order.id}-${data.token}`,
+      },
+      body: JSON.stringify({
+        transaction_amount: Number(order.total),
+        token: data.token,
+        description: `Pedido AYNI #${order.order_number}`,
+        installments: data.installments,
+        payment_method_id: data.paymentMethodId,
+        ...(data.issuerId ? { issuer_id: data.issuerId } : {}),
+        external_reference: order.id,
+        payer: { email, ...(data.identification?.number ? { identification: data.identification } : {}) },
+      }),
+    });
+    const pay = (await res.json()) as { id?: number; status?: string; status_detail?: string; transaction_amount?: number; currency_id?: string };
+    if (!res.ok || !pay.id) {
+      console.error("Mercado Pago payment error", res.status, pay);
+      return { status: "rejected" as const, detail: pay.status_detail ?? "error" };
+    }
+    if (pay.status === "approved" && pay.currency_id === "PEN" && Number(pay.transaction_amount) + 0.001 >= Number(order.total)) {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { error: e } = await supabaseAdmin.rpc("mark_order_paid", { _order_id: order.id, _provider: "mercadopago", _payment_id: String(pay.id) });
+      if (e) throw new Error("Pago aprobado, pero no se pudo actualizar el pedido. Contáctanos.");
+      return { status: "approved" as const };
+    }
+    if (pay.status === "in_process" || pay.status === "pending") return { status: "in_process" as const };
+    return { status: "rejected" as const, detail: pay.status_detail ?? pay.status ?? "rejected" };
+  });
