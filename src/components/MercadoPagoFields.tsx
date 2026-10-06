@@ -49,8 +49,8 @@ function loadSdk() {
 
 const CARD_ID = "ayni-mp-card";
 
-const RealCard = forwardRef<PaymentFieldsHandle, { publicKey: string; amount: number }>(function RealCard(
-  { publicKey, amount },
+const RealCard = forwardRef<PaymentFieldsHandle, { publicKey: string; amount: number; kind: "credit" | "debit" }>(function RealCard(
+  { publicKey, amount, kind },
   ref,
 ) {
   const ctrl = useRef<Awaited<ReturnType<ReturnType<MPInstance["bricks"]>["create"]>> | null>(null);
@@ -64,7 +64,7 @@ const RealCard = forwardRef<PaymentFieldsHandle, { publicKey: string; amount: nu
         const mp = new window.MercadoPago!(publicKey, { locale: "es-PE" });
         const c = await mp.bricks().create("cardPayment", CARD_ID, {
           initialization: { amount },
-          customization: { visual: { hidePaymentButton: true, style: { theme: "default" } }, paymentMethods: { maxInstallments: 12 } },
+          customization: { visual: { hidePaymentButton: true, style: { theme: "default" } }, paymentMethods: { maxInstallments: kind === "credit" ? 12 : 1, types: { included: [kind === "credit" ? "credit_card" : "debit_card"] } } },
           callbacks: { onReady: () => !cancelled && setState("ready"), onSubmit: async () => {}, onError: () => {} },
         });
         if (cancelled) c.unmount();
@@ -76,7 +76,7 @@ const RealCard = forwardRef<PaymentFieldsHandle, { publicKey: string; amount: nu
       ctrl.current?.unmount();
       ctrl.current = null;
     };
-  }, [publicKey, amount]);
+  }, [publicKey, amount, kind]);
 
   useImperativeHandle(ref, () => ({
     async tokenize() {
@@ -89,7 +89,7 @@ const RealCard = forwardRef<PaymentFieldsHandle, { publicKey: string; amount: nu
         issuerId: f.issuer_id ? String(f.issuer_id) : undefined,
         installments: Number(f.installments) || 1,
         identification: f.payer?.identification,
-        cardType: f.payment_method_id.startsWith("deb") ? "debit" : "credit",
+        cardType: kind,
       };
     },
   }));
@@ -103,13 +103,13 @@ const RealCard = forwardRef<PaymentFieldsHandle, { publicKey: string; amount: nu
   );
 });
 
-export const CardFields = forwardRef<PaymentFieldsHandle, { publicKey: string | null; amount: number }>(function CardFields({ publicKey, amount }, ref) {
-  return publicKey ? <RealCard ref={ref} publicKey={publicKey} amount={amount} /> : <DemoCard ref={ref} />;
+export const CardFields = forwardRef<PaymentFieldsHandle, { publicKey: string | null; amount: number; kind: "credit" | "debit" }>(function CardFields({ publicKey, amount, kind }, ref) {
+  return publicKey ? <RealCard key={kind} ref={ref} publicKey={publicKey} amount={amount} kind={kind} /> : <DemoCard key={kind} ref={ref} kind={kind} />;
 });
 
 /** Demo mode while Mercado Pago is not connected: values live only in this component's memory,
     are validated locally, cleared after use and never sent to AYNI or any server. */
-const DemoCard = forwardRef<PaymentFieldsHandle>(function DemoCard(_p, ref) {
+const DemoCard = forwardRef<PaymentFieldsHandle, { kind: "credit" | "debit" }>(function DemoCard({ kind }, ref) {
   const [num, setNum] = useState("");
   const [name, setName] = useState("");
   const [exp, setExp] = useState("");
@@ -124,7 +124,7 @@ const DemoCard = forwardRef<PaymentFieldsHandle>(function DemoCard(_p, ref) {
       const now = new Date();
       if (!m || +m[1]! < 1 || +m[1]! > 12 || new Date(2000 + +m[2]!, +m[1]!, 0) < now) throw new Error("Fecha de vencimiento no válida");
       if (!/^\d{3,4}$/.test(cvv)) throw new Error("CVV no válido");
-      const res = { token: "demo", paymentMethodId: "demo-card", installments: Number(inst), cardType: "credit" as const };
+      const res = { token: "demo", paymentMethodId: "demo-card", installments: kind === "credit" ? Number(inst) : 1, cardType: kind };
       setNum(""); setCvv(""); setExp(""); setName("");
       return res;
     },
@@ -132,7 +132,7 @@ const DemoCard = forwardRef<PaymentFieldsHandle>(function DemoCard(_p, ref) {
   return (
     <div className="space-y-3">
       <p className="rounded-xl border border-dashed border-primary/40 bg-primary/5 p-3 text-xs text-muted-foreground">
-        Modo demostración. Usa la tarjeta de prueba <b>5031 7557 3453 0604</b>, vencimiento <b>11/30</b>, CVV <b>123</b>. No ingreses una tarjeta real.
+        Modo demostración. Usa la tarjeta de prueba <b>{kind === "credit" ? "5031 7557 3453 0604" : "4009 1753 3280 6176"}</b>, vencimiento <b>11/30</b>, CVV <b>123</b>. No ingreses una tarjeta real. El pago real se procesará con Mercado Pago cuando se conecte.
       </p>
       <div>
         <Label htmlFor="demo-num">Número de tarjeta</Label>
@@ -152,13 +152,13 @@ const DemoCard = forwardRef<PaymentFieldsHandle>(function DemoCard(_p, ref) {
           <Input id="demo-cvv" type="password" autoComplete="off" inputMode="numeric" placeholder="123" value={cvv} onChange={(e) => setCvv(e.target.value.replace(/\D/g, "").slice(0, 4))} />
         </div>
       </div>
-      <div>
+      {kind === "credit" && <div>
         <Label htmlFor="demo-inst">Cuotas (ejemplo de demostración)</Label>
         <select id="demo-inst" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={inst} onChange={(e) => setInst(e.target.value)}>
           {["1", "3", "6", "12"].map((n) => <option key={n} value={n}>{n} {n === "1" ? "cuota" : "cuotas"}</option>)}
         </select>
         <p className="mt-1 text-xs text-muted-foreground">Con Mercado Pago real, las cuotas dependerán de tu tarjeta.</p>
-      </div>
+      </div>}
     </div>
   );
 });
@@ -198,7 +198,7 @@ export const YapeFields = forwardRef<PaymentFieldsHandle, { publicKey: string | 
     <fieldset className="space-y-3">
       {!publicKey && (
         <p className="rounded-xl border border-dashed border-primary/40 bg-primary/5 p-3 text-xs text-muted-foreground">
-          Modo demostración. Usa un celular de prueba como <b>911111111</b> y el código <b>123456</b>.
+          Modo demostración. Usa un celular de prueba como <b>911111111</b> y el código <b>123456</b>. El pago real se procesará con Mercado Pago cuando se conecte.
         </p>
       )}
       <div>

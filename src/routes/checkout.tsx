@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { CreditCard, Lock, Plus, Smartphone } from "lucide-react";
+import { CreditCard, Lock, Plus, Smartphone, Wallet } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AddressForm, emptyAddress, type AddressPayload } from "@/components/AddressForm";
@@ -50,7 +50,7 @@ function Checkout() {
   const { data: items = [], isLoading } = useCart();
   const { data: addresses = [] } = useMyAddresses();
   const [addressId, setAddressId] = useState<string | null>(null);
-  const [method, setMethod] = useState<"card" | "yape">("card");
+  const [method, setMethod] = useState<"credit" | "debit" | "yape">("credit");
   const [adding, setAdding] = useState(false);
   const [savingAddr, setSavingAddr] = useState(false);
   const [placing, setPlacing] = useState(false);
@@ -119,8 +119,8 @@ function Checkout() {
         // Internal "pending payment" order: needed by the gateway, never shown as a tracked order here.
         const { data, error } = await supabase.rpc("create_order", {
           _address_id: addressId!,
-          _payment_method: method,
-          ...(method === "card" ? { _card_type: t.cardType ?? "credit" } : {}),
+          _payment_method: method === "yape" ? "yape" : "card",
+          ...(method !== "yape" ? { _card_type: method } : {}),
         });
         if (error) throw new Error(error.message);
         id = data;
@@ -147,8 +147,9 @@ function Checkout() {
   }
 
   const methods = [
-    { k: "card", label: "Tarjeta de crédito o débito", Icon: CreditCard },
-    { k: "yape", label: "Yape", Icon: Smartphone },
+    { k: "credit", label: "Tarjeta de crédito", hint: "Paga en cuotas", Icon: CreditCard },
+    { k: "debit", label: "Tarjeta de débito", hint: "Pago en una sola vez", Icon: Wallet },
+    { k: "yape", label: "Yape", hint: "Con tu celular", Icon: Smartphone },
   ] as const;
   const box = "rounded-2xl border border-border bg-card p-6";
 
@@ -203,18 +204,22 @@ function Checkout() {
 
           <section className={box}>
             <h2 className="font-display text-2xl font-semibold text-earth">3. Método de pago</h2>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              {methods.map(({ k, label, Icon }) => (
-                <label key={k} className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 ${method === k ? "border-primary bg-primary/5" : "border-border"}`}>
-                  <input type="radio" name="method" className="accent-[var(--primary)]" checked={method === k} disabled={placing} onChange={() => { setMethod(k); setPayError(null); }} />
-                  <Icon className="h-5 w-5 text-primary" />
-                  <span className="text-sm font-medium">{label}</span>
+            <p className="mt-1 text-sm text-muted-foreground">¿Cómo quieres pagar? Elige una opción.</p>
+            <div role="radiogroup" className="mt-4 grid gap-3 sm:grid-cols-3">
+              {methods.map(({ k, label, hint, Icon }) => (
+                <label key={k} className={`flex cursor-pointer items-center gap-3 rounded-xl border-2 p-4 transition-colors sm:flex-col sm:items-start sm:gap-2 ${method === k ? "border-primary bg-primary/10 shadow-sm" : "border-border hover:border-primary/40"}`}>
+                  <input type="radio" name="method" className="sr-only" checked={method === k} disabled={placing} onChange={() => { setMethod(k); setPayError(null); }} />
+                  <Icon className={`h-6 w-6 shrink-0 ${method === k ? "text-primary" : "text-muted-foreground"}`} />
+                  <span className="min-w-0">
+                    <span className={`block text-sm font-semibold ${method === k ? "text-primary" : "text-earth"}`}>{label}</span>
+                    <span className="block text-xs text-muted-foreground">{hint}</span>
+                  </span>
                 </label>
               ))}
             </div>
             <div className="mt-5">
-              {method === "card" ? (
-                <CardFields ref={fields} publicKey={config.data?.publicKey ?? null} amount={view?.total ?? 0} />
+              {method !== "yape" ? (
+                <CardFields ref={fields} kind={method} publicKey={config.data?.publicKey ?? null} amount={view?.total ?? 0} />
               ) : (
                 <YapeFields ref={fields} publicKey={config.data?.publicKey ?? null} />
               )}
@@ -244,7 +249,7 @@ function Checkout() {
         <DialogContent>
           <DialogHeader><DialogTitle className="font-display text-2xl">Prueba completada</DialogTitle></DialogHeader>
           <p className="text-sm text-muted-foreground">
-            Los datos de {demoDone?.method === "yape" ? "Yape" : `la tarjeta (${demoDone?.installments} ${demoDone?.installments === 1 ? "cuota" : "cuotas"})`} tienen un formato válido.
+            Los datos de {demoDone?.method === "yape" ? "Yape" : demoDone?.method === "debit" ? "la tarjeta de débito" : `la tarjeta de crédito (${demoDone?.installments} ${demoDone?.installments === 1 ? "cuota" : "cuotas"})`} tienen un formato válido.
             Esto fue una demostración: no se realizó ningún cobro, no se creó ningún pedido y no se guardó ningún dato. Tu carrito sigue igual.
           </p>
           <p className="text-sm">Total que se cobraría: <b>{view ? formatPEN(view.total) : ""}</b></p>
