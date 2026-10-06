@@ -64,8 +64,16 @@ function MisPedidos() {
               <p className="truncate text-xs text-muted-foreground">{o.ship_address_line}</p>
             </div>
             <p className="font-semibold text-primary">{formatPEN(Number(o.total))}</p>
-            <Badge variant={o.status === "pending" ? "outline" : "secondary"}>{orderStatusLabel[o.status]}</Badge>
-            <Button asChild size="sm" variant="outline"><Link to="/mi-cuenta/pedidos/$id" params={{ id: o.id }}>Ver pedido</Link></Button>
+            {o.status === "pending" ? (
+              <Badge variant="outline">Pago pendiente</Badge>
+            ) : o.status === "cancelled" ? (
+              <Badge variant="outline">{orderStatusLabel[o.status]}</Badge>
+            ) : (
+              <Badge variant="secondary">Compra confirmada · {orderStatusLabel[o.status]}</Badge>
+            )}
+            <Button asChild size="sm" variant="outline">
+              <Link to="/mi-cuenta/pedidos/$id" params={{ id: o.id }}>{o.status === "pending" || o.status === "cancelled" ? "Ver pedido" : "Ver seguimiento"}</Link>
+            </Button>
           </div>
         ))}
       </div>
