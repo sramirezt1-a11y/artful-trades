@@ -54,8 +54,10 @@ function Confirmed() {
     <main className="mx-auto max-w-2xl px-4 py-12">
       <div className="text-center">
         {confirmed ? <CheckCircle2 className="mx-auto h-14 w-14 text-secondary" /> : <Clock className="mx-auto h-14 w-14 text-primary" />}
-        <h1 className="mt-3 font-display text-4xl font-semibold text-earth">{confirmed ? "¡Compra confirmada!" : "Pago pendiente"}</h1>
-        <p className="mt-1 text-muted-foreground">Pedido #{o.order_number}</p>
+        <h1 className="mt-3 font-display text-4xl font-semibold text-earth">{confirmed ? "¡Compra realizada!" : "Pago pendiente"}</h1>
+        {confirmed && <p className="mt-1 text-lg text-earth">Tu pedido ha sido confirmado.</p>}
+        <p className="mt-1 text-muted-foreground">Pedido #{o.order_number} · {new Date(o.paid_at ?? o.created_at).toLocaleString("es-PE", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</p>
+        {o.payment_provider === "demo" && <p className="mx-auto mt-3 max-w-md rounded-xl bg-muted p-3 text-sm text-muted-foreground">Esta compra se realizó en modo demostración. No se realizó ningún cobro.</p>}
       </div>
       <section className="mt-8 space-y-5 rounded-2xl border border-border bg-card p-6">
         <ul className="divide-y divide-border text-sm">
@@ -79,8 +81,9 @@ function Confirmed() {
           </div>
         </div>
       </section>
-      <div className="mt-6 text-center">
-        <Button asChild size="lg"><Link to="/mi-cuenta/pedidos/$id" params={{ id: o.id }}>Ver mi pedido</Link></Button>
+      <div className="mt-6 flex flex-wrap justify-center gap-3">
+        <Button asChild size="lg"><Link to="/mi-cuenta/pedidos/$id" params={{ id: o.id }}>Ver seguimiento</Link></Button>
+        <Button asChild size="lg" variant="outline"><Link to="/catalogo">Seguir explorando AYNI</Link></Button>
       </div>
     </main>
   );

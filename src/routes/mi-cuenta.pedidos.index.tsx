@@ -72,7 +72,7 @@ function MisPedidos() {
               <Badge variant="secondary">Compra confirmada · {orderStatusLabel[o.status]}</Badge>
             )}
             <Button asChild size="sm" variant="outline">
-              <Link to="/mi-cuenta/pedidos/$id" params={{ id: o.id }}>{o.status === "pending" || o.status === "cancelled" ? "Ver pedido" : "Ver seguimiento"}</Link>
+              <Link to="/mi-cuenta/pedidos/$id" params={{ id: o.id }}>Ver pedido</Link>
             </Button>
           </div>
         ))}
