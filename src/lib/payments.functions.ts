@@ -125,3 +125,22 @@ export const payOrder = createServerFn({ method: "POST" })
     if (pay.status === "in_process" || pay.status === "pending") return { status: "in_process" as const };
     return { status: "rejected" as const, detail: pay.status_detail ?? pay.status ?? "rejected" };
   });
+
+/**
+ * DEMO mode only (no Mercado Pago keys configured): confirms one of the caller's pending orders
+ * without charging anything. Disabled automatically once the real gateway is configured.
+ * Receives no card or Yape data at all.
+ */
+export const payOrderDemo = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ orderId: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    if (process.env["MERCADOPAGO_ACCESS_TOKEN"]) throw new Error("El modo demostración está desactivado.");
+    const { data: order, error } = await context.supabase.from("orders").select("id, status, buyer_id").eq("id", data.orderId).single();
+    if (error || !order || order.buyer_id !== context.userId) throw new Error("Pedido no encontrado");
+    if (order.status !== "pending") return { status: "approved" as const };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error: e } = await supabaseAdmin.rpc("mark_order_paid", { _order_id: order.id, _provider: "demo", _payment_id: `demo-${order.id}` });
+    if (e) throw new Error("No se pudo confirmar el pedido demo.");
+    return { status: "approved" as const };
+  });

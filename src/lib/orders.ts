@@ -25,6 +25,14 @@ export const ARTISAN_NEXT: Record<string, string> = {
   received: "preparing",
   preparing: "ready",
   ready: "shipped",
+  shipped: "in_transit",
+  in_transit: "delivered",
+};
+
+/** Later statuses an artisan may jump to (forward only, never back). */
+export const artisanNextOptions = (status: string): string[] => {
+  const i = TRACKING_STEPS.indexOf(status as (typeof TRACKING_STEPS)[number]);
+  return i < 0 ? [] : TRACKING_STEPS.slice(i + 1);
 };
 
 export const paymentLabel = (method?: string | null, card?: string | null) =>

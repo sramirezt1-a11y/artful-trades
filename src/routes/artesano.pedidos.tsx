@@ -9,7 +9,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useMyOrderItems } from "@/lib/artisan";
-import { ARTISAN_NEXT, orderStatusLabel } from "@/lib/orders";
+import { artisanNextOptions, orderStatusLabel } from "@/lib/orders";
 import { formatPEN } from "@/lib/catalog";
 
 export const Route = createFileRoute("/artesano/pedidos")({
@@ -75,10 +75,17 @@ function Pedidos() {
               </p>
               <p className="font-semibold text-primary">{formatPEN(total)}</p>
               <Badge variant="outline">{orderStatusLabel[f.status]}</Badge>
-              {ARTISAN_NEXT[f.status] && (
-                <Button size="sm" disabled={busy === id} onClick={() => advance(id, ARTISAN_NEXT[f.status]!)}>
-                  Marcar «{orderStatusLabel[ARTISAN_NEXT[f.status]!]}»
-                </Button>
+              {artisanNextOptions(f.status).length > 0 && (
+                <select
+                  aria-label="Actualizar estado"
+                  className="h-9 rounded-md border border-input bg-background px-2 text-sm"
+                  disabled={busy === id}
+                  value=""
+                  onChange={(e) => e.target.value && advance(id, e.target.value)}
+                >
+                  <option value="">Actualizar estado</option>
+                  {artisanNextOptions(f.status).map((s) => <option key={s} value={s}>{orderStatusLabel[s]}</option>)}
+                </select>
               )}
               <Button size="sm" variant="outline" onClick={() => setOpen(id)}>Ver detalle</Button>
             </div>

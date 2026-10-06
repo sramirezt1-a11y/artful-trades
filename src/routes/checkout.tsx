@@ -14,7 +14,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { formatPEN, useImageUrls } from "@/lib/catalog";
 import { CardFields, YapeFields, type PaymentFieldsHandle } from "@/components/MercadoPagoFields";
 import { useCart, useMyAddresses, useQuote } from "@/lib/orders";
-import { getPaymentConfig, payOrder } from "@/lib/payments.functions";
+import { getPaymentConfig, payOrder, payOrderDemo } from "@/lib/payments.functions";
 
 export const Route = createFileRoute("/checkout")({
   ssr: false,
@@ -46,6 +46,7 @@ function Checkout() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const pay = useServerFn(payOrder);
+  const payDemo = useServerFn(payOrderDemo);
   const config = useQuery({ queryKey: ["mp-config"], queryFn: () => getPaymentConfig(), staleTime: Infinity });
   const { data: items = [], isLoading } = useCart();
   const { data: addresses = [] } = useMyAddresses();
@@ -57,7 +58,6 @@ function Checkout() {
   const [orderId, setOrderId] = useState<string | null>(null);
   const [snap, setSnap] = useState<Snapshot | null>(null);
   const [payError, setPayError] = useState<string | null>(null);
-  const [demoDone, setDemoDone] = useState<{ method: string; installments: number } | null>(null);
   const fields = useRef<PaymentFieldsHandle>(null);
 
   useEffect(() => {
@@ -109,11 +109,6 @@ function Checkout() {
     setPlacing(true);
     try {
       const t = await fields.current!.tokenize();
-      if (!ready) {
-        // Demo mode: nothing is sent, no order is created and nothing is marked as paid.
-        setDemoDone({ method, installments: t.installments });
-        return;
-      }
       let id = orderId;
       if (!id) {
         // Internal "pending payment" order: needed by the gateway, never shown as a tracked order here.
@@ -127,6 +122,13 @@ function Checkout() {
         setSnap(live);
         setOrderId(id);
         qc.invalidateQueries({ queryKey: ["cart", user?.id] });
+      }
+      if (!ready) {
+        // Demo mode: no charge and no card/Yape data sent; the order is confirmed for testing.
+        await payDemo({ data: { orderId: id! } });
+        qc.invalidateQueries({ queryKey: ["buyer-orders"] });
+        navigate({ to: "/compra-confirmada/$id", params: { id: id! }, replace: true });
+        return;
       }
       const { cardType: _c, ...payload } = t;
       const res = await pay({ data: { orderId: id!, ...payload } });
@@ -229,7 +231,7 @@ function Checkout() {
             </p>
             {!config.isLoading && !ready && (
               <p className="mt-3 rounded-xl bg-muted p-3 text-sm text-muted-foreground">
-                El pago real aún no está activado en AYNI. Puedes probar el formulario en modo demostración: no se cobra, no se crea ningún pedido y no se guarda ningún dato.
+                El pago real aún no está activado en AYNI. Puedes probar el formulario en modo demostración: tu pedido se crea de verdad, pero no se realiza ningún cobro ni se guardan datos de tarjeta o Yape.
               </p>
             )}
           </section>
@@ -240,22 +242,10 @@ function Checkout() {
           <OrderTotals subtotal={view?.subtotal ?? viewItems.reduce((s, i) => s + i.price * i.qty, 0)} shipping={view ? view.shipping : null} />
           {payError && <p className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{payError}</p>}
           <Button size="lg" className="w-full" disabled={placing || !view || !addressId || config.isLoading} onClick={confirmAndPay}>
-            {placing ? "Procesando pago…" : `${ready ? "Confirmar y pagar" : "Probar pago (demo)"} ${view ? formatPEN(view.total) : ""}`}
+            {placing ? "Procesando pago…" : `Confirmar y pagar ${view ? formatPEN(view.total) : ""}`}
           </Button>
         </aside>
       </div>
-
-      <Dialog open={!!demoDone} onOpenChange={(o) => !o && setDemoDone(null)}>
-        <DialogContent>
-          <DialogHeader><DialogTitle className="font-display text-2xl">Prueba completada</DialogTitle></DialogHeader>
-          <p className="text-sm text-muted-foreground">
-            Los datos de {demoDone?.method === "yape" ? "Yape" : demoDone?.method === "debit" ? "la tarjeta de débito" : `la tarjeta de crédito (${demoDone?.installments} ${demoDone?.installments === 1 ? "cuota" : "cuotas"})`} tienen un formato válido.
-            Esto fue una demostración: no se realizó ningún cobro, no se creó ningún pedido y no se guardó ningún dato. Tu carrito sigue igual.
-          </p>
-          <p className="text-sm">Total que se cobraría: <b>{view ? formatPEN(view.total) : ""}</b></p>
-          <Button onClick={() => setDemoDone(null)}>Entendido</Button>
-        </DialogContent>
-      </Dialog>
 
       <Dialog open={adding} onOpenChange={setAdding}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
