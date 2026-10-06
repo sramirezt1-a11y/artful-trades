@@ -52,14 +52,7 @@ export function locationText(w: {
   return `${w.district.name}, ${w.province?.name}, ${w.province?.department?.name}`;
 }
 
-export const orderStatusLabel: Record<string, string> = {
-  pending: "Pendiente",
-  confirmed: "Confirmado",
-  preparing: "En preparación",
-  shipped: "Enviado",
-  completed: "Completado",
-  cancelled: "Cancelado",
-};
+export { orderStatusLabel } from "@/lib/orders";
 
 /** Real order lines for the signed-in artisan (RLS limits rows to their own items). */
 export function useMyOrderItems() {

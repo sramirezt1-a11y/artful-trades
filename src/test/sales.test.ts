@@ -10,6 +10,9 @@ describe("ventas", () => {
     expect(s.revenue).toBe(100);
     expect(s.orders).toBe(1);
   });
+  it("excluye pedidos sin pagar", () => {
+    expect(summarize([l({ status: "pending" })]).revenue).toBe(0);
+  });
   it("calcula ticket promedio y producto más vendido", () => {
     const s = summarize([l({ quantity: 2 }), l({ order_id: "b", product_name: "Chullo", unit_price: 50 })]);
     expect(s.revenue).toBe(250);
