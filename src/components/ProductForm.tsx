@@ -4,7 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Field } from "@/components/auth-fields";
-import { selectCls } from "@/components/UbigeoSelects";
+import { selectCls, UbigeoSelects } from "@/components/UbigeoSelects";
+import { useMyWorkshop, locationText } from "@/lib/artisan";
+import { MapPin } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { MATERIALS, PRODUCT_BUCKET, useCategories, useImageUrls } from "@/lib/catalog";
@@ -24,6 +26,10 @@ export type ProductValues = {
   weight_kg: string;
   main_image_path: string;
   image_paths: string[];
+  origin_uses_workshop: boolean;
+  origin_department_code: string;
+  origin_province_code: string;
+  origin_district_code: string;
 };
 
 export const emptyProduct: ProductValues = {
@@ -40,11 +46,19 @@ export const emptyProduct: ProductValues = {
   weight_kg: "",
   main_image_path: "",
   image_paths: [],
+  origin_uses_workshop: true,
+  origin_department_code: "",
+  origin_province_code: "",
+  origin_district_code: "",
 };
 
 export type ProductPayload = ReturnType<typeof productSchema.parse> & {
   main_image_path: string;
   image_paths: string[];
+  origin_uses_workshop: boolean;
+  origin_department_code: string | null;
+  origin_province_code: string | null;
+  origin_district_code: string | null;
   status: "draft" | "published";
 };
 
@@ -64,6 +78,8 @@ export function ProductForm({
 }) {
   const { user } = useAuth();
   const cats = useCategories();
+  const ws = useMyWorkshop();
+  const wsLoc = locationText(ws.data as never);
   const [v, setV] = useState(initial);
   const [errors, setErrors] = useState<Partial<Record<keyof ProductValues, string | undefined>>>({});
   const [uploading, setUploading] = useState(false);
@@ -128,9 +144,24 @@ export function ProductForm({
       });
     }
     if (!v.main_image_path) errs.main_image_path = "Sube la imagen principal";
+    if (!v.origin_uses_workshop) {
+      if (!v.origin_department_code) errs.origin_department_code = "Selecciona un departamento";
+      if (!v.origin_province_code) errs.origin_province_code = "Selecciona una provincia";
+      if (!v.origin_district_code) errs.origin_district_code = "Selecciona un distrito";
+    }
     setErrors(errs);
-    if (!parsed.success || !v.main_image_path) return;
-    onSubmit({ ...parsed.data, main_image_path: v.main_image_path, image_paths: v.image_paths, status });
+    if (Object.keys(errs).length || !parsed.success) return;
+    const custom = !v.origin_uses_workshop;
+    onSubmit({
+      ...parsed.data,
+      main_image_path: v.main_image_path,
+      image_paths: v.image_paths,
+      origin_uses_workshop: v.origin_uses_workshop,
+      origin_department_code: custom ? v.origin_department_code : null,
+      origin_province_code: custom ? v.origin_province_code : null,
+      origin_district_code: custom ? v.origin_district_code : null,
+      status,
+    });
   }
 
   return (
@@ -218,6 +249,37 @@ export function ProductForm({
           <Input id="weight_kg" inputMode="decimal" value={v.weight_kg} onChange={set("weight_kg")} placeholder="0.8" />
         </Field>
       </div>
+
+      <fieldset className="space-y-4 rounded-xl border border-border p-4">
+        <legend className="px-1 font-display text-lg font-semibold text-earth">Ubicación de origen</legend>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" className="h-4 w-4 accent-primary" checked={v.origin_uses_workshop}
+            onChange={(e) => setV((p) => ({ ...p, origin_uses_workshop: e.target.checked }))} />
+          Usar ubicación del taller
+        </label>
+        {v.origin_uses_workshop && (
+          <p className="flex items-center gap-1 text-sm text-muted-foreground">
+            <MapPin className="h-4 w-4 text-primary" />
+            {wsLoc ?? "Tu taller aún no tiene ubicación. Complétala en Perfil del taller o elige un origen diferente."}
+          </p>
+        )}
+        <Field id="origin_diff" label="¿El producto tiene un lugar de origen diferente al taller?">
+          <select id="origin_diff" className={selectCls} value={v.origin_uses_workshop ? "no" : "si"}
+            onChange={(e) => setV((p) => ({ ...p, origin_uses_workshop: e.target.value === "no" }))}>
+            <option value="no">No</option>
+            <option value="si">Sí</option>
+          </select>
+        </Field>
+        {!v.origin_uses_workshop && (
+          <div className="grid gap-4 sm:grid-cols-3">
+            <UbigeoSelects
+              value={{ department_code: v.origin_department_code, province_code: v.origin_province_code, district_code: v.origin_district_code }}
+              errors={{ department_code: errors.origin_department_code, province_code: errors.origin_province_code, district_code: errors.origin_district_code }}
+              onChange={(u) => setV((p) => ({ ...p, origin_department_code: u.department_code, origin_province_code: u.province_code, origin_district_code: u.district_code }))}
+            />
+          </div>
+        )}
+      </fieldset>
 
       <Field id="main_image" label="Imagen principal *" error={errors.main_image_path}>
         <div className="flex items-center gap-4">

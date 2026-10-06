@@ -60,20 +60,19 @@ function Catalogo() {
       let artisanQ = supabase
         .from("public_artisans")
         .select("artisan_id, workshop_name, artisan_name, district_name, province_name, department_name");
-      if (f.district_code) artisanQ = artisanQ.eq("district_code", f.district_code);
-      else if (f.province_code) artisanQ = artisanQ.eq("province_code", f.province_code);
-      else if (f.department_code) artisanQ = artisanQ.eq("department_code", f.department_code);
       const { data: artisans, error: aErr } = await artisanQ;
       if (aErr) throw aErr;
       const byId = new Map(artisans.map((a) => [a.artisan_id, a]));
 
       let q = supabase
         .from("products")
-        .select("id, name, price, stock, status, material, technique, main_image_path, artisan_id, category:categories(name), subcategory:subcategories!products_subcategory_id_category_id_fkey(name)")
+        .select("id, name, price, stock, status, material, technique, main_image_path, artisan_id, origin_district:ubigeo_districts!products_origin_district_fk(name), origin_province:ubigeo_provinces!products_origin_province_fk(name, department:ubigeo_departments(name)), category:categories(name), subcategory:subcategories!products_subcategory_id_category_id_fkey(name)")
         .eq("status", "published")
         .order("created_at", { ascending: false })
         .limit(60);
-      if (f.department_code) q = q.in("artisan_id", artisans.map((a) => a.artisan_id!).filter(Boolean));
+      if (f.district_code) q = q.eq("origin_district_code", f.district_code);
+      else if (f.province_code) q = q.eq("origin_province_code", f.province_code);
+      else if (f.department_code) q = q.eq("origin_department_code", f.department_code);
       if (f.material) q = q.eq("material", f.material);
       if (f.category_id) q = q.eq("category_id", Number(f.category_id));
       if (f.subcategory_id) q = q.eq("subcategory_id", Number(f.subcategory_id));
@@ -96,7 +95,7 @@ function Catalogo() {
       <div className="mt-8 grid gap-8 md:grid-cols-[260px_1fr]">
         <aside className="space-y-4 rounded-2xl border border-border bg-card p-5 md:self-start">
           <p className="font-display text-xl font-semibold text-earth">Filtros</p>
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Ubicación del artesano</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Lugar de origen</p>
           <UbigeoSelects value={f} required={false} allLabel="Todos" onChange={(u) => setF((p) => ({ ...p, ...u }))} />
           <Field id="f-category" label="Categoría">
             <select
@@ -184,13 +183,13 @@ function Catalogo() {
                         {p.technique ? ` · ${p.technique}` : ""}
                       </p>
                       <p className="mt-2 font-semibold text-primary">{formatPEN(Number(p.price))}</p>
-                      {p.artisan && (
+                      {p.origin_district && (
                         <p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
                           <MapPin className="h-3 w-3" />
-                          {p.artisan.workshop_name}
-                          {p.artisan.district_name ? ` · ${p.artisan.district_name}, ${p.artisan.department_name}` : ""}
+                          {p.origin_district.name}, {p.origin_province?.name}, {p.origin_province?.department?.name}
                         </p>
                       )}
+                      {p.artisan && <p className="mt-1 text-xs text-muted-foreground">{p.artisan.workshop_name}</p>}
                     </div>
                   </article>
                 );

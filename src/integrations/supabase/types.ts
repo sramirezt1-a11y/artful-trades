@@ -187,6 +187,10 @@ export type Database = {
           main_image_path: string
           material: string
           name: string
+          origin_department_code: string | null
+          origin_district_code: string | null
+          origin_province_code: string | null
+          origin_uses_workshop: boolean
           price: number
           size: string | null
           status: Database["public"]["Enums"]["product_status"]
@@ -207,6 +211,10 @@ export type Database = {
           main_image_path: string
           material: string
           name: string
+          origin_department_code?: string | null
+          origin_district_code?: string | null
+          origin_province_code?: string | null
+          origin_uses_workshop?: boolean
           price: number
           size?: string | null
           status?: Database["public"]["Enums"]["product_status"]
@@ -227,6 +235,10 @@ export type Database = {
           main_image_path?: string
           material?: string
           name?: string
+          origin_department_code?: string | null
+          origin_district_code?: string | null
+          origin_province_code?: string | null
+          origin_uses_workshop?: boolean
           price?: number
           size?: string | null
           status?: Database["public"]["Enums"]["product_status"]
@@ -257,6 +269,20 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "categories"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_origin_district_fk"
+            columns: ["origin_district_code", "origin_province_code"]
+            isOneToOne: false
+            referencedRelation: "ubigeo_districts"
+            referencedColumns: ["code", "province_code"]
+          },
+          {
+            foreignKeyName: "products_origin_province_fk"
+            columns: ["origin_province_code", "origin_department_code"]
+            isOneToOne: false
+            referencedRelation: "ubigeo_provinces"
+            referencedColumns: ["code", "department_code"]
           },
           {
             foreignKeyName: "products_subcategory_id_category_id_fkey"

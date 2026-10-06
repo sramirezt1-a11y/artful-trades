@@ -63,6 +63,10 @@ function EditarProducto() {
           weight_kg: data.weight_kg != null ? String(data.weight_kg) : "",
           main_image_path: data.main_image_path,
           image_paths: data.image_paths,
+          origin_uses_workshop: data.origin_uses_workshop,
+          origin_department_code: data.origin_uses_workshop ? "" : (data.origin_department_code ?? ""),
+          origin_province_code: data.origin_uses_workshop ? "" : (data.origin_province_code ?? ""),
+          origin_district_code: data.origin_uses_workshop ? "" : (data.origin_district_code ?? ""),
         }}
         saving={update.isPending}
         onSubmit={(p) => update.mutate(p)}
