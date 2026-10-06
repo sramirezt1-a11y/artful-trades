@@ -26,3 +26,5 @@
 - Orders live in `orders` + `order_items` (artisan_id per line); clients can only read (buyer own / artisan own lines via security-definer helpers) — checkout stage will write them server-side.
 - Sales metrics are computed from `order_items` by pure functions in `src/lib/sales.ts` (tested), cancelled orders excluded — no stored aggregates to drift.
 - Artisan photo path lives in `profiles.avatar_url` inside the existing `product-images` bucket under `{user_id}/`; story, socials and video link are optional columns on `artisan_workshops`, exposed publicly only via `public_artisans`.
+- Checkout runs in the database: `quote_cart()` prices shipping from `shipping_rates` (zone by province/department vs product origin + weight) and `create_order()` snapshots address/totals from the cart — clients never send prices.
+- An order becomes paid only via `mark_order_paid()` (service_role only), called by `/api/public/mercadopago` after re-reading the payment from Mercado Pago; artisans advance paid→received→preparing→ready→shipped via `artisan_update_order_status()`; every change is logged in `order_status_events` for tracking.
