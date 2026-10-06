@@ -171,12 +171,12 @@ export function StoryCard() {
             <Textarea id={f.k} rows={f.rows} placeholder={f.ph} value={v[f.k]} onChange={(e) => setV({ ...v, [f.k]: e.target.value })} />
           </Field>
         ))}
-        <Field id="years_experience" label="Años de experiencia" error={errors.years_experience}>
+        <Field id="years_experience" label="Años de experiencia" error={errors["years_experience"]}>
           <Input id="years_experience" inputMode="numeric" className="max-w-[140px]" value={v["years_experience"]} onChange={(e) => setV({ ...v, years_experience: e.target.value.replace(/\D/g, "").slice(0, 3) })} />
         </Field>
         {STORY_FIELDS.slice(1).map((f) => (
           <Field key={f.k} id={f.k} label={f.label} error={errors[f.k]}>
-            <Textarea id={f.k} rows={f.rows} placeholder={"ph" in f ? (f as { ph: string }).ph : undefined} value={v[f.k]} onChange={(e) => setV({ ...v, [f.k]: e.target.value })} />
+            <Textarea id={f.k} rows={f.rows} placeholder={(f as { ph?: string }).ph} value={v[f.k]} onChange={(e) => setV({ ...v, [f.k]: e.target.value })} />
           </Field>
         ))}
         <div className="flex justify-end">
@@ -232,7 +232,7 @@ export function PresenceCard() {
         </div>
       </Card>
       <Card title="Video de presentación" hint="Cuéntale a la comunidad AYNI quién eres, qué haces y qué significa tu trabajo.">
-        <Field id="video_url" label="Enlace del video (YouTube, Vimeo, TikTok…) — opcional" error={errors.video_url}>
+        <Field id="video_url" label="Enlace del video (YouTube, Vimeo, TikTok…) — opcional" error={errors["video_url"]}>
           <div className="flex gap-2">
             <Input id="video_url" placeholder="https://youtube.com/watch?v=…" value={v["video_url"]} onChange={(e) => setV({ ...v, video_url: e.target.value })} />
             {v["video_url"] && (

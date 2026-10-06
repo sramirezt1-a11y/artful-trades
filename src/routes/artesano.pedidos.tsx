@@ -68,12 +68,12 @@ function Pedidos() {
           {detail && (
             <>
               <DialogHeader>
-                <DialogTitle className="font-display text-2xl">Pedido #{detail[0].order_number}</DialogTitle>
+                <DialogTitle className="font-display text-2xl">Pedido #{detail[0]!.order_number}</DialogTitle>
               </DialogHeader>
               <dl className="grid grid-cols-2 gap-2 text-sm">
-                <dt className="text-muted-foreground">Fecha de compra</dt><dd>{fmtDate(detail[0].order_date)}</dd>
-                <dt className="text-muted-foreground">Estado</dt><dd>{orderStatusLabel[detail[0].status]}</dd>
-                <dt className="text-muted-foreground">Entrega</dt><dd>{detail[0].location ?? "—"}</dd>
+                <dt className="text-muted-foreground">Fecha de compra</dt><dd>{fmtDate(detail[0]!.order_date)}</dd>
+                <dt className="text-muted-foreground">Estado</dt><dd>{orderStatusLabel[detail[0]!.status]}</dd>
+                <dt className="text-muted-foreground">Entrega</dt><dd>{detail[0]!.location ?? "—"}</dd>
               </dl>
               <table className="mt-2 w-full text-sm">
                 <thead className="text-left text-muted-foreground">
