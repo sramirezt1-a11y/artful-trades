@@ -61,3 +61,45 @@ export const loginSchema = z.object({
 });
 
 export const fullPhone = (digits: string) => `${PHONE_PREFIX}${digits}`;
+
+export const profileSchema = z.object({
+  full_name: base.full_name,
+  phone: phoneSchema,
+});
+
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, { message: `Máximo ${max} caracteres` })
+    .transform((v) => (v === "" ? null : v));
+
+export const postalCodeSchema = z
+  .string()
+  .trim()
+  .refine((v) => v === "" || /^\d{5}$/.test(v), { message: "El código postal debe tener 5 números" })
+  .transform((v) => (v === "" ? null : v));
+
+export const addressSchema = z
+  .object({
+    label: optionalText(50),
+    department_code: z.string().regex(/^\d{2}$/, { message: "Selecciona un departamento" }),
+    province_code: z.string().regex(/^\d{4}$/, { message: "Selecciona una provincia" }),
+    district_code: z.string().regex(/^\d{6}$/, { message: "Selecciona un distrito" }),
+    address_line: z
+      .string()
+      .trim()
+      .min(3, { message: "Ingresa la dirección" })
+      .max(200, { message: "Máximo 200 caracteres" }),
+    address_number: optionalText(50),
+    postal_code: postalCodeSchema,
+    reference: optionalText(250),
+  })
+  .refine((a) => a.province_code.startsWith(a.department_code), {
+    path: ["province_code"],
+    message: "La provincia no pertenece al departamento",
+  })
+  .refine((a) => a.district_code.startsWith(a.province_code), {
+    path: ["district_code"],
+    message: "El distrito no pertenece a la provincia",
+  });
