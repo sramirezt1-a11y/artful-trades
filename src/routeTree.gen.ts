@@ -24,6 +24,9 @@ import { Route as MiCuentaPedidosRouteImport } from './routes/mi-cuenta.pedidos'
 import { Route as RegistroIndexRouteImport } from './routes/registro.index'
 import { Route as RegistroArtesanoRouteImport } from './routes/registro.artesano'
 import { Route as RegistroCompradorRouteImport } from './routes/registro.comprador'
+import { Route as ArtesanoProductosIndexRouteImport } from './routes/artesano.productos.index'
+import { Route as ArtesanoProductosIdRouteImport } from './routes/artesano.productos.$id'
+import { Route as ArtesanoProductosNuevoRouteImport } from './routes/artesano.productos.nuevo'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -100,6 +103,21 @@ const RegistroCompradorRoute = RegistroCompradorRouteImport.update({
   path: '/registro/comprador',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ArtesanoProductosIndexRoute = ArtesanoProductosIndexRouteImport.update({
+  id: '/productos/',
+  path: '/productos/',
+  getParentRoute: () => ArtesanoRoute,
+} as any)
+const ArtesanoProductosIdRoute = ArtesanoProductosIdRouteImport.update({
+  id: '/productos/$id',
+  path: '/productos/$id',
+  getParentRoute: () => ArtesanoRoute,
+} as any)
+const ArtesanoProductosNuevoRoute = ArtesanoProductosNuevoRouteImport.update({
+  id: '/productos/nuevo',
+  path: '/productos/nuevo',
+  getParentRoute: () => ArtesanoRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -117,6 +135,9 @@ export interface FileRoutesByFullPath {
   '/artesano/': typeof ArtesanoIndexRoute
   '/mi-cuenta/': typeof MiCuentaIndexRoute
   '/registro/': typeof RegistroIndexRoute
+  '/artesano/productos/$id': typeof ArtesanoProductosIdRoute
+  '/artesano/productos/nuevo': typeof ArtesanoProductosNuevoRoute
+  '/artesano/productos/': typeof ArtesanoProductosIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -132,6 +153,9 @@ export interface FileRoutesByTo {
   '/artesano': typeof ArtesanoIndexRoute
   '/mi-cuenta': typeof MiCuentaIndexRoute
   '/registro': typeof RegistroIndexRoute
+  '/artesano/productos/$id': typeof ArtesanoProductosIdRoute
+  '/artesano/productos/nuevo': typeof ArtesanoProductosNuevoRoute
+  '/artesano/productos': typeof ArtesanoProductosIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -150,6 +174,9 @@ export interface FileRoutesById {
   '/artesano/': typeof ArtesanoIndexRoute
   '/mi-cuenta/': typeof MiCuentaIndexRoute
   '/registro/': typeof RegistroIndexRoute
+  '/artesano/productos/$id': typeof ArtesanoProductosIdRoute
+  '/artesano/productos/nuevo': typeof ArtesanoProductosNuevoRoute
+  '/artesano/productos/': typeof ArtesanoProductosIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -169,6 +196,9 @@ export interface FileRouteTypes {
     | '/artesano/'
     | '/mi-cuenta/'
     | '/registro/'
+    | '/artesano/productos/$id'
+    | '/artesano/productos/nuevo'
+    | '/artesano/productos/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -184,6 +214,9 @@ export interface FileRouteTypes {
     | '/artesano'
     | '/mi-cuenta'
     | '/registro'
+    | '/artesano/productos/$id'
+    | '/artesano/productos/nuevo'
+    | '/artesano/productos'
   id:
     | '__root__'
     | '/'
@@ -201,6 +234,9 @@ export interface FileRouteTypes {
     | '/artesano/'
     | '/mi-cuenta/'
     | '/registro/'
+    | '/artesano/productos/$id'
+    | '/artesano/productos/nuevo'
+    | '/artesano/productos/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -320,6 +356,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegistroCompradorRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/artesano/productos/': {
+      id: '/artesano/productos/'
+      path: '/productos'
+      fullPath: '/artesano/productos/'
+      preLoaderRoute: typeof ArtesanoProductosIndexRouteImport
+      parentRoute: typeof ArtesanoRoute
+    }
+    '/artesano/productos/$id': {
+      id: '/artesano/productos/$id'
+      path: '/productos/$id'
+      fullPath: '/artesano/productos/$id'
+      preLoaderRoute: typeof ArtesanoProductosIdRouteImport
+      parentRoute: typeof ArtesanoRoute
+    }
+    '/artesano/productos/nuevo': {
+      id: '/artesano/productos/nuevo'
+      path: '/productos/nuevo'
+      fullPath: '/artesano/productos/nuevo'
+      preLoaderRoute: typeof ArtesanoProductosNuevoRouteImport
+      parentRoute: typeof ArtesanoRoute
+    }
   }
 }
 
@@ -328,6 +385,9 @@ interface ArtesanoRouteChildren {
   ArtesanoPedidosRoute: typeof ArtesanoPedidosRoute
   ArtesanoTallerRoute: typeof ArtesanoTallerRoute
   ArtesanoIndexRoute: typeof ArtesanoIndexRoute
+  ArtesanoProductosIdRoute: typeof ArtesanoProductosIdRoute
+  ArtesanoProductosNuevoRoute: typeof ArtesanoProductosNuevoRoute
+  ArtesanoProductosIndexRoute: typeof ArtesanoProductosIndexRoute
 }
 
 const ArtesanoRouteChildren: ArtesanoRouteChildren = {
@@ -335,6 +395,9 @@ const ArtesanoRouteChildren: ArtesanoRouteChildren = {
   ArtesanoPedidosRoute: ArtesanoPedidosRoute,
   ArtesanoTallerRoute: ArtesanoTallerRoute,
   ArtesanoIndexRoute: ArtesanoIndexRoute,
+  ArtesanoProductosIdRoute: ArtesanoProductosIdRoute,
+  ArtesanoProductosNuevoRoute: ArtesanoProductosNuevoRoute,
+  ArtesanoProductosIndexRoute: ArtesanoProductosIndexRoute,
 }
 
 const ArtesanoRouteWithChildren = ArtesanoRoute._addFileChildren(
