@@ -49,7 +49,7 @@ function loadSdk() {
 
 const CARD_ID = "ayni-mp-card";
 
-export const CardFields = forwardRef<PaymentFieldsHandle, { publicKey: string | null; amount: number }>(function CardFields(
+const RealCard = forwardRef<PaymentFieldsHandle, { publicKey: string; amount: number }>(function RealCard(
   { publicKey, amount },
   ref,
 ) {
@@ -94,7 +94,6 @@ export const CardFields = forwardRef<PaymentFieldsHandle, { publicKey: string | 
     },
   }));
 
-  if (!publicKey) return <DemoCard ref={ref} />;
   return (
     <div>
       {state === "loading" && <p className="py-6 text-center text-sm text-muted-foreground">Cargando formulario seguro…</p>}
@@ -102,6 +101,10 @@ export const CardFields = forwardRef<PaymentFieldsHandle, { publicKey: string | 
       <div id={CARD_ID} />
     </div>
   );
+});
+
+export const CardFields = forwardRef<PaymentFieldsHandle, { publicKey: string | null; amount: number }>(function CardFields({ publicKey, amount }, ref) {
+  return publicKey ? <RealCard ref={ref} publicKey={publicKey} amount={amount} /> : <DemoCard ref={ref} />;
 });
 
 /** Demo mode while Mercado Pago is not connected: values live only in this component's memory,
