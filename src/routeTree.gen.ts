@@ -10,33 +10,115 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ArtesanoRouteImport } from './routes/artesano'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as MiCuentaRouteImport } from './routes/mi-cuenta'
+import { Route as RegistroIndexRouteImport } from './routes/registro.index'
+import { Route as RegistroArtesanoRouteImport } from './routes/registro.artesano'
+import { Route as RegistroCompradorRouteImport } from './routes/registro.comprador'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ArtesanoRoute = ArtesanoRouteImport.update({
+  id: '/artesano',
+  path: '/artesano',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MiCuentaRoute = MiCuentaRouteImport.update({
+  id: '/mi-cuenta',
+  path: '/mi-cuenta',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegistroIndexRoute = RegistroIndexRouteImport.update({
+  id: '/registro/',
+  path: '/registro/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegistroArtesanoRoute = RegistroArtesanoRouteImport.update({
+  id: '/registro/artesano',
+  path: '/registro/artesano',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegistroCompradorRoute = RegistroCompradorRouteImport.update({
+  id: '/registro/comprador',
+  path: '/registro/comprador',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/artesano': typeof ArtesanoRoute
+  '/login': typeof LoginRoute
+  '/mi-cuenta': typeof MiCuentaRoute
+  '/registro/artesano': typeof RegistroArtesanoRoute
+  '/registro/comprador': typeof RegistroCompradorRoute
+  '/registro/': typeof RegistroIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/artesano': typeof ArtesanoRoute
+  '/login': typeof LoginRoute
+  '/mi-cuenta': typeof MiCuentaRoute
+  '/registro/artesano': typeof RegistroArtesanoRoute
+  '/registro/comprador': typeof RegistroCompradorRoute
+  '/registro': typeof RegistroIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/artesano': typeof ArtesanoRoute
+  '/login': typeof LoginRoute
+  '/mi-cuenta': typeof MiCuentaRoute
+  '/registro/artesano': typeof RegistroArtesanoRoute
+  '/registro/comprador': typeof RegistroCompradorRoute
+  '/registro/': typeof RegistroIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/artesano'
+    | '/login'
+    | '/mi-cuenta'
+    | '/registro/artesano'
+    | '/registro/comprador'
+    | '/registro/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/artesano'
+    | '/login'
+    | '/mi-cuenta'
+    | '/registro/artesano'
+    | '/registro/comprador'
+    | '/registro'
+  id:
+    | '__root__'
+    | '/'
+    | '/artesano'
+    | '/login'
+    | '/mi-cuenta'
+    | '/registro/artesano'
+    | '/registro/comprador'
+    | '/registro/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ArtesanoRoute: typeof ArtesanoRoute
+  LoginRoute: typeof LoginRoute
+  MiCuentaRoute: typeof MiCuentaRoute
+  RegistroArtesanoRoute: typeof RegistroArtesanoRoute
+  RegistroCompradorRoute: typeof RegistroCompradorRoute
+  RegistroIndexRoute: typeof RegistroIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +130,59 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/artesano': {
+      id: '/artesano'
+      path: '/artesano'
+      fullPath: '/artesano'
+      preLoaderRoute: typeof ArtesanoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mi-cuenta': {
+      id: '/mi-cuenta'
+      path: '/mi-cuenta'
+      fullPath: '/mi-cuenta'
+      preLoaderRoute: typeof MiCuentaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/registro/': {
+      id: '/registro/'
+      path: '/registro'
+      fullPath: '/registro/'
+      preLoaderRoute: typeof RegistroIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/registro/artesano': {
+      id: '/registro/artesano'
+      path: '/registro/artesano'
+      fullPath: '/registro/artesano'
+      preLoaderRoute: typeof RegistroArtesanoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/registro/comprador': {
+      id: '/registro/comprador'
+      path: '/registro/comprador'
+      fullPath: '/registro/comprador'
+      preLoaderRoute: typeof RegistroCompradorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ArtesanoRoute: ArtesanoRoute,
+  LoginRoute: LoginRoute,
+  MiCuentaRoute: MiCuentaRoute,
+  RegistroArtesanoRoute: RegistroArtesanoRoute,
+  RegistroCompradorRoute: RegistroCompradorRoute,
+  RegistroIndexRoute: RegistroIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
