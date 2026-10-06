@@ -11,7 +11,7 @@ export function useMyWorkshop() {
       const { data, error } = await supabase
         .from("artisan_workshops")
         .select(
-          "*, department:ubigeo_departments(name), province:ubigeo_provinces!workshop_province_fk(name), district:ubigeo_districts!workshop_district_fk(name)",
+          "*, province:ubigeo_provinces!workshop_province_fk(name, department:ubigeo_departments(name)), district:ubigeo_districts!workshop_district_fk(name)",
         )
         .eq("user_id", user!.id)
         .maybeSingle();
@@ -46,9 +46,8 @@ export const verificationLabel: Record<string, string> = {
 
 export function locationText(w: {
   district?: { name: string } | null;
-  province?: { name: string } | null;
-  department?: { name: string } | null;
+  province?: { name: string; department?: { name: string } | null } | null;
 } | null | undefined) {
   if (!w?.district) return null;
-  return `${w.district.name}, ${w.province?.name}, ${w.department?.name}`;
+  return `${w.district.name}, ${w.province?.name}, ${w.province?.department?.name}`;
 }
