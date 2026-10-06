@@ -1,8 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, CreditCard, Plus, Smartphone, Wallet } from "lucide-react";
-import { useEffect, useState } from "react";
+import { CreditCard, Lock, Plus, Smartphone } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AddressForm, emptyAddress, type AddressPayload } from "@/components/AddressForm";
 import { OrderTotals } from "@/components/OrderTotals";
@@ -11,9 +11,10 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { formatPEN } from "@/lib/catalog";
-import { paymentLabel, useCart, useMyAddresses, useQuote } from "@/lib/orders";
-import { startPayment } from "@/lib/payments.functions";
+import { formatPEN, useImageUrls } from "@/lib/catalog";
+import { CardFields, YapeFields, type PaymentFieldsHandle } from "@/components/MercadoPagoFields";
+import { useCart, useMyAddresses, useQuote } from "@/lib/orders";
+import { getPaymentConfig, payOrder } from "@/lib/payments.functions";
 
 export const Route = createFileRoute("/checkout")({
   ssr: false,
@@ -32,34 +33,56 @@ export const Route = createFileRoute("/checkout")({
   ),
 });
 
-const STEPS = ["Envío", "Pago", "Confirmación"];
+type Snapshot = {
+  items: { id: string; name: string; qty: number; price: number; img: string }[];
+  subtotal: number;
+  shipping: number;
+  total: number;
+  eta: string | null;
+};
 
 function Checkout() {
   const { user } = useAuth();
   const qc = useQueryClient();
   const navigate = useNavigate();
-  const pay = useServerFn(startPayment);
+  const pay = useServerFn(payOrder);
+  const config = useQuery({ queryKey: ["mp-config"], queryFn: () => getPaymentConfig(), staleTime: Infinity });
   const { data: items = [], isLoading } = useCart();
   const { data: addresses = [] } = useMyAddresses();
-  const [step, setStep] = useState(0);
   const [addressId, setAddressId] = useState<string | null>(null);
-  const [method, setMethod] = useState<"card" | "yape" | "other">("card");
-  const [cardType, setCardType] = useState<"credit" | "debit">("credit");
+  const [method, setMethod] = useState<"card" | "yape">("card");
   const [adding, setAdding] = useState(false);
   const [savingAddr, setSavingAddr] = useState(false);
   const [placing, setPlacing] = useState(false);
+  const [orderId, setOrderId] = useState<string | null>(null);
+  const [snap, setSnap] = useState<Snapshot | null>(null);
+  const [payError, setPayError] = useState<string | null>(null);
+  const fields = useRef<PaymentFieldsHandle>(null);
 
   useEffect(() => {
     if (!addressId && addresses.length) setAddressId((addresses.find((a) => a.is_default) ?? addresses[0])!.id);
   }, [addresses, addressId]);
 
   const cartKey = items.map((i) => `${i.id}:${i.quantity}`).join(",");
-  const quote = useQuote(addressId, cartKey);
-  const subtotal = items.reduce((s, i) => s + Number(i.product!.price) * i.quantity, 0);
+  const quote = useQuote(orderId ? null : addressId, cartKey);
+  const imgs = useImageUrls(items.map((i) => i.product!.main_image_path));
   const addr = addresses.find((a) => a.id === addressId);
+  const ready = !!config.data?.ready;
+
+  const live: Snapshot | null = quote.data
+    ? {
+        items: items.map((i) => ({ id: i.id, name: i.product!.name, qty: i.quantity, price: Number(i.product!.price), img: imgs.data?.[i.product!.main_image_path] ?? "" })),
+        subtotal: Number(quote.data.subtotal),
+        shipping: Number(quote.data.shipping),
+        total: Number(quote.data.total),
+        eta: quote.data.eta,
+      }
+    : null;
+  const view = snap ?? live;
+  const viewItems = view?.items ?? items.map((i) => ({ id: i.id, name: i.product!.name, qty: i.quantity, price: Number(i.product!.price), img: imgs.data?.[i.product!.main_image_path] ?? "" }));
 
   if (isLoading) return <p className="px-4 py-16 text-center text-muted-foreground">Cargando…</p>;
-  if (!items.length)
+  if (!items.length && !snap)
     return (
       <div className="px-4 py-16 text-center">
         <p className="text-muted-foreground">Tu carrito está vacío.</p>
@@ -80,24 +103,39 @@ function Checkout() {
     setAdding(false);
   }
 
-  async function placeOrder() {
+  async function confirmAndPay() {
+    setPayError(null);
     setPlacing(true);
     try {
-      const { data: orderId, error } = await supabase.rpc("create_order", {
-        _address_id: addressId!,
-        _payment_method: method,
-        ...(method === "card" ? { _card_type: cardType } : {}),
-      });
-      if (error) throw new Error(error.message);
-      qc.invalidateQueries({ queryKey: ["cart", user?.id] });
-      const res = await pay({ data: { orderId, origin: window.location.origin } });
-      if (res.configured) {
-        window.location.href = res.url;
+      const t = await fields.current!.tokenize();
+      let id = orderId;
+      if (!id) {
+        // Internal "pending payment" order: needed by the gateway, never shown as a tracked order here.
+        const { data, error } = await supabase.rpc("create_order", {
+          _address_id: addressId!,
+          _payment_method: method,
+          ...(method === "card" ? { _card_type: t.cardType ?? "credit" } : {}),
+        });
+        if (error) throw new Error(error.message);
+        id = data;
+        setSnap(live);
+        setOrderId(id);
+        qc.invalidateQueries({ queryKey: ["cart", user?.id] });
+      }
+      const { cardType: _c, ...payload } = t;
+      const res = await pay({ data: { orderId: id!, ...payload } });
+      if (res.status === "approved") {
+        navigate({ to: "/compra-confirmada/$id", params: { id: id! }, replace: true });
         return;
       }
-      navigate({ to: "/mi-cuenta/pedidos/$id", params: { id: orderId } });
+      setPayError(
+        res.status === "in_process"
+          ? "Tu pago está en revisión. Te avisaremos en Mis pedidos cuando Mercado Pago lo confirme."
+          : "El pago no fue aprobado. Revisa los datos o prueba con otro medio de pago.",
+      );
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "No se pudo crear el pedido");
+      setPayError(e instanceof Error ? e.message : "No se pudo procesar el pago");
+    } finally {
       setPlacing(false);
     }
   }
@@ -105,117 +143,94 @@ function Checkout() {
   const methods = [
     { k: "card", label: "Tarjeta de crédito o débito", Icon: CreditCard },
     { k: "yape", label: "Yape", Icon: Smartphone },
-    { k: "other", label: "Otros métodos disponibles en la pasarela", Icon: Wallet },
   ] as const;
+  const box = "rounded-2xl border border-border bg-card p-6";
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10">
       <h1 className="font-display text-4xl font-semibold text-earth">Finalizar compra</h1>
-      <ol className="mt-6 flex items-center gap-2 text-sm">
-        {STEPS.map((s, i) => (
-          <li key={s} className="flex items-center gap-2">
-            <span className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold ${i < step ? "bg-secondary text-secondary-foreground" : i === step ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
-              {i < step ? <Check className="h-3.5 w-3.5" /> : i + 1}
-            </span>
-            <span className={i === step ? "font-semibold text-earth" : "text-muted-foreground"}>{s}</span>
-            {i < STEPS.length - 1 && <span className="mx-1 h-px w-6 bg-border sm:w-12" />}
-          </li>
-        ))}
-      </ol>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_320px]">
-        <div className="space-y-4">
-          {step === 0 && (
-            <section className="rounded-2xl border border-border bg-card p-6">
-              <h2 className="font-display text-2xl font-semibold text-earth">¿A dónde lo enviamos?</h2>
-              <div className="mt-4 space-y-3">
-                {addresses.map((a) => (
-                  <label key={a.id} className={`flex cursor-pointer gap-3 rounded-xl border p-4 ${a.id === addressId ? "border-primary bg-primary/5" : "border-border"}`}>
-                    <input type="radio" name="address" className="mt-1 accent-[var(--primary)]" checked={a.id === addressId} onChange={() => setAddressId(a.id)} />
-                    <span className="text-sm">
-                      <span className="font-semibold text-earth">{a.label || "Dirección"}</span>
-                      {a.is_default && <span className="ml-2 rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground">Principal</span>}
-                      <span className="block">{a.address_line}{a.address_number ? ` ${a.address_number}` : ""}</span>
-                      <span className="block text-muted-foreground">{a.district?.name}, {a.province?.name}, {a.province?.department?.name}</span>
-                      {a.reference && <span className="block text-xs text-muted-foreground">Ref.: {a.reference}</span>}
-                    </span>
-                  </label>
-                ))}
-                <Button variant="outline" onClick={() => setAdding(true)}><Plus className="mr-1 h-4 w-4" /> Agregar nueva dirección</Button>
-              </div>
-              <div className="mt-6 flex justify-end">
-                <Button disabled={!addressId} onClick={() => setStep(1)}>Continuar al pago</Button>
-              </div>
-            </section>
-          )}
+      <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_340px]">
+        <div className="space-y-6">
+          <section className={box}>
+            <h2 className="font-display text-2xl font-semibold text-earth">1. Tus productos</h2>
+            <ul className="mt-4 divide-y divide-border">
+              {viewItems.map((i) => (
+                <li key={i.id} className="flex items-center gap-4 py-3">
+                  <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-muted">
+                    {i.img && <img src={i.img} alt={i.name} className="h-full w-full object-cover" />}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-medium text-earth">{i.name}</p>
+                    <p className="text-sm text-muted-foreground">Cantidad: {i.qty} · {formatPEN(i.price)} c/u</p>
+                  </div>
+                  <p className="font-semibold text-earth">{formatPEN(i.price * i.qty)}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
 
-          {step === 1 && (
-            <section className="rounded-2xl border border-border bg-card p-6">
-              <h2 className="font-display text-2xl font-semibold text-earth">¿Cómo quieres pagar?</h2>
-              <div className="mt-4 space-y-3">
-                {methods.map(({ k, label, Icon }) => (
-                  <label key={k} className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 ${method === k ? "border-primary bg-primary/5" : "border-border"}`}>
-                    <input type="radio" name="method" className="accent-[var(--primary)]" checked={method === k} onChange={() => setMethod(k)} />
-                    <Icon className="h-5 w-5 text-primary" />
-                    <span className="text-sm font-medium">{label}</span>
-                  </label>
-                ))}
-              </div>
-              {method === "card" && (
-                <div className="mt-4 flex gap-2">
-                  {(["credit", "debit"] as const).map((t) => (
-                    <Button key={t} type="button" size="sm" variant={cardType === t ? "default" : "outline"} onClick={() => setCardType(t)}>
-                      {t === "credit" ? "Crédito" : "Débito"}
-                    </Button>
-                  ))}
-                </div>
-              )}
-              <p className="mt-4 text-xs text-muted-foreground">
-                Pagarás en la página segura de Mercado Pago. Allí verás las cuotas disponibles para tu tarjeta o podrás pagar con Yape.
-                AYNI nunca guarda los datos de tu tarjeta.
+          <section className={box}>
+            <h2 className="font-display text-2xl font-semibold text-earth">2. Envío</h2>
+            <div className="mt-4 space-y-3">
+              {addresses.map((a) => (
+                <label key={a.id} className={`flex cursor-pointer gap-3 rounded-xl border p-4 ${a.id === addressId ? "border-primary bg-primary/5" : "border-border"} ${orderId ? "pointer-events-none opacity-60" : ""}`}>
+                  <input type="radio" name="address" className="mt-1 accent-[var(--primary)]" checked={a.id === addressId} disabled={!!orderId} onChange={() => setAddressId(a.id)} />
+                  <span className="text-sm">
+                    <span className="font-semibold text-earth">{a.label || "Dirección"}</span>
+                    {a.is_default && <span className="ml-2 rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground">Principal</span>}
+                    <span className="block">{a.address_line}{a.address_number ? ` ${a.address_number}` : ""}</span>
+                    <span className="block text-muted-foreground">{a.district?.name}, {a.province?.name}, {a.province?.department?.name}</span>
+                    {a.reference && <span className="block text-xs text-muted-foreground">Ref.: {a.reference}</span>}
+                  </span>
+                </label>
+              ))}
+              {!orderId && <Button variant="outline" onClick={() => setAdding(true)}><Plus className="mr-1 h-4 w-4" /> Agregar nueva dirección</Button>}
+            </div>
+            {addr && view && (
+              <p className="mt-4 text-sm">
+                Costo de envío: <span className="font-semibold text-earth">{formatPEN(view.shipping)}</span>
+                {view.eta && <span className="text-muted-foreground"> · llega en {view.eta}</span>}
               </p>
-              <div className="mt-6 flex justify-between">
-                <Button variant="ghost" onClick={() => setStep(0)}>Volver</Button>
-                <Button onClick={() => setStep(2)}>Revisar pedido</Button>
-              </div>
-            </section>
-          )}
+            )}
+          </section>
 
-          {step === 2 && (
-            <section className="space-y-4 rounded-2xl border border-border bg-card p-6">
-              <h2 className="font-display text-2xl font-semibold text-earth">Revisa tu pedido</h2>
-              <ul className="divide-y divide-border text-sm">
-                {items.map((i) => (
-                  <li key={i.id} className="flex justify-between py-2">
-                    <span>{i.product!.name} × {i.quantity}</span>
-                    <span>{formatPEN(Number(i.product!.price) * i.quantity)}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="grid gap-4 text-sm sm:grid-cols-2">
-                <div>
-                  <p className="text-xs text-muted-foreground">Enviar a</p>
-                  <p>{addr?.address_line}{addr?.address_number ? ` ${addr.address_number}` : ""}</p>
-                  <p className="text-muted-foreground">{addr?.district?.name}, {addr?.province?.name}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Pago</p>
-                  <p>{paymentLabel(method, cardType)}</p>
-                </div>
-              </div>
-              <div className="flex justify-between pt-2">
-                <Button variant="ghost" onClick={() => setStep(1)}>Volver</Button>
-                <Button size="lg" disabled={placing || !quote.data} onClick={placeOrder}>
-                  {placing ? "Procesando…" : `Ir a pagar ${quote.data ? formatPEN(Number(quote.data.total)) : ""}`}
-                </Button>
-              </div>
-            </section>
-          )}
+          <section className={box}>
+            <h2 className="font-display text-2xl font-semibold text-earth">3. Método de pago</h2>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              {methods.map(({ k, label, Icon }) => (
+                <label key={k} className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 ${method === k ? "border-primary bg-primary/5" : "border-border"}`}>
+                  <input type="radio" name="method" className="accent-[var(--primary)]" checked={method === k} disabled={placing} onChange={() => { setMethod(k); setPayError(null); }} />
+                  <Icon className="h-5 w-5 text-primary" />
+                  <span className="text-sm font-medium">{label}</span>
+                </label>
+              ))}
+            </div>
+            <div className="mt-5">
+              {method === "card" ? (
+                <CardFields ref={fields} publicKey={config.data?.publicKey ?? null} amount={view?.total ?? 0} />
+              ) : (
+                <YapeFields ref={fields} publicKey={config.data?.publicKey ?? null} />
+              )}
+            </div>
+            <p className="mt-4 flex items-center gap-1.5 text-xs text-muted-foreground">
+              <Lock className="h-3.5 w-3.5" /> Tus datos los procesa Mercado Pago. AYNI no guarda tu tarjeta, CVV ni códigos de Yape.
+            </p>
+            {!config.isLoading && !ready && (
+              <p className="mt-3 rounded-xl bg-muted p-3 text-sm text-muted-foreground">
+                El pago en línea aún no está activado en AYNI. Muy pronto podrás pagar aquí.
+              </p>
+            )}
+          </section>
         </div>
 
-        <aside className="h-fit rounded-2xl border border-border bg-card p-5">
-          <h2 className="mb-4 font-display text-xl font-semibold text-earth">Tu compra</h2>
-          <OrderTotals subtotal={subtotal} shipping={quote.data ? Number(quote.data.shipping) : null} note={quote.data?.eta ?? null} />
+        <aside className="h-fit space-y-4 rounded-2xl border border-border bg-card p-5 lg:sticky lg:top-6">
+          <h2 className="font-display text-xl font-semibold text-earth">Total a pagar</h2>
+          <OrderTotals subtotal={view?.subtotal ?? viewItems.reduce((s, i) => s + i.price * i.qty, 0)} shipping={view ? view.shipping : null} />
+          {payError && <p className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{payError}</p>}
+          <Button size="lg" className="w-full" disabled={!ready || placing || !view || !addressId} onClick={confirmAndPay}>
+            {placing ? "Procesando pago…" : `Confirmar y pagar ${view ? formatPEN(view.total) : ""}`}
+          </Button>
         </aside>
       </div>
 
