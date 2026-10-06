@@ -30,3 +30,5 @@
 - An order becomes paid only via `mark_order_paid()` (service_role only), called by `payOrder` (on-site card/Yape token charged server-side with the DB total) or `/api/public/mercadopago` after Mercado Pago reports approved; artisans advance paid→received→preparing→ready→shipped via `artisan_update_order_status()`; every change is logged in `order_status_events` for tracking.
 - Card and Yape data are entered only in Mercado Pago SDK fields that return a one-time token; tracking UI is shown only for paid orders — AYNI never handles card data, and pending orders stay internal.
 - Installment amounts shown in checkout come from the pure demo split in `src/lib/installments.ts` (integer cents, last installment absorbs the rounding difference, no interest) — it must be replaced by the installments the gateway returns once Mercado Pago is connected, so it stays clearly labelled as demostrativo.
+
+- Cart items are removed only by `mark_order_paid()` (just the products of that order); `create_order()` leaves the cart intact — an unpaid or failed checkout never loses the buyer's cart.
