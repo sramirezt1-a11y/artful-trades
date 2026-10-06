@@ -79,7 +79,7 @@ function ProductPage() {
     try {
       await add.mutateAsync({ productId: p.id, quantity: qty });
       toast.success("Agregado al carrito", {
-        action: { label: "Ver carrito", onClick: () => navigate({ to: "/mi-cuenta/carrito" }) },
+        action: { label: "Ver carrito", onClick: () => navigate({ to: "/carrito" }) },
       });
     } catch {
       toast.error("No se pudo agregar al carrito");
