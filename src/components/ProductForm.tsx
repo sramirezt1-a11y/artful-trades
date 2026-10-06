@@ -1,0 +1,253 @@
+import { ImagePlus, X } from "lucide-react";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Field } from "@/components/auth-fields";
+import { selectCls } from "@/components/UbigeoSelects";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { MATERIALS, PRODUCT_BUCKET, useCategories, useImageUrls } from "@/lib/catalog";
+import { productSchema } from "@/lib/validation";
+
+export type ProductValues = {
+  name: string;
+  description: string;
+  category_id: string;
+  subcategory_id: string;
+  price: string;
+  stock: string;
+  material: string;
+  technique: string;
+  dimensions: string;
+  weight_kg: string;
+  main_image_path: string;
+  image_paths: string[];
+};
+
+export const emptyProduct: ProductValues = {
+  name: "",
+  description: "",
+  category_id: "",
+  subcategory_id: "",
+  price: "",
+  stock: "",
+  material: "",
+  technique: "",
+  dimensions: "",
+  weight_kg: "",
+  main_image_path: "",
+  image_paths: [],
+};
+
+export type ProductPayload = ReturnType<typeof productSchema.parse> & {
+  main_image_path: string;
+  image_paths: string[];
+  status: "draft" | "published";
+};
+
+const MAX_EXTRA = 5;
+const MAX_BYTES = 5 * 1024 * 1024;
+
+export function ProductForm({
+  initial,
+  saving,
+  onSubmit,
+  onCancel,
+}: {
+  initial: ProductValues;
+  saving: boolean;
+  onSubmit: (p: ProductPayload) => void;
+  onCancel: () => void;
+}) {
+  const { user } = useAuth();
+  const cats = useCategories();
+  const [v, setV] = useState(initial);
+  const [errors, setErrors] = useState<Partial<Record<keyof ProductValues, string>>>({});
+  const [uploading, setUploading] = useState(false);
+  const urls = useImageUrls([v.main_image_path, ...v.image_paths]);
+
+  const subs = cats.data?.find((c) => String(c.id) === v.category_id)?.subcategories ?? [];
+  const set = (k: keyof ProductValues) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
+    setV((p) => ({ ...p, [k]: e.target.value }));
+
+  async function upload(file: File): Promise<string | null> {
+    if (!file.type.startsWith("image/")) {
+      setErrors((e) => ({ ...e, main_image_path: "Solo se permiten imágenes" }));
+      return null;
+    }
+    if (file.size > MAX_BYTES) {
+      setErrors((e) => ({ ...e, main_image_path: "Cada imagen debe pesar menos de 5 MB" }));
+      return null;
+    }
+    const ext = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+    const path = `${user!.id}/${crypto.randomUUID()}.${ext}`;
+    const { error } = await supabase.storage.from(PRODUCT_BUCKET).upload(path, file, { contentType: file.type });
+    if (error) {
+      setErrors((e) => ({ ...e, main_image_path: "No se pudo subir la imagen" }));
+      return null;
+    }
+    return path;
+  }
+
+  async function onMain(e: React.ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0];
+    e.target.value = "";
+    if (!f) return;
+    setUploading(true);
+    const path = await upload(f);
+    setUploading(false);
+    if (path) {
+      setErrors((x) => ({ ...x, main_image_path: undefined }));
+      setV((p) => ({ ...p, main_image_path: path }));
+    }
+  }
+
+  async function onExtra(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files ?? []).slice(0, MAX_EXTRA - v.image_paths.length);
+    e.target.value = "";
+    setUploading(true);
+    const paths: string[] = [];
+    for (const f of files) {
+      const p = await upload(f);
+      if (p) paths.push(p);
+    }
+    setUploading(false);
+    setV((p) => ({ ...p, image_paths: [...p.image_paths, ...paths] }));
+  }
+
+  function submit(status: "draft" | "published") {
+    const parsed = productSchema.safeParse(v);
+    const errs: typeof errors = {};
+    if (!parsed.success) {
+      parsed.error.issues.forEach((i) => {
+        const k = i.path[0] as keyof ProductValues;
+        errs[k] ??= i.message;
+      });
+    }
+    if (!v.main_image_path) errs.main_image_path = "Sube la imagen principal";
+    setErrors(errs);
+    if (!parsed.success || !v.main_image_path) return;
+    onSubmit({ ...parsed.data, main_image_path: v.main_image_path, image_paths: v.image_paths, status });
+  }
+
+  return (
+    <form onSubmit={(e) => e.preventDefault()} noValidate className="space-y-5 rounded-2xl border border-border bg-card p-6">
+      <Field id="name" label="Nombre del producto *" error={errors.name}>
+        <Input id="name" value={v.name} onChange={set("name")} placeholder="Manta de alpaca tejida a telar" />
+      </Field>
+      <Field id="description" label="Descripción *" error={errors.description}>
+        <Textarea id="description" rows={4} value={v.description} onChange={set("description")} />
+      </Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field id="category" label="Categoría *" error={errors.category_id}>
+          <select
+            id="category"
+            className={selectCls}
+            value={v.category_id}
+            onChange={(e) => setV((p) => ({ ...p, category_id: e.target.value, subcategory_id: "" }))}
+          >
+            <option value="">Selecciona</option>
+            {cats.data?.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field id="subcategory" label="Subcategoría *" error={errors.subcategory_id}>
+          <select id="subcategory" className={selectCls} value={v.subcategory_id} disabled={!v.category_id} onChange={set("subcategory_id")}>
+            <option value="">{v.category_id ? "Selecciona" : "Elige una categoría"}</option>
+            {subs.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field id="price" label="Precio en S/ *" error={errors.price}>
+          <div className="flex">
+            <span className="inline-flex items-center rounded-l-md border border-r-0 border-input bg-muted px-3 text-sm font-medium text-muted-foreground">
+              S/
+            </span>
+            <Input id="price" inputMode="decimal" className="rounded-l-none" value={v.price} onChange={set("price")} placeholder="0.00" />
+          </div>
+        </Field>
+        <Field id="stock" label="Stock *" error={errors.stock}>
+          <Input id="stock" inputMode="numeric" value={v.stock} onChange={set("stock")} placeholder="0" />
+        </Field>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field id="material" label="Material *" error={errors.material}>
+          <select id="material" className={selectCls} value={v.material} onChange={set("material")}>
+            <option value="">Selecciona</option>
+            {MATERIALS.map((m) => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field id="technique" label="Técnica (opcional)" error={errors.technique}>
+          <Input id="technique" value={v.technique} onChange={set("technique")} placeholder="Telar de cintura, torno, filigrana…" />
+        </Field>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field id="dimensions" label="Dimensiones (opcional)" error={errors.dimensions}>
+          <Input id="dimensions" value={v.dimensions} onChange={set("dimensions")} placeholder="120 x 180 cm" />
+        </Field>
+        <Field id="weight_kg" label="Peso en kg (opcional)" error={errors.weight_kg}>
+          <Input id="weight_kg" inputMode="decimal" value={v.weight_kg} onChange={set("weight_kg")} placeholder="0.8" />
+        </Field>
+      </div>
+
+      <Field id="main_image" label="Imagen principal *" error={errors.main_image_path}>
+        <div className="flex items-center gap-4">
+          {v.main_image_path && urls.data?.[v.main_image_path] ? (
+            <img src={urls.data[v.main_image_path]} alt="Imagen principal" className="h-24 w-24 rounded-xl object-cover" />
+          ) : (
+            <div className="flex h-24 w-24 items-center justify-center rounded-xl border border-dashed border-border text-muted-foreground">
+              <ImagePlus className="h-6 w-6" />
+            </div>
+          )}
+          <Input id="main_image" type="file" accept="image/*" onChange={onMain} className="max-w-xs" />
+        </div>
+      </Field>
+      <Field id="extra_images" label={`Imágenes adicionales (hasta ${MAX_EXTRA})`}>
+        <div className="flex flex-wrap items-center gap-3">
+          {v.image_paths.map((p) => (
+            <div key={p} className="relative">
+              {urls.data?.[p] && <img src={urls.data[p]} alt="" className="h-16 w-16 rounded-lg object-cover" />}
+              <button
+                type="button"
+                aria-label="Quitar imagen"
+                className="absolute -right-2 -top-2 rounded-full bg-destructive p-0.5 text-destructive-foreground"
+                onClick={() => setV((x) => ({ ...x, image_paths: x.image_paths.filter((y) => y !== p) }))}
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </div>
+          ))}
+          {v.image_paths.length < MAX_EXTRA && (
+            <Input id="extra_images" type="file" accept="image/*" multiple onChange={onExtra} className="max-w-xs" />
+          )}
+        </div>
+      </Field>
+      {uploading && <p className="text-sm text-muted-foreground">Subiendo imagen…</p>}
+
+      <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
+        <Button type="button" variant="ghost" onClick={onCancel}>
+          Cancelar
+        </Button>
+        <Button type="button" variant="outline" disabled={saving || uploading} onClick={() => submit("draft")}>
+          Guardar como borrador
+        </Button>
+        <Button type="button" disabled={saving || uploading} onClick={() => submit("published")}>
+          {saving ? "Guardando…" : "Publicar"}
+        </Button>
+      </div>
+    </form>
+  );
+}
