@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ArtesanoRouteImport } from './routes/artesano'
+import { Route as CatalogoRouteImport } from './routes/catalogo'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MiCuentaRouteImport } from './routes/mi-cuenta'
 import { Route as ArtesanoIndexRouteImport } from './routes/artesano.index'
@@ -36,6 +37,11 @@ const IndexRoute = IndexRouteImport.update({
 const ArtesanoRoute = ArtesanoRouteImport.update({
   id: '/artesano',
   path: '/artesano',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CatalogoRoute = CatalogoRouteImport.update({
+  id: '/catalogo',
+  path: '/catalogo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -122,6 +128,7 @@ const ArtesanoProductosNuevoRoute = ArtesanoProductosNuevoRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/artesano': typeof ArtesanoRouteWithChildren
+  '/catalogo': typeof CatalogoRoute
   '/login': typeof LoginRoute
   '/mi-cuenta': typeof MiCuentaRouteWithChildren
   '/artesano/cuenta': typeof ArtesanoCuentaRoute
@@ -141,6 +148,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/catalogo': typeof CatalogoRoute
   '/login': typeof LoginRoute
   '/artesano/cuenta': typeof ArtesanoCuentaRoute
   '/artesano/pedidos': typeof ArtesanoPedidosRoute
@@ -161,6 +169,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/artesano': typeof ArtesanoRouteWithChildren
+  '/catalogo': typeof CatalogoRoute
   '/login': typeof LoginRoute
   '/mi-cuenta': typeof MiCuentaRouteWithChildren
   '/artesano/cuenta': typeof ArtesanoCuentaRoute
@@ -183,6 +192,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/artesano'
+    | '/catalogo'
     | '/login'
     | '/mi-cuenta'
     | '/artesano/cuenta'
@@ -202,6 +212,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/catalogo'
     | '/login'
     | '/artesano/cuenta'
     | '/artesano/pedidos'
@@ -221,6 +232,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/artesano'
+    | '/catalogo'
     | '/login'
     | '/mi-cuenta'
     | '/artesano/cuenta'
@@ -242,6 +254,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ArtesanoRoute: typeof ArtesanoRouteWithChildren
+  CatalogoRoute: typeof CatalogoRoute
   LoginRoute: typeof LoginRoute
   MiCuentaRoute: typeof MiCuentaRouteWithChildren
   RegistroArtesanoRoute: typeof RegistroArtesanoRoute
@@ -263,6 +276,13 @@ declare module '@tanstack/react-router' {
       path: '/artesano'
       fullPath: '/artesano'
       preLoaderRoute: typeof ArtesanoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/catalogo': {
+      id: '/catalogo'
+      path: '/catalogo'
+      fullPath: '/catalogo'
+      preLoaderRoute: typeof CatalogoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -425,6 +445,7 @@ const MiCuentaRouteWithChildren = MiCuentaRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ArtesanoRoute: ArtesanoRouteWithChildren,
+  CatalogoRoute: CatalogoRoute,
   LoginRoute: LoginRoute,
   MiCuentaRoute: MiCuentaRouteWithChildren,
   RegistroArtesanoRoute: RegistroArtesanoRoute,

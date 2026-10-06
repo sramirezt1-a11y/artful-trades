@@ -63,7 +63,7 @@ export function ProductForm({
   const { user } = useAuth();
   const cats = useCategories();
   const [v, setV] = useState(initial);
-  const [errors, setErrors] = useState<Partial<Record<keyof ProductValues, string>>>({});
+  const [errors, setErrors] = useState<Partial<Record<keyof ProductValues, string | undefined>>>({});
   const [uploading, setUploading] = useState(false);
   const urls = useImageUrls([v.main_image_path, ...v.image_paths]);
 
