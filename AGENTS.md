@@ -18,3 +18,8 @@
 - One default address per user is enforced by a partial unique index; switching goes through `set_default_address()` and deleting the default promotes the newest remaining address via trigger.
 - Profile email is not client-updatable (column-level UPDATE grant on full_name/phone/avatar_url only).
 - Buyer area is the `/mi-cuenta` layout route (sidebar + Outlet) with child routes per section.
+- Workshop location reuses UBIGEO via composite FKs on `artisan_workshops`; the UI reuses `UbigeoSelects` and `LocationDetailFields` — one cascade implementation for every location form.
+- Public artisan info is read only through the `public_artisans` view (no street address, phone or email) — keeps private workshop data behind owner RLS.
+- Products: `status` is draft/published only; "Agotado" is derived from published + stock 0 (`productState`) — avoids a state that drifts from stock.
+- Product images live in the private `product-images` bucket under `{user_id}/`, shown via signed URLs — workspace blocks public buckets.
+- Categories/subcategories are DB tables; material is a fixed list in `src/lib/catalog.ts` used as a filter, not a category.
