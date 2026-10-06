@@ -13,6 +13,9 @@ export function SiteHeader() {
           AYNI
         </Link>
         <nav className="flex items-center gap-2">
+          <Button asChild variant="ghost">
+            <Link to="/catalogo">Catálogo</Link>
+          </Button>
           {loading ? null : user ? (
             <>
               <Button asChild variant="ghost">

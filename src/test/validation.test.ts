@@ -65,3 +65,37 @@ describe("dirección", () => {
     expect(addressSchema.safeParse({ ...ok, district_code: "130201" }).success).toBe(false);
   });
 });
+
+import { productSchema, workshopSchema } from "@/lib/validation";
+
+describe("producto", () => {
+  const ok = {
+    name: "Manta de alpaca", description: "Tejida a mano en telar de cintura.", category_id: "1", subcategory_id: "1",
+    price: "180.50", stock: "3", material: "Alpaca", technique: "", dimensions: "", weight_kg: "",
+  };
+  it("acepta precio en soles con 2 decimales y stock 0", () => {
+    expect(productSchema.safeParse({ ...ok, stock: "0" }).success).toBe(true);
+  });
+  it("rechaza precio 0, negativo o con 3 decimales", () => {
+    expect(productSchema.safeParse({ ...ok, price: "0" }).success).toBe(false);
+    expect(productSchema.safeParse({ ...ok, price: "-5" }).success).toBe(false);
+    expect(productSchema.safeParse({ ...ok, price: "10.555" }).success).toBe(false);
+  });
+  it("rechaza stock negativo o decimal", () => {
+    expect(productSchema.safeParse({ ...ok, stock: "-1" }).success).toBe(false);
+    expect(productSchema.safeParse({ ...ok, stock: "1.5" }).success).toBe(false);
+  });
+});
+
+describe("ubicación del taller", () => {
+  const ok = {
+    workshop_name: "Taller Ayllu", bio: "Tejidos de alpaca hechos a mano en Cusco.", department_code: "08",
+    province_code: "0801", district_code: "080101", address_line: "Calle Plateros 340", address_number: "", postal_code: "", reference: "",
+  };
+  it("acepta Cusco → Cusco → Cusco", () => {
+    expect(workshopSchema.safeParse(ok).success).toBe(true);
+  });
+  it("rechaza distrito de otra provincia", () => {
+    expect(workshopSchema.safeParse({ ...ok, district_code: "081301" }).success).toBe(false);
+  });
+});

@@ -80,9 +80,7 @@ export const postalCodeSchema = z
   .refine((v) => v === "" || /^\d{5}$/.test(v), { message: "El código postal debe tener 5 números" })
   .transform((v) => (v === "" ? null : v));
 
-export const addressSchema = z
-  .object({
-    label: optionalText(50),
+const locationShape = {
     department_code: z.string().regex(/^\d{2}$/, { message: "Selecciona un departamento" }),
     province_code: z.string().regex(/^\d{4}$/, { message: "Selecciona una provincia" }),
     district_code: z.string().regex(/^\d{6}$/, { message: "Selecciona un distrito" }),
@@ -94,12 +92,46 @@ export const addressSchema = z
     address_number: optionalText(50),
     postal_code: postalCodeSchema,
     reference: optionalText(250),
-  })
-  .refine((a) => a.province_code.startsWith(a.department_code), {
+};
+
+const ubigeoChecks = <S extends z.ZodRawShape & typeof locationShape>(schema: z.ZodObject<S>) =>
+  schema
+  .refine((a: z.infer<z.ZodObject<S>>) => (a.province_code as string).startsWith(a.department_code as string), {
     path: ["province_code"],
     message: "La provincia no pertenece al departamento",
   })
-  .refine((a) => a.district_code.startsWith(a.province_code), {
+  .refine((a: z.infer<z.ZodObject<S>>) => (a.district_code as string).startsWith(a.province_code as string), {
     path: ["district_code"],
     message: "El distrito no pertenece a la provincia",
   });
+
+export const addressSchema = ubigeoChecks(z.object({ label: optionalText(50), ...locationShape }));
+
+export const workshopSchema = ubigeoChecks(
+  z.object({
+    workshop_name: z.string().trim().min(2, { message: "Ingresa el nombre de tu taller" }).max(120, { message: "Máximo 120 caracteres" }),
+    bio: z.string().trim().min(20, { message: "Mínimo 20 caracteres" }).max(1000, { message: "Máximo 1000 caracteres" }),
+    ...locationShape,
+  }),
+);
+
+export const productSchema = z.object({
+  name: z.string().trim().min(3, { message: "Mínimo 3 caracteres" }).max(120, { message: "Máximo 120 caracteres" }),
+  description: z.string().trim().min(10, { message: "Mínimo 10 caracteres" }).max(2000, { message: "Máximo 2000 caracteres" }),
+  category_id: z.coerce.number({ invalid_type_error: "Selecciona una categoría" }).int().positive({ message: "Selecciona una categoría" }),
+  subcategory_id: z.coerce.number({ invalid_type_error: "Selecciona una subcategoría" }).int().positive({ message: "Selecciona una subcategoría" }),
+  price: z.coerce
+    .number({ invalid_type_error: "Ingresa un precio" })
+    .positive({ message: "El precio debe ser mayor a 0" })
+    .max(100000, { message: "Precio demasiado alto" })
+    .refine((n) => Math.round(n * 100) === n * 100, { message: "Máximo 2 decimales" }),
+  stock: z.coerce.number({ invalid_type_error: "Ingresa el stock" }).int({ message: "Debe ser un número entero" }).min(0, { message: "No puede ser negativo" }).max(100000),
+  material: z.string().trim().min(2, { message: "Selecciona un material" }).max(60),
+  technique: optionalText(80),
+  dimensions: optionalText(100),
+  weight_kg: z
+    .string()
+    .trim()
+    .refine((v) => v === "" || (/^\d+(\.\d{1,3})?$/.test(v) && Number(v) > 0), { message: "Peso inválido" })
+    .transform((v) => (v === "" ? null : Number(v))),
+});
