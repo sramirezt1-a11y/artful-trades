@@ -94,7 +94,7 @@ export const CardFields = forwardRef<PaymentFieldsHandle, { publicKey: string | 
     },
   }));
 
-  if (!publicKey) return <CardPreview />;
+  if (!publicKey) return <DemoCard ref={ref} />;
   return (
     <div>
       {state === "loading" && <p className="py-6 text-center text-sm text-muted-foreground">Cargando formulario seguro…</p>}
@@ -104,36 +104,71 @@ export const CardFields = forwardRef<PaymentFieldsHandle, { publicKey: string | 
   );
 });
 
-/** Shown while Mercado Pago is not connected: same fields, disabled, nothing is sent anywhere. */
-function CardPreview() {
+/** Demo mode while Mercado Pago is not connected: values live only in this component's memory,
+    are validated locally, cleared after use and never sent to AYNI or any server. */
+const DemoCard = forwardRef<PaymentFieldsHandle>(function DemoCard(_p, ref) {
+  const [num, setNum] = useState("");
+  const [name, setName] = useState("");
+  const [exp, setExp] = useState("");
+  const [cvv, setCvv] = useState("");
+  const [inst, setInst] = useState("1");
+  useImperativeHandle(ref, () => ({
+    async tokenize() {
+      const digits = num.replace(/\D/g, "");
+      if (!luhn(digits)) throw new Error("Número de tarjeta no válido");
+      if (name.trim().length < 3) throw new Error("Ingresa el nombre del titular");
+      const m = exp.match(/^(\d{2})\/(\d{2})$/);
+      const now = new Date();
+      if (!m || +m[1]! < 1 || +m[1]! > 12 || new Date(2000 + +m[2]!, +m[1]!, 0) < now) throw new Error("Fecha de vencimiento no válida");
+      if (!/^\d{3,4}$/.test(cvv)) throw new Error("CVV no válido");
+      const res = { token: "demo", paymentMethodId: "demo-card", installments: Number(inst), cardType: "credit" as const };
+      setNum(""); setCvv(""); setExp(""); setName("");
+      return res;
+    },
+  }));
   return (
-    <fieldset disabled className="space-y-3 opacity-70">
+    <div className="space-y-3">
+      <p className="rounded-xl border border-dashed border-primary/40 bg-primary/5 p-3 text-xs text-muted-foreground">
+        Modo demostración. Usa la tarjeta de prueba <b>5031 7557 3453 0604</b>, vencimiento <b>11/30</b>, CVV <b>123</b>. No ingreses una tarjeta real.
+      </p>
       <div>
-        <Label>Número de tarjeta</Label>
-        <Input placeholder="1234 5678 9012 3456" autoComplete="off" />
+        <Label htmlFor="demo-num">Número de tarjeta</Label>
+        <Input id="demo-num" autoComplete="off" inputMode="numeric" placeholder="1234 5678 9012 3456" value={num} onChange={(e) => setNum(e.target.value.replace(/\D/g, "").slice(0, 16).replace(/(\d{4})(?=\d)/g, "$1 "))} />
       </div>
       <div>
-        <Label>Nombre del titular</Label>
-        <Input placeholder="Como aparece en la tarjeta" autoComplete="off" />
+        <Label htmlFor="demo-name">Nombre del titular</Label>
+        <Input id="demo-name" autoComplete="off" placeholder="Como aparece en la tarjeta" value={name} onChange={(e) => setName(e.target.value.slice(0, 60))} />
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <Label>Fecha de vencimiento</Label>
-          <Input placeholder="MM / AA" autoComplete="off" />
+          <Label htmlFor="demo-exp">Fecha de vencimiento</Label>
+          <Input id="demo-exp" autoComplete="off" inputMode="numeric" placeholder="MM/AA" value={exp} onChange={(e) => { const d = e.target.value.replace(/\D/g, "").slice(0, 4); setExp(d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d); }} />
         </div>
         <div>
-          <Label>CVV</Label>
-          <Input placeholder="123" autoComplete="off" />
+          <Label htmlFor="demo-cvv">CVV</Label>
+          <Input id="demo-cvv" type="password" autoComplete="off" inputMode="numeric" placeholder="123" value={cvv} onChange={(e) => setCvv(e.target.value.replace(/\D/g, "").slice(0, 4))} />
         </div>
       </div>
       <div>
-        <Label>Cuotas</Label>
-        <select className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
-          <option>Según tu tarjeta</option>
+        <Label htmlFor="demo-inst">Cuotas (ejemplo de demostración)</Label>
+        <select id="demo-inst" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={inst} onChange={(e) => setInst(e.target.value)}>
+          {["1", "3", "6", "12"].map((n) => <option key={n} value={n}>{n} {n === "1" ? "cuota" : "cuotas"}</option>)}
         </select>
+        <p className="mt-1 text-xs text-muted-foreground">Con Mercado Pago real, las cuotas dependerán de tu tarjeta.</p>
       </div>
-    </fieldset>
+    </div>
   );
+});
+
+function luhn(d: string) {
+  if (d.length < 13 || d.length > 19) return false;
+  let sum = 0;
+  for (let i = 0; i < d.length; i++) {
+    let n = +d[d.length - 1 - i]!;
+    if (i % 2) { n *= 2; if (n > 9) n -= 9; }
+    sum += n;
+  }
+  return sum % 10 === 0;
 }
 
 export const YapeFields = forwardRef<PaymentFieldsHandle, { publicKey: string | null }>(function YapeFields({ publicKey }, ref) {
@@ -144,6 +179,10 @@ export const YapeFields = forwardRef<PaymentFieldsHandle, { publicKey: string | 
     async tokenize() {
       if (!/^9\d{8}$/.test(phone)) throw new Error("Ingresa tu celular de Yape (9 dígitos)");
       if (!/^\d{6}$/.test(otp)) throw new Error("Ingresa el código de aprobación de 6 dígitos de tu app Yape");
+      if (!publicKey) {
+        setOtp("");
+        return { token: "demo", paymentMethodId: "demo-yape", installments: 1 };
+      }
       await loadSdk();
       const mp = new window.MercadoPago!(publicKey!, { locale: "es-PE" });
       const { id } = await mp.yape({ otp, phoneNumber: phone }).create();
@@ -153,7 +192,12 @@ export const YapeFields = forwardRef<PaymentFieldsHandle, { publicKey: string | 
   }));
 
   return (
-    <fieldset disabled={!publicKey} className={`space-y-3 ${publicKey ? "" : "opacity-70"}`}>
+    <fieldset className="space-y-3">
+      {!publicKey && (
+        <p className="rounded-xl border border-dashed border-primary/40 bg-primary/5 p-3 text-xs text-muted-foreground">
+          Modo demostración. Usa un celular de prueba como <b>911111111</b> y el código <b>123456</b>.
+        </p>
+      )}
       <div>
         <Label htmlFor="yape-phone">Celular de Yape</Label>
         <div className="flex">
