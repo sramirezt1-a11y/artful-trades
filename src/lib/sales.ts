@@ -37,10 +37,10 @@ export type SaleLine = {
   location?: string | null;
 };
 
-/** Cancelled orders never count as sales. */
+/** Only paid orders count: unpaid (pending) and cancelled orders are excluded. */
 export function summarize(lines: SaleLine[], range?: { start: Date; end: Date }) {
   const valid = lines.filter((l) => {
-    if (l.status === "cancelled") return false;
+    if (l.status === "cancelled" || l.status === "pending") return false;
     if (!range) return true;
     const d = new Date(l.created_at);
     return d >= range.start && d < range.end;

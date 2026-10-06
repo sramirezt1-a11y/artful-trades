@@ -181,6 +181,45 @@ export type Database = {
           },
         ]
       }
+      cart_items: {
+        Row: {
+          created_at: string
+          id: string
+          product_id: string
+          quantity: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          product_id: string
+          quantity: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          product_id?: string
+          quantity?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cart_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cart_items_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       categories: {
         Row: {
           id: number
@@ -264,41 +303,146 @@ export type Database = {
           },
         ]
       }
+      order_status_events: {
+        Row: {
+          created_at: string
+          id: string
+          note: string | null
+          order_id: string
+          status: Database["public"]["Enums"]["order_status"]
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          note?: string | null
+          order_id: string
+          status: Database["public"]["Enums"]["order_status"]
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          note?: string | null
+          order_id?: string
+          status?: Database["public"]["Enums"]["order_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_status_events_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       orders: {
         Row: {
+          address_id: string | null
           buyer_id: string
+          card_type: string | null
+          carrier: string | null
           created_at: string
           delivery_department_code: string | null
           delivery_district_code: string | null
           delivery_province_code: string | null
           id: string
           order_number: number
+          paid_at: string | null
+          payment_id: string | null
+          payment_method: string | null
+          payment_preference_id: string | null
+          payment_provider: string | null
+          recipient_name: string | null
+          recipient_phone: string | null
+          ship_address_line: string | null
+          ship_address_number: string | null
+          ship_label: string | null
+          ship_postal_code: string | null
+          ship_reference: string | null
+          shipping_cost: number
+          shipping_eta: string | null
+          shipping_zone: string | null
           status: Database["public"]["Enums"]["order_status"]
+          subtotal: number
+          total: number
+          total_weight_kg: number | null
+          tracking_code: string | null
           updated_at: string
         }
         Insert: {
+          address_id?: string | null
           buyer_id: string
+          card_type?: string | null
+          carrier?: string | null
           created_at?: string
           delivery_department_code?: string | null
           delivery_district_code?: string | null
           delivery_province_code?: string | null
           id?: string
           order_number?: never
+          paid_at?: string | null
+          payment_id?: string | null
+          payment_method?: string | null
+          payment_preference_id?: string | null
+          payment_provider?: string | null
+          recipient_name?: string | null
+          recipient_phone?: string | null
+          ship_address_line?: string | null
+          ship_address_number?: string | null
+          ship_label?: string | null
+          ship_postal_code?: string | null
+          ship_reference?: string | null
+          shipping_cost?: number
+          shipping_eta?: string | null
+          shipping_zone?: string | null
           status?: Database["public"]["Enums"]["order_status"]
+          subtotal?: number
+          total?: number
+          total_weight_kg?: number | null
+          tracking_code?: string | null
           updated_at?: string
         }
         Update: {
+          address_id?: string | null
           buyer_id?: string
+          card_type?: string | null
+          carrier?: string | null
           created_at?: string
           delivery_department_code?: string | null
           delivery_district_code?: string | null
           delivery_province_code?: string | null
           id?: string
           order_number?: never
+          paid_at?: string | null
+          payment_id?: string | null
+          payment_method?: string | null
+          payment_preference_id?: string | null
+          payment_provider?: string | null
+          recipient_name?: string | null
+          recipient_phone?: string | null
+          ship_address_line?: string | null
+          ship_address_number?: string | null
+          ship_label?: string | null
+          ship_postal_code?: string | null
+          ship_reference?: string | null
+          shipping_cost?: number
+          shipping_eta?: string | null
+          shipping_zone?: string | null
           status?: Database["public"]["Enums"]["order_status"]
+          subtotal?: number
+          total?: number
+          total_weight_kg?: number | null
+          tracking_code?: string | null
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "orders_address_id_fkey"
+            columns: ["address_id"]
+            isOneToOne: false
+            referencedRelation: "addresses"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "orders_buyer_id_fkey"
             columns: ["buyer_id"]
@@ -453,6 +597,33 @@ export type Database = {
           id?: string
           phone?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      shipping_rates: {
+        Row: {
+          base_price: number
+          eta: string
+          included_kg: number
+          label: string
+          price_per_extra_kg: number
+          zone: string
+        }
+        Insert: {
+          base_price: number
+          eta: string
+          included_kg?: number
+          label: string
+          price_per_extra_kg?: number
+          zone: string
+        }
+        Update: {
+          base_price?: number
+          eta?: string
+          included_kg?: number
+          label?: string
+          price_per_extra_kg?: number
+          zone?: string
         }
         Relationships: []
       }
@@ -622,6 +793,18 @@ export type Database = {
       }
     }
     Functions: {
+      artisan_update_order_status: {
+        Args: { _order_id: string; _status: string }
+        Returns: undefined
+      }
+      create_order: {
+        Args: {
+          _address_id: string
+          _card_type?: string
+          _payment_method: string
+        }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -631,7 +814,26 @@ export type Database = {
       }
       is_order_artisan: { Args: { _order_id: string }; Returns: boolean }
       is_order_buyer: { Args: { _order_id: string }; Returns: boolean }
+      mark_order_paid: {
+        Args: { _order_id: string; _payment_id: string; _provider: string }
+        Returns: undefined
+      }
+      quote_cart: {
+        Args: { _address_id: string }
+        Returns: {
+          eta: string
+          shipping: number
+          subtotal: number
+          total: number
+          weight_kg: number
+          zone: string
+        }[]
+      }
       set_default_address: { Args: { _address_id: string }; Returns: undefined }
+      shipping_zone_for: {
+        Args: { _dest_province: string; _origin_province: string }
+        Returns: string
+      }
     }
     Enums: {
       app_role: "buyer" | "artisan" | "admin"
@@ -642,6 +844,11 @@ export type Database = {
         | "shipped"
         | "completed"
         | "cancelled"
+        | "paid"
+        | "received"
+        | "ready"
+        | "in_transit"
+        | "delivered"
       product_status: "draft" | "published"
     }
     CompositeTypes: {
@@ -778,6 +985,11 @@ export const Constants = {
         "shipped",
         "completed",
         "cancelled",
+        "paid",
+        "received",
+        "ready",
+        "in_transit",
+        "delivered",
       ],
       product_status: ["draft", "published"],
     },

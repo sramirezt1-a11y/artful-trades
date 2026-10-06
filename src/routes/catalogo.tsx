@@ -166,18 +166,18 @@ function Catalogo() {
                 const soldout = productState(p.status, p.stock) === "soldout";
                 return (
                   <article key={p.id} className="overflow-hidden rounded-2xl border border-border bg-card" data-testid="catalog-card">
-                    <div className="relative aspect-square bg-muted">
+                    <Link to="/producto/$id" params={{ id: p.id }} className="relative block aspect-square bg-muted">
                       {urls.data?.[p.main_image_path] && (
                         <img src={urls.data[p.main_image_path]} alt={p.name} className="h-full w-full object-cover" loading="lazy" />
                       )}
                       <Badge className="absolute left-3 top-3 bg-earth text-earth-foreground hover:bg-earth">Hecho en Perú</Badge>
                       {soldout && <Badge className="absolute right-3 top-3 bg-primary text-primary-foreground hover:bg-primary">Agotado</Badge>}
-                    </div>
+                    </Link>
                     <div className="p-4">
                       <p className="text-xs text-muted-foreground">
                         {p.category?.name} · {p.subcategory?.name}
                       </p>
-                      <h2 className="mt-1 font-display text-lg font-semibold text-earth">{p.name}</h2>
+                      <h2 className="mt-1 font-display text-lg font-semibold text-earth"><Link to="/producto/$id" params={{ id: p.id }} className="hover:text-primary">{p.name}</Link></h2>
                       <p className="mt-1 text-sm text-muted-foreground">
                         {p.material}
                         {p.technique ? ` · ${p.technique}` : ""}
