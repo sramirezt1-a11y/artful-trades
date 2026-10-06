@@ -132,6 +132,7 @@ export const productSchema = z.object({
   material: z.string().trim().min(2, { message: "Selecciona un material" }).max(60),
   size: z
     .string()
+    .default("")
     .refine((v) => v === "" || (SIZES as readonly string[]).includes(v), { message: "Talla inválida" })
     .transform((v) => (v === "" ? null : v)),
   technique: optionalText(80),
