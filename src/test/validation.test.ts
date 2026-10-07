@@ -107,3 +107,10 @@ describe("talla de producto", () => {
   it("acepta M y 38", () => { expect(ps.parse({ ...base, size: "M" }).size).toBe("M"); expect(ps.parse({ ...base, size: "38" }).size).toBe("38"); });
   it("rechaza tallas fuera de la lista", () => expect(ps.safeParse({ ...base, size: "46" }).success).toBe(false));
 });
+
+describe("material de producto", () => {
+  const base = { name: "Manto", description: "Tejido a mano en los Andes.", category_id: "1", subcategory_id: "1", price: "120", stock: "2", technique: "", dimensions: "", weight_kg: "" };
+  it("acepta «Paja / fibras naturales» de la nueva lista", () => expect(ps.safeParse({ ...base, material: "Paja / fibras naturales" }).success).toBe(true));
+  it("rechaza un material fuera de la lista", () => expect(ps.safeParse({ ...base, material: "Acero" }).success).toBe(false));
+  it("rechaza el material vacío", () => expect(ps.safeParse({ ...base, material: "" }).success).toBe(false));
+});
