@@ -121,13 +121,13 @@ function Index() {
             const src = img(sample?.main_image_path);
             const n = all.filter((p) => p.category_id === c.id).length;
             return (
-              <Link key={c.id} to="/catalogo" search={{ categoria: c.id }} className="group relative flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-2xl bg-earth p-3 text-earth-foreground">
-                {src ? (
-                  <img src={src} alt="" className="absolute inset-0 h-full w-full object-cover opacity-80 transition-transform duration-500 group-hover:scale-110" />
-                ) : (
-                  <div className={`absolute inset-0 andean-pattern ${i % 2 ? "opacity-40" : "opacity-25"}`} aria-hidden />
+              <Link key={c.id} to="/catalogo" search={{ categoria: c.id }} className={`group relative flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-2xl p-3 transition-shadow hover:shadow-lg ${src ? "bg-earth text-earth-foreground" : "border border-border bg-card text-earth"}`} data-i={i}>
+                {src && (
+                  <>
+                    <img src={src} alt="" className="absolute inset-0 h-full w-full object-cover opacity-80 transition-transform duration-500 group-hover:scale-110" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-earth via-earth/30 to-transparent" aria-hidden />
+                  </>
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-earth via-earth/30 to-transparent" aria-hidden />
                 <div className="relative">
                   <p className="font-display text-base font-semibold leading-tight">{c.name}</p>
                   <p className="text-xs opacity-80">{n === 1 ? "1 pieza" : `${n} piezas`}</p>
@@ -270,16 +270,14 @@ function Index() {
 
       {/* BANNER */}
       <section className="mx-auto max-w-6xl px-4 py-20">
-        <div className="relative overflow-hidden rounded-[2rem] bg-primary px-8 py-16 text-center text-primary-foreground md:px-16">
-          <div className="absolute inset-0 andean-pattern opacity-[0.06]" aria-hidden />
-          <div className="relative">
-            <Users className="mx-auto h-8 w-8 opacity-80" />
-            <h2 className="mt-4 font-display text-4xl font-semibold md:text-5xl">Más que productos, historias.</h2>
-            <p className="mx-auto mt-4 max-w-xl opacity-90">Cada pieza representa el trabajo, conocimiento y tradición de un artesano peruano.</p>
-            <Button asChild size="lg" className="mt-8 rounded-full bg-background px-8 text-earth hover:bg-background/90">
-              <Link to="/catalogo">Explorar catálogo <ArrowRight /></Link>
-            </Button>
+        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-border bg-card px-8 py-10 md:flex-row md:items-center md:px-12">
+          <div>
+            <h2 className="font-display text-3xl font-semibold text-earth md:text-4xl">Compra conociendo su origen.</h2>
+            <p className="mt-2 max-w-xl text-muted-foreground">Descubre quién creó cada pieza, dónde nació y qué tradición hay detrás.</p>
           </div>
+          <Button asChild size="lg" className="shrink-0 rounded-full px-7">
+            <Link to="/catalogo">Explorar artesanías <ArrowRight /></Link>
+          </Button>
         </div>
       </section>
     </main>
