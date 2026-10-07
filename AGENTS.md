@@ -32,3 +32,4 @@
 - Installment amounts shown in checkout come from the pure demo split in `src/lib/installments.ts` (integer cents, last installment absorbs the rounding difference, no interest) — it must be replaced by the installments the gateway returns once Mercado Pago is connected, so it stays clearly labelled as demostrativo.
 
 - Cart items are removed only by `mark_order_paid()` (just the products of that order); `create_order()` leaves the cart intact — an unpaid or failed checkout never loses the buyer's cart.
+- Home page content (featured pieces, categories, artisans) is read live from products/categories/public_artisans — never seeded or hardcoded, so it tracks what artisans publish.
