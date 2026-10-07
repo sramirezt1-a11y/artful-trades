@@ -22,7 +22,7 @@
 - Public artisan info is read only through the `public_artisans` view (no street address, phone or email) — keeps private workshop data behind owner RLS.
 - Products: `status` is draft/published only; "Agotado" is derived from published + stock 0 (`productState`) — avoids a state that drifts from stock.
 - Product images live in the private `product-images` bucket under `{user_id}/`, shown via signed URLs — workspace blocks public buckets.
-- Categories/subcategories are DB tables; material is a fixed grouped list in `src/lib/materials.ts` (re-exported by `src/lib/catalog.ts`) used as a filter and validated against that list — never a category or a technique.
+- Categories/subcategories are DB tables; materials come from a fixed grouped list in `src/lib/materials.ts`, a product stores any free combination in `products.materials` (text[], GIN-indexed, catalog filters with `contains`) and `products.material` keeps only the first for compatibility — never a category or a technique.
 - Orders live in `orders` + `order_items` (artisan_id per line); clients can only read (buyer own / artisan own lines via security-definer helpers) — checkout stage will write them server-side.
 - Sales metrics are computed from `order_items` by pure functions in `src/lib/sales.ts` (tested), cancelled orders excluded — no stored aggregates to drift.
 - Artisan photo path lives in `profiles.avatar_url` inside the existing `product-images` bucket under `{user_id}/`; story, socials and video link are optional columns on `artisan_workshops`, exposed publicly only via `public_artisans`.
