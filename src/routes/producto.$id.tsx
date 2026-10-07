@@ -1,3 +1,4 @@
+import { materialsText } from "@/lib/materials";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { MapPin, Minus, Plus, ShoppingCart } from "lucide-react";
@@ -63,7 +64,7 @@ function ProductPage() {
   const details = [
     ["Categoría", p.category?.name],
     ["Subcategoría", p.subcategory?.name],
-    ["Material", p.material],
+    ["Material", materialsText(p)],
     ["Técnica", p.technique],
     ["Talla", p.size],
     ["Dimensiones", p.dimensions],

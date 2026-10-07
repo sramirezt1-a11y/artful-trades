@@ -130,12 +130,12 @@ export const productSchema = z.object({
     .max(100000, { message: "Precio demasiado alto" })
     .refine((n) => Math.round(n * 100) === n * 100, { message: "Máximo 2 decimales" }),
   stock: z.coerce.number({ invalid_type_error: "Ingresa el stock" }).int({ message: "Debe ser un número entero" }).min(0, { message: "No puede ser negativo" }).max(100000),
-  material: z
-    .string()
-    .trim()
-    .min(2, { message: "Selecciona un material" })
-    .max(60)
-    .refine((v) => (MATERIALS as readonly string[]).includes(v), { message: "Selecciona un material de la lista" }),
+  materials: z
+    .array(z.string())
+    .min(1, { message: "Agrega al menos un material" })
+    .max(8, { message: "Máximo 8 materiales" })
+    .refine((a) => a.every((v) => (MATERIALS as readonly string[]).includes(v)), { message: "Selecciona materiales de la lista" })
+    .refine((a) => new Set(a).size === a.length, { message: "No repitas materiales" }),
   size: z
     .string()
     .default("")

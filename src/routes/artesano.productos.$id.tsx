@@ -56,7 +56,7 @@ function EditarProducto() {
           subcategory_id: String(data.subcategory_id),
           price: String(data.price),
           stock: String(data.stock),
-          material: data.material,
+          materials: data.materials?.length ? data.materials : [data.material],
           size: data.size ?? "",
           technique: data.technique ?? "",
           dimensions: data.dimensions ?? "",
