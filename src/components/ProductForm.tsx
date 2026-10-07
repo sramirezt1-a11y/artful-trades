@@ -9,7 +9,7 @@ import { useMyWorkshop, locationText } from "@/lib/artisan";
 import { MapPin } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { MATERIALS, PRODUCT_BUCKET, useCategories, useImageUrls } from "@/lib/catalog";
+import { MATERIAL_GROUPS, PRODUCT_BUCKET, useCategories, useImageUrls } from "@/lib/catalog";
 import { productSchema, SIZES } from "@/lib/validation";
 
 export type ProductValues = {
@@ -215,14 +215,21 @@ export function ProductForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="material" label="Material *" error={errors.material}>
           <select id="material" className={selectCls} value={v.material} onChange={set("material")}>
-            <option value="">Selecciona</option>
-            {MATERIALS.map((m) => (
-              <option key={m} value={m}>
-                {m}
-              </option>
+            <option value="">Selecciona un material</option>
+            {MATERIAL_GROUPS.map((g) => (
+              <optgroup key={g.label} label={g.label}>
+                {g.items.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
         </Field>
+        <p className="-mt-2 text-xs text-muted-foreground">
+          Elige solo el material; la técnica va en su propio campo. ¿No ves el tuyo? Usa «Otros» y lo describes en la descripción.
+        </p>
         <Field id="size" label="Talla (opcional)" error={errors.size}>
           <select id="size" className={selectCls} value={v.size} onChange={set("size")}>
             <option value="">Sin talla</option>

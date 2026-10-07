@@ -9,7 +9,7 @@ import { Field } from "@/components/auth-fields";
 import { PanelEmpty } from "@/components/PanelEmpty";
 import { selectCls, UbigeoSelects } from "@/components/UbigeoSelects";
 import { supabase } from "@/integrations/supabase/client";
-import { formatPEN, MATERIALS, productState, useCategories, useImageUrls } from "@/lib/catalog";
+import { formatPEN, MATERIAL_GROUPS, productState, useCategories, useImageUrls } from "@/lib/catalog";
 
 export const Route = createFileRoute("/catalogo")({
   head: () => ({
@@ -131,8 +131,14 @@ function Catalogo() {
           <Field id="f-material" label="Material">
             <select id="f-material" className={selectCls} value={f.material} onChange={(e) => setF((p) => ({ ...p, material: e.target.value }))}>
               <option value="">Todos</option>
-              {MATERIALS.map((m) => (
-                <option key={m}>{m}</option>
+              {MATERIAL_GROUPS.map((g) => (
+                <optgroup key={g.label} label={g.label}>
+                  {g.items.map((m) => (
+                    <option key={m} value={m}>
+                      {m}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
           </Field>
