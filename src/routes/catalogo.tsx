@@ -2,7 +2,7 @@ import { materialsText } from "@/lib/materials";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { MapPin, PackageSearch } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,6 +23,10 @@ export const Route = createFileRoute("/catalogo")({
       { property: "og:title", content: "Catálogo — Artesanía hecha en Perú | AYNI" },
       { property: "og:description", content: "Piezas artesanales hechas en Perú, directo de los talleres." },
     ],
+  }),
+  validateSearch: (s: Record<string, unknown>): { categoria?: number; q?: string } => ({
+    categoria: Number(s.categoria) > 0 ? Number(s.categoria) : undefined,
+    q: typeof s.q === "string" && s.q.trim() ? s.q.trim().slice(0, 80) : undefined,
   }),
   component: Catalogo,
 });
@@ -51,11 +55,17 @@ const empty: Filters = {
 };
 
 function Catalogo() {
-  const [f, setF] = useState<Filters>(empty);
+  const search = Route.useSearch();
+  const [f, setF] = useState<Filters>({ ...empty, category_id: search.categoria ? String(search.categoria) : "" });
+  const [text, setText] = useState(search.q ?? "");
+  useEffect(() => {
+    setF((p) => ({ ...p, category_id: search.categoria ? String(search.categoria) : "", subcategory_id: "" }));
+  }, [search.categoria]);
+  useEffect(() => setText(search.q ?? ""), [search.q]);
   const cats = useCategories();
   const subs = cats.data?.find((c) => String(c.id) === f.category_id)?.subcategories ?? [];
 
-  const { data, isLoading } = useQuery({
+  const { data: rows, isLoading } = useQuery({
     queryKey: ["catalog", f],
     queryFn: async () => {
       let artisanQ = supabase
@@ -85,6 +95,17 @@ function Catalogo() {
       return products.map((p) => ({ ...p, artisan: byId.get(p.artisan_id) }));
     },
   });
+  const norm = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const needle = norm(text.trim());
+  const data = !needle
+    ? rows
+    : rows?.filter((p) =>
+        norm(
+          [p.name, p.artisan?.workshop_name, p.artisan?.artisan_name, p.origin_district?.name, p.origin_province?.name, p.origin_province?.department?.name]
+            .filter(Boolean)
+            .join(" "),
+        ).includes(needle),
+      );
   const urls = useImageUrls((data ?? []).map((p) => p.main_image_path));
 
   return (
@@ -96,6 +117,9 @@ function Catalogo() {
       <div className="mt-8 grid gap-8 md:grid-cols-[260px_1fr]">
         <aside className="space-y-4 rounded-2xl border border-border bg-card p-5 md:self-start">
           <p className="font-display text-xl font-semibold text-earth">Filtros</p>
+          <Field id="f-q" label="Buscar">
+            <Input id="f-q" value={text} placeholder="Producto, artesano o lugar" onChange={(e) => setText(e.target.value)} />
+          </Field>
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Lugar de origen</p>
           <UbigeoSelects value={f} required={false} allLabel="Todos" onChange={(u) => setF((p) => ({ ...p, ...u }))} />
           <Field id="f-category" label="Categoría">
@@ -153,7 +177,7 @@ function Catalogo() {
               <Input aria-label="Precio máximo" inputMode="numeric" placeholder="Máx" value={f.max} onChange={(e) => setF((p) => ({ ...p, max: e.target.value.replace(/[^\d.]/g, "") }))} />
             </div>
           </div>
-          <Button variant="outline" className="w-full" onClick={() => setF(empty)}>
+          <Button variant="outline" className="w-full" onClick={() => { setF(empty); setText(""); }}>
             Limpiar filtros
           </Button>
         </aside>
