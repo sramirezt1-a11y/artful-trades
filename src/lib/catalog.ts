@@ -4,25 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 export const PRODUCT_BUCKET = "product-images";
 
 /** Materials used as catalog filter (not a category). */
-export const MATERIALS = [
-  "Alpaca",
-  "Lana de oveja",
-  "Algodón nativo",
-  "Arcilla / cerámica",
-  "Plata",
-  "Cobre",
-  "Bronce",
-  "Madera",
-  "Cuero",
-  "Totora",
-  "Paja toquilla",
-  "Junco",
-  "Mate (calabaza)",
-  "Piedra de Huamanga",
-  "Semillas",
-  "Yeso y pasta",
-  "Otro",
-] as const;
+export { MATERIAL_GROUPS, MATERIALS } from "@/lib/materials";
 
 export const formatPEN = (n: number) =>
   `S/ ${n.toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
