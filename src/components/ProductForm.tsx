@@ -218,9 +218,10 @@ export function ProductForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="material" label="Material *" error={errors.materials}>
 <MaterialPicker value={v.materials} onChange={(materials) => setV((p) => ({ ...p, materials }))} />
+          <MaterialPicker value={v.materials} onChange={(materials) => setV((p) => ({ ...p, materials }))} />
         </Field>
         <p className="-mt-2 text-xs text-muted-foreground">
-          Puedes combinar varios materiales; la técnica va en su propio campo.¿No ves el tuyo? Usa «Otros» y lo describes en la descripción.
+          Puedes combinar varios materiales; la técnica va en su propio campo. ¿No ves el tuyo? Usa «Otros» y lo describes en la descripción.
         </p>
         <Field id="size" label="Talla (opcional)" error={errors.size}>
           <select id="size" className={selectCls} value={v.size} onChange={set("size")}>
