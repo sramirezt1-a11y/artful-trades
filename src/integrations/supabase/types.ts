@@ -463,6 +463,7 @@ export type Database = {
           image_paths: string[]
           main_image_path: string
           material: string
+          materials: string[]
           name: string
           origin_department_code: string | null
           origin_district_code: string | null
@@ -487,6 +488,7 @@ export type Database = {
           image_paths?: string[]
           main_image_path: string
           material: string
+          materials?: string[]
           name: string
           origin_department_code?: string | null
           origin_district_code?: string | null
@@ -511,6 +513,7 @@ export type Database = {
           image_paths?: string[]
           main_image_path?: string
           material?: string
+          materials?: string[]
           name?: string
           origin_department_code?: string | null
           origin_district_code?: string | null

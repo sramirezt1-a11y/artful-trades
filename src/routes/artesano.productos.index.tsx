@@ -1,3 +1,4 @@
+import { materialsText } from "@/lib/materials";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Eye, EyeOff, Package, Pencil, Plus, Trash2 } from "lucide-react";
@@ -119,7 +120,7 @@ function MisProductos() {
                     {p.category?.name} · {p.subcategory?.name}
                   </p>
                   <p className="mt-1 text-sm">
-                    <span className="font-semibold">{formatPEN(Number(p.price))}</span> · Stock: {p.stock} · {p.material}
+                    <span className="font-semibold">{formatPEN(Number(p.price))}</span> · Stock: {p.stock} · {materialsText(p)}
                     {p.technique ? ` · ${p.technique}` : ""}
                   </p>
                 </div>

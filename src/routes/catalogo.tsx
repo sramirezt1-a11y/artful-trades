@@ -1,3 +1,4 @@
+import { materialsText } from "@/lib/materials";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { MapPin, PackageSearch } from "lucide-react";
@@ -66,14 +67,14 @@ function Catalogo() {
 
       let q = supabase
         .from("products")
-        .select("id, name, price, stock, status, material, technique, main_image_path, artisan_id, origin_district:ubigeo_districts!products_origin_district_fk(name), origin_province:ubigeo_provinces!products_origin_province_fk(name, department:ubigeo_departments(name)), category:categories(name), subcategory:subcategories!products_subcategory_id_category_id_fkey(name)")
+        .select("id, name, price, stock, status, material, materials, technique, main_image_path, artisan_id, origin_district:ubigeo_districts!products_origin_district_fk(name), origin_province:ubigeo_provinces!products_origin_province_fk(name, department:ubigeo_departments(name)), category:categories(name), subcategory:subcategories!products_subcategory_id_category_id_fkey(name)")
         .eq("status", "published")
         .order("created_at", { ascending: false })
         .limit(60);
       if (f.district_code) q = q.eq("origin_district_code", f.district_code);
       else if (f.province_code) q = q.eq("origin_province_code", f.province_code);
       else if (f.department_code) q = q.eq("origin_department_code", f.department_code);
-      if (f.material) q = q.eq("material", f.material);
+      if (f.material) q = q.contains("materials", [f.material]);
       if (f.category_id) q = q.eq("category_id", Number(f.category_id));
       if (f.subcategory_id) q = q.eq("subcategory_id", Number(f.subcategory_id));
       if (f.technique.trim()) q = q.ilike("technique", `%${f.technique.trim().replace(/[%_]/g, "")}%`);
@@ -185,7 +186,7 @@ function Catalogo() {
                       </p>
                       <h2 className="mt-1 font-display text-lg font-semibold text-earth"><Link to="/producto/$id" params={{ id: p.id }} className="hover:text-primary">{p.name}</Link></h2>
                       <p className="mt-1 text-sm text-muted-foreground">
-                        {p.material}
+                        {materialsText(p)}
                         {p.technique ? ` · ${p.technique}` : ""}
                       </p>
                       <p className="mt-2 font-semibold text-primary">{formatPEN(Number(p.price))}</p>

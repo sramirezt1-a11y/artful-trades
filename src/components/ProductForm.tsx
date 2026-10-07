@@ -9,7 +9,8 @@ import { useMyWorkshop, locationText } from "@/lib/artisan";
 import { MapPin } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { MATERIAL_GROUPS, PRODUCT_BUCKET, useCategories, useImageUrls } from "@/lib/catalog";
+import { MaterialPicker } from "@/components/MaterialPicker";
+import { PRODUCT_BUCKET, useCategories, useImageUrls } from "@/lib/catalog";
 import { productSchema, SIZES } from "@/lib/validation";
 
 export type ProductValues = {
@@ -19,7 +20,7 @@ export type ProductValues = {
   subcategory_id: string;
   price: string;
   stock: string;
-  material: string;
+  materials: string[];
   size: string;
   technique: string;
   dimensions: string;
@@ -39,7 +40,7 @@ export const emptyProduct: ProductValues = {
   subcategory_id: "",
   price: "",
   stock: "",
-  material: "",
+  materials: [],
   size: "",
   technique: "",
   dimensions: "",
@@ -53,6 +54,7 @@ export const emptyProduct: ProductValues = {
 };
 
 export type ProductPayload = ReturnType<typeof productSchema.parse> & {
+  material: string;
   main_image_path: string;
   image_paths: string[];
   origin_uses_workshop: boolean;
@@ -154,6 +156,7 @@ export function ProductForm({
     const custom = !v.origin_uses_workshop;
     onSubmit({
       ...parsed.data,
+      material: parsed.data.materials[0]!,
       main_image_path: v.main_image_path,
       image_paths: v.image_paths,
       origin_uses_workshop: v.origin_uses_workshop,
@@ -213,22 +216,11 @@ export function ProductForm({
         </Field>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field id="material" label="Material *" error={errors.material}>
-          <select id="material" className={selectCls} value={v.material} onChange={set("material")}>
-            <option value="">Selecciona un material</option>
-            {MATERIAL_GROUPS.map((g) => (
-              <optgroup key={g.label} label={g.label}>
-                {g.items.map((m) => (
-                  <option key={m} value={m}>
-                    {m}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
+        <Field id="material" label="Material *" error={errors.materials}>
+          <MaterialPicker value={v.materials} onChange={(materials) => setV((p) => ({ ...p, materials }))} />
         </Field>
         <p className="-mt-2 text-xs text-muted-foreground">
-          Elige solo el material; la técnica va en su propio campo. ¿No ves el tuyo? Usa «Otros» y lo describes en la descripción.
+          Puedes combinar varios materiales; la técnica va en su propio campo. ¿No ves el tuyo? Usa «Otros» y lo describes en la descripción.
         </p>
         <Field id="size" label="Talla (opcional)" error={errors.size}>
           <select id="size" className={selectCls} value={v.size} onChange={set("size")}>

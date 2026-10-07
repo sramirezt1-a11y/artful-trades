@@ -71,7 +71,7 @@ import { productSchema, workshopSchema } from "@/lib/validation";
 describe("producto", () => {
   const ok = {
     name: "Manta de alpaca", description: "Tejida a mano en telar de cintura.", category_id: "1", subcategory_id: "1",
-    price: "180.50", stock: "3", material: "Alpaca", technique: "", dimensions: "", weight_kg: "",
+    price: "180.50", stock: "3", materials: ["Alpaca"], technique: "", dimensions: "", weight_kg: "",
   };
   it("acepta precio en soles con 2 decimales y stock 0", () => {
     expect(productSchema.safeParse({ ...ok, stock: "0" }).success).toBe(true);
@@ -102,7 +102,7 @@ describe("ubicación del taller", () => {
 
 import { productSchema as ps } from "@/lib/validation";
 describe("talla de producto", () => {
-  const base = { name: "Chompa", description: "Chompa tejida a mano", category_id: "1", subcategory_id: "1", price: "100", stock: "1", material: "Alpaca", technique: "", dimensions: "", weight_kg: "" };
+  const base = { name: "Chompa", description: "Chompa tejida a mano", category_id: "1", subcategory_id: "1", price: "100", stock: "1", materials: ["Alpaca"], technique: "", dimensions: "", weight_kg: "" };
   it("es opcional (vacío = sin talla)", () => expect(ps.parse({ ...base, size: "" }).size).toBeNull());
   it("acepta M y 38", () => { expect(ps.parse({ ...base, size: "M" }).size).toBe("M"); expect(ps.parse({ ...base, size: "38" }).size).toBe("38"); });
   it("rechaza tallas fuera de la lista", () => expect(ps.safeParse({ ...base, size: "46" }).success).toBe(false));
@@ -110,7 +110,8 @@ describe("talla de producto", () => {
 
 describe("material de producto", () => {
   const base = { name: "Manto", description: "Tejido a mano en los Andes.", category_id: "1", subcategory_id: "1", price: "120", stock: "2", technique: "", dimensions: "", weight_kg: "" };
-  it("acepta «Paja / fibras naturales» de la nueva lista", () => expect(ps.safeParse({ ...base, material: "Paja / fibras naturales" }).success).toBe(true));
-  it("rechaza un material fuera de la lista", () => expect(ps.safeParse({ ...base, material: "Acero" }).success).toBe(false));
-  it("rechaza el material vacío", () => expect(ps.safeParse({ ...base, material: "" }).success).toBe(false));
+  it("acepta combinar Tela + Hilo / fibras textiles + Metal", () => expect(ps.parse({ ...base, materials: ["Tela", "Hilo / fibras textiles", "Metal"] }).materials).toEqual(["Tela", "Hilo / fibras textiles", "Metal"]));
+  it("rechaza un material fuera de la lista", () => expect(ps.safeParse({ ...base, materials: ["Tela", "Acero"] }).success).toBe(false));
+  it("exige al menos un material", () => expect(ps.safeParse({ ...base, materials: [] }).success).toBe(false));
+  it("rechaza materiales repetidos", () => expect(ps.safeParse({ ...base, materials: ["Tela", "Tela"] }).success).toBe(false));
 });

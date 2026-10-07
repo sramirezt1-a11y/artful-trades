@@ -71,6 +71,13 @@
       "when": 1791313353797,
       "tag": "0009_cart_cleared_only_on_paid",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1791344484131,
+      "tag": "0010_product_materials_array",
+      "breakpoints": true
     }
   ]
 }
