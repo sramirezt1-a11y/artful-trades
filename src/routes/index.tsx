@@ -269,9 +269,9 @@ function Index() {
       </section>
 
       {/* BANNER */}
-      <section className="mx-auto max-w-6xl px-4 pb-20">
+      <section className="mx-auto max-w-6xl px-4 py-20">
         <div className="relative overflow-hidden rounded-[2rem] bg-primary px-8 py-16 text-center text-primary-foreground md:px-16">
-          <div className="absolute inset-0 andean-pattern opacity-15" aria-hidden />
+          <div className="absolute inset-0 andean-pattern opacity-[0.06]" aria-hidden />
           <div className="relative">
             <Users className="mx-auto h-8 w-8 opacity-80" />
             <h2 className="mt-4 font-display text-4xl font-semibold md:text-5xl">Más que productos, historias.</h2>
