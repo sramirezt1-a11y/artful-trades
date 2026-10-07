@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, BadgeCheck, Compass, HandHeart, MapPin, Package, ScrollText, ShoppingBag, Store, Users } from "lucide-react";
+import { ArrowRight, BadgeCheck, Compass, HandHeart, MapPin, Package, Users } from "lucide-react";
+import heroImg from "@/assets/hero-telar.jpg";
 import { Button } from "@/components/ui/button";
 import { ArtisanAvatar } from "@/components/ArtisanAvatar";
 import { supabase } from "@/integrations/supabase/client";
@@ -67,22 +68,20 @@ function Index() {
   const artisanById = new Map((artisans.data ?? []).map((a) => [a.artisan_id, a]));
   const countBy = all.reduce<Record<string, number>>((m, p) => ((m[p.artisan_id] = (m[p.artisan_id] ?? 0) + 1), m), {});
   const shownArtisans = (artisans.data ?? []).filter((a) => a.artisan_id && countBy[a.artisan_id]).slice(0, 3);
-  const heroMain = featured[0];
-  const heroSide = featured[1];
 
   return (
     <main className="overflow-hidden">
       {/* HERO */}
       <section className="relative">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-2 andean-band" aria-hidden />
-        <div className="mx-auto grid max-w-6xl gap-12 px-4 pb-20 pt-16 md:grid-cols-[1.1fr_1fr] md:items-center md:pt-20">
+        <div className="mx-auto grid max-w-6xl gap-12 px-4 pb-20 pt-16 md:grid-cols-[1fr_1fr] md:items-center md:pt-20">
           <div>
             <Eyebrow>Reciprocidad · Comunidad · Oficio</Eyebrow>
             <h1 className="mt-5 font-display text-5xl font-semibold leading-[1.05] text-earth md:text-6xl lg:text-7xl">
-              Artesanía peruana, <span className="italic text-primary">de las manos</span> que la crean a tu hogar.
+              Artesanía peruana <span className="italic text-primary">con historia.</span>
             </h1>
-            <p className="mt-6 max-w-lg text-lg text-muted-foreground">
-              Descubre piezas únicas hechas por artesanos peruanos y conoce la historia detrás de cada creación.
+            <p className="mt-6 max-w-md text-lg text-muted-foreground">
+              Conecta con artesanos peruanos y descubre piezas hechas a mano, con identidad y origen.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg" className="rounded-full px-7">
@@ -92,57 +91,23 @@ function Index() {
                 <Link to="/registro/artesano">Soy artesano</Link>
               </Button>
             </div>
-            <dl className="mt-10 flex gap-8 border-t border-border pt-6 text-sm">
-              <div><dt className="text-muted-foreground">Piezas publicadas</dt><dd className="font-display text-2xl font-semibold text-earth">{products.data ? all.length : "—"}</dd></div>
-              <div><dt className="text-muted-foreground">Talleres</dt><dd className="font-display text-2xl font-semibold text-earth">{artisans.data ? Object.keys(countBy).length : "—"}</dd></div>
-              <div><dt className="text-muted-foreground">Categorías</dt><dd className="font-display text-2xl font-semibold text-earth">{cats.data?.length ?? "—"}</dd></div>
+            <dl className="mt-12 flex gap-8 text-xs text-muted-foreground">
+              <div><dd className="font-display text-xl font-semibold text-earth">{products.data ? all.length : "—"}</dd><dt>Piezas publicadas</dt></div>
+              <div><dd className="font-display text-xl font-semibold text-earth">{artisans.data ? Object.keys(countBy).length : "—"}</dd><dt>Talleres</dt></div>
+              <div><dd className="font-display text-xl font-semibold text-earth">{cats.data?.length ?? "—"}</dd><dt>Categorías</dt></div>
             </dl>
           </div>
 
           <div className="relative mx-auto w-full max-w-md md:max-w-none">
-            <div className="absolute -right-6 -top-6 h-40 w-40 rounded-full bg-secondary/20 blur-2xl" aria-hidden />
-            <div className="absolute -bottom-8 -left-8 h-48 w-48 rounded-full bg-primary/20 blur-2xl" aria-hidden />
-            {heroMain ? (
-              <Link to="/producto/$id" params={{ id: heroMain.id }} className="group relative block aspect-[4/5] overflow-hidden rounded-[2rem] bg-muted shadow-2xl ring-1 ring-earth/10">
-                {img(heroMain.main_image_path) && <img src={img(heroMain.main_image_path)} alt={heroMain.name} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />}
-                <div className="absolute inset-x-4 bottom-4 rounded-2xl bg-card/90 p-4 backdrop-blur">
-                  <p className="text-xs uppercase tracking-wider text-muted-foreground">{heroMain.category?.name}</p>
-                  <p className="font-display text-lg font-semibold text-earth">{heroMain.name}</p>
-                  <p className="text-sm font-semibold text-primary">{formatPEN(Number(heroMain.price))}</p>
-                </div>
-              </Link>
-            ) : (
-              <div className="flex aspect-[4/5] flex-col justify-end rounded-[2rem] bg-earth p-10 text-earth-foreground shadow-2xl">
-                <p className="font-display text-7xl font-semibold">ayni</p>
-                <p className="mt-4 opacity-90">En quechua: “hoy por ti, mañana por mí”.</p>
-              </div>
-            )}
-            {heroSide && img(heroSide.main_image_path) && (
-              <Link to="/producto/$id" params={{ id: heroSide.id }} className="absolute -left-6 top-10 hidden h-36 w-28 overflow-hidden rounded-2xl border-4 border-background shadow-xl sm:block md:-left-12">
-                <img src={img(heroSide.main_image_path)} alt={heroSide.name} className="h-full w-full object-cover" />
-              </Link>
-            )}
+            <div className="absolute -bottom-6 -left-6 h-full w-full rounded-[2rem] border-2 border-primary/30" aria-hidden />
+            <img
+              src={heroImg}
+              alt="Manos de una tejedora andina trabajando en un telar tradicional"
+              width={1200}
+              height={1504}
+              className="relative aspect-[4/5] w-full rounded-[2rem] object-cover shadow-2xl"
+            />
           </div>
-        </div>
-      </section>
-
-      {/* BUYER / ARTISAN */}
-      <section className="mx-auto grid max-w-6xl gap-5 px-4 md:grid-cols-2">
-        <div className="rounded-3xl bg-primary p-8 text-primary-foreground md:p-10">
-          <ShoppingBag className="h-8 w-8 opacity-90" />
-          <h2 className="mt-4 font-display text-3xl font-semibold">Quiero comprar</h2>
-          <p className="mt-2 max-w-sm opacity-90">Explora artesanías peruanas y apoya directamente a los artesanos.</p>
-          <Button asChild variant="secondary" className="mt-6 rounded-full bg-background text-earth hover:bg-background/90">
-            <Link to="/catalogo">Explorar artesanías <ArrowRight /></Link>
-          </Button>
-        </div>
-        <div className="rounded-3xl bg-secondary p-8 text-secondary-foreground md:p-10">
-          <Store className="h-8 w-8 opacity-90" />
-          <h2 className="mt-4 font-display text-3xl font-semibold">Soy artesano</h2>
-          <p className="mt-2 max-w-sm opacity-90">Publica tus productos y conecta con nuevos compradores.</p>
-          <Button asChild className="mt-6 rounded-full bg-background text-earth hover:bg-background/90">
-            <Link to="/registro/artesano">Quiero vender <ArrowRight /></Link>
-          </Button>
         </div>
       </section>
 
@@ -179,7 +144,7 @@ function Index() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <Eyebrow>Piezas destacadas</Eyebrow>
-              <h2 className="mt-2 font-display text-4xl font-semibold text-earth">Artesanías únicas hechas por manos peruanas.</h2>
+              <h2 className="mt-2 font-display text-4xl font-semibold text-earth">Descubre creaciones hechas por artesanos peruanos.</h2>
             </div>
             <Button asChild variant="ghost" className="text-primary"><Link to="/catalogo">Ver todo el catálogo <ArrowRight /></Link></Button>
           </div>
@@ -215,6 +180,36 @@ function Index() {
               })}
             </div>
           )}
+        </div>
+      </section>
+
+      {/* BRAND */}
+      <section id="sobre" className="mx-auto max-w-6xl px-4 pt-20">
+        <div className="grid gap-10 md:grid-cols-[1fr_1.2fr] md:items-center">
+          <div>
+            <Eyebrow>Qué es AYNI</Eyebrow>
+            <h2 className="mt-2 font-display text-4xl font-semibold text-earth md:text-5xl">Más que una compra, un encuentro.</h2>
+            <p className="mt-4 text-lg text-muted-foreground">
+              AYNI conecta a quienes valoran la artesanía con las personas que la crean, acercando historias, técnicas y tradiciones peruanas a nuevos hogares.
+            </p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {[
+              [Users, "Del artesano a tu hogar", "Compras directo al taller que crea cada pieza."],
+              [MapPin, "Origen visible", "Distrito, provincia y departamento de cada creación."],
+              [HandHeart, "Comercio justo", "Tu compra apoya directamente el trabajo artesanal."],
+              [BadgeCheck, "Identidad peruana", "Técnicas y tradiciones que pasan de generación en generación."],
+            ].map(([Icon, t, d]) => {
+              const I = Icon as typeof Compass;
+              return (
+                <div key={t as string} className="rounded-2xl border border-border bg-card p-5">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary"><I className="h-5 w-5" /></span>
+                  <p className="mt-3 font-display text-lg font-semibold text-earth">{t as string}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">{d as string}</p>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </section>
 
@@ -273,27 +268,6 @@ function Index() {
         </div>
       </section>
 
-      {/* VALUES */}
-      <section id="sobre" className="mx-auto max-w-6xl px-4 py-20">
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            [MapPinIcon, "Hecho en Perú", "Cada pieza nace en un taller peruano."],
-            [BadgeCheck, "Artesanos verificados", "Revisamos cada taller que vende en AYNI."],
-            [HandHeart, "Compra con propósito", "Tu compra apoya directamente al artesano."],
-            [ScrollText, "Conoce el origen", "Distrito, provincia y departamento de cada pieza."],
-          ].map(([Icon, t, d]) => {
-            const I = Icon as typeof Compass;
-            return (
-              <div key={t as string} className="rounded-2xl border border-border p-6">
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary"><I className="h-6 w-6" /></span>
-                <p className="mt-4 font-display text-lg font-semibold text-earth">{t as string}</p>
-                <p className="mt-1 text-sm text-muted-foreground">{d as string}</p>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
       {/* BANNER */}
       <section className="mx-auto max-w-6xl px-4 pb-20">
         <div className="relative overflow-hidden rounded-[2rem] bg-primary px-8 py-16 text-center text-primary-foreground md:px-16">
@@ -312,4 +286,3 @@ function Index() {
   );
 }
 
-const MapPinIcon = MapPin;
