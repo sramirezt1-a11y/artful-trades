@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { formatPEN } from "@/lib/catalog";
 import { orderStatusLabel } from "@/lib/orders";
+import { ReviewButton } from "@/components/Reviews";
 
 export const Route = createFileRoute("/mi-cuenta/pedidos/")({
   head: () => ({
@@ -29,7 +30,7 @@ function MisPedidos() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("orders")
-        .select("id, order_number, created_at, status, total, ship_address_line, delivery_district_code, order_items(product_name, quantity)")
+        .select("id, order_number, created_at, status, total, ship_address_line, delivery_district_code, order_items(product_id, artisan_id, product_name, quantity), reviews(product_id)")
         .eq("buyer_id", user!.id)
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -74,6 +75,9 @@ function MisPedidos() {
             <Button asChild size="sm" variant="outline">
               <Link to="/mi-cuenta/pedidos/$id" params={{ id: o.id }}>Ver pedido</Link>
             </Button>
+            {(o.status === "delivered" || o.status === "completed") && (
+              <ReviewButton orderId={o.id} lines={o.order_items} reviewed={o.reviews.map((r) => r.product_id)} />
+            )}
           </div>
         ))}
       </div>

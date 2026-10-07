@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { BadgeCheck, Clock, MapPin } from "lucide-react";
 import { ArtisanAvatar } from "@/components/ArtisanAvatar";
 import { SocialLinks, VideoEmbed } from "@/components/ArtisanMedia";
+import { ArtisanReviews } from "@/components/Reviews";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { verificationLabel } from "@/lib/artisan";
@@ -134,6 +135,8 @@ function PublicArtisan() {
             </div>
           )}
         </section>
+
+        <ArtisanReviews artisanId={id} />
 
         <p className="border-t border-border pt-8 text-center font-display text-xl italic text-earth">
           Hecho en Perú, directamente de las manos de quienes lo crean.
