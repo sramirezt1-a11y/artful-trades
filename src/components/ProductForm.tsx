@@ -156,7 +156,7 @@ export function ProductForm({
     const custom = !v.origin_uses_workshop;
     onSubmit({
       ...parsed.data,
-      material: parsed.data.materials[0],
+      material: parsed.data.materials[0]!,
       main_image_path: v.main_image_path,
       image_paths: v.image_paths,
       origin_uses_workshop: v.origin_uses_workshop,
@@ -217,7 +217,6 @@ export function ProductForm({
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="material" label="Material *" error={errors.materials}>
-<MaterialPicker value={v.materials} onChange={(materials) => setV((p) => ({ ...p, materials }))} />
           <MaterialPicker value={v.materials} onChange={(materials) => setV((p) => ({ ...p, materials }))} />
         </Field>
         <p className="-mt-2 text-xs text-muted-foreground">
