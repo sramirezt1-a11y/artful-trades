@@ -603,6 +603,75 @@ export type Database = {
         }
         Relationships: []
       }
+      reviews: {
+        Row: {
+          artisan_id: string
+          buyer_id: string
+          comment: string
+          created_at: string
+          id: string
+          order_id: string
+          product_id: string
+          rating: number
+        }
+        Insert: {
+          artisan_id: string
+          buyer_id: string
+          comment: string
+          created_at?: string
+          id?: string
+          order_id: string
+          product_id: string
+          rating: number
+        }
+        Update: {
+          artisan_id?: string
+          buyer_id?: string
+          comment?: string
+          created_at?: string
+          id?: string
+          order_id?: string
+          product_id?: string
+          rating?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviews_artisan_id_fkey"
+            columns: ["artisan_id"]
+            isOneToOne: false
+            referencedRelation: "artisan_workshops"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "reviews_artisan_id_fkey"
+            columns: ["artisan_id"]
+            isOneToOne: false
+            referencedRelation: "public_artisans"
+            referencedColumns: ["artisan_id"]
+          },
+          {
+            foreignKeyName: "reviews_buyer_id_fkey"
+            columns: ["buyer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reviews_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reviews_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shipping_rates: {
         Row: {
           base_price: number
