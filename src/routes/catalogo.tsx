@@ -24,9 +24,9 @@ export const Route = createFileRoute("/catalogo")({
       { property: "og:description", content: "Piezas artesanales hechas en Perú, directo de los talleres." },
     ],
   }),
-  validateSearch: (s: Record<string, unknown>): { categoria?: number; q?: string } => ({
-    categoria: Number(s.categoria) > 0 ? Number(s.categoria) : undefined,
-    q: typeof s.q === "string" && s.q.trim() ? s.q.trim().slice(0, 80) : undefined,
+  validateSearch: (s: Record<string, unknown>): { categoria?: number | undefined; q?: string | undefined } => ({
+    categoria: Number(s["categoria"]) > 0 ? Number(s["categoria"]) : undefined,
+    q: typeof s["q"] === "string" && s["q"].trim() ? s["q"].trim().slice(0, 80) : undefined,
   }),
   component: Catalogo,
 });
