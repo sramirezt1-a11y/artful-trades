@@ -5,6 +5,8 @@ import { MapPin, Trophy, TrendingUp } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useMyOrderItems } from "@/lib/artisan";
 import { formatPEN } from "@/lib/catalog";
+import { MoneyBreakdown } from "@/components/MoneyBreakdown";
+import { orderStatusLabel } from "@/lib/artisan";
 import { MONTHS, periodLabel, periodRange, summarize, type Period } from "@/lib/sales";
 
 export const Route = createFileRoute("/artesano/ventas")({
@@ -28,6 +30,16 @@ function Ventas() {
   const lines = useMemo(() => data.map((d) => ({ ...d, created_at: d.order_date, unit_price: Number(d.unit_price) })), [data]);
   const s = summarize(lines, range);
   const all = summarize(lines);
+  const orders = useMemo(() => {
+    const g = new Map<string, typeof lines>();
+    lines.forEach((l) => {
+      if (l.status === "pending" || l.status === "cancelled") return;
+      const d = new Date(l.created_at);
+      if (d < range.start || d >= range.end) return;
+      g.set(l.order_id, [...(g.get(l.order_id) ?? []), l]);
+    });
+    return [...g.entries()];
+  }, [lines, range.start.getTime(), range.end.getTime()]);
   const years = [...new Set([now.getFullYear(), ...lines.map((l) => new Date(l.created_at).getFullYear())])].sort((a, b) => b - a);
 
   if (isLoading) return <p className="text-muted-foreground">Cargando…</p>;
@@ -36,6 +48,8 @@ function Ventas() {
     { label: "Ingresos del periodo", value: formatPEN(s.revenue) },
     { label: "Pedidos", value: s.orders },
     { label: "Productos vendidos", value: s.units },
+    { label: "Comisión AYNI (10%)", value: formatPEN(s.commission) },
+    { label: "Tu ganancia", value: formatPEN(s.earnings) },
     { label: "Ticket promedio", value: formatPEN(s.avgTicket) },
     { label: "Total acumulado", value: formatPEN(all.revenue) },
   ];
@@ -72,7 +86,7 @@ function Ventas() {
         </div>
       </div>
 
-      <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-5">
+      <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {cards.map((c) => (
           <div key={c.label} className="rounded-2xl border border-border bg-card p-5">
             <p className="font-display text-2xl font-semibold text-earth">{c.value}</p>
@@ -120,6 +134,24 @@ function Ventas() {
               )}
             </div>
           </div>
+
+          <section className="mt-6">
+            <h2 className="font-display text-2xl font-semibold text-earth">Detalle por venta</h2>
+            <p className="mt-1 text-sm text-muted-foreground">La comisión de AYNI es 10% del valor de tus productos; el envío no genera comisión.</p>
+            <div className="mt-4 space-y-3">
+              {orders.length === 0 && <p className="text-sm text-muted-foreground">Sin ventas en el periodo.</p>}
+              {orders.map(([id, ls]) => (
+                <div key={id} className="rounded-2xl border border-border bg-card p-5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <p className="font-display text-lg font-semibold text-earth">Pedido #{ls[0]!.order_number}</p>
+                    <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs text-accent-foreground">{orderStatusLabel[ls[0]!.status]}</span>
+                  </div>
+                  <p className="mt-1 text-sm">{ls.map((l) => `${l.product_name} ×${l.quantity}`).join(", ")}</p>
+                  <MoneyBreakdown lines={ls} shipping={ls[0]!.shipping_cost} />
+                </div>
+              ))}
+            </div>
+          </section>
         </>
       )}
     </div>

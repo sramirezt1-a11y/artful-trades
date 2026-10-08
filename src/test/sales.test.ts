@@ -48,3 +48,23 @@ describe("perfil opcional", () => {
     expect(storySchema.safeParse({ ...empty, years_experience: "150" }).success).toBe(false);
   });
 });
+
+import { commissionTotals, lineCommission } from "@/lib/sales";
+describe("AYNI commission 10% (products only)", () => {
+  it("one product S/100 + S/15 shipping → S/10 commission, S/90 earnings", () => {
+    expect(commissionTotals([{ unit_price: 100, quantity: 1 }])).toEqual({ subtotal: 100, commission: 10, earnings: 90 });
+  });
+  it("several lines with quantities are summed per line", () => {
+    expect(lineCommission(45, 3)).toBe(13.5);
+    expect(commissionTotals([{ unit_price: 45, quantity: 3 }, { unit_price: 12.35, quantity: 1 }])).toEqual({ subtotal: 147.35, commission: 14.74, earnings: 132.61 });
+  });
+  it("each artisan's lines are computed separately", () => {
+    const a = commissionTotals([{ unit_price: 80, quantity: 1 }]);
+    const b = commissionTotals([{ unit_price: 40, quantity: 2 }]);
+    expect([a.commission, b.commission]).toEqual([8, 8]);
+  });
+  it("summary excludes pending orders", () => {
+    const s = summarize([l({ unit_price: 100 }), l({ order_id: "b", status: "pending", unit_price: 50 })]);
+    expect([s.revenue, s.commission, s.earnings]).toEqual([100, 10, 90]);
+  });
+});

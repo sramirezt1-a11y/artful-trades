@@ -11,6 +11,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useMyOrderItems } from "@/lib/artisan";
 import { artisanNextOptions, orderStatusLabel } from "@/lib/orders";
 import { formatPEN } from "@/lib/catalog";
+import { commissionTotals } from "@/lib/sales";
+import { MoneyBreakdown } from "@/components/MoneyBreakdown";
 
 export const Route = createFileRoute("/artesano/pedidos")({
   head: () => ({
@@ -63,7 +65,7 @@ function Pedidos() {
       <div className="mt-8 space-y-3">
         {[...groups.entries()].map(([id, lines]) => {
           const f = lines[0]!;
-          const total = lines.reduce((s, l) => s + Number(l.unit_price) * l.quantity, 0);
+          const total = commissionTotals(lines).subtotal;
           return (
             <div key={id} className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-card p-5">
               <div className="min-w-[120px]">
@@ -130,6 +132,7 @@ function Pedidos() {
                   ))}
                 </tbody>
               </table>
+              <MoneyBreakdown lines={detail} shipping={detail[0]!.shipping_cost} />
             </>
           )}
         </DialogContent>
