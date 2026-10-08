@@ -606,6 +606,7 @@ export type Database = {
       reviews: {
         Row: {
           artisan_id: string
+          buyer_display: string | null
           buyer_id: string
           comment: string
           created_at: string
@@ -616,6 +617,7 @@ export type Database = {
         }
         Insert: {
           artisan_id: string
+          buyer_display?: string | null
           buyer_id: string
           comment: string
           created_at?: string
@@ -626,6 +628,7 @@ export type Database = {
         }
         Update: {
           artisan_id?: string
+          buyer_display?: string | null
           buyer_id?: string
           comment?: string
           created_at?: string

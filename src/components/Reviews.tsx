@@ -57,10 +57,10 @@ function ReviewForm({ orderId, line }: { orderId: string; line: Line }) {
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
   const [busy, setBusy] = useState(false);
-  async function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent): Promise<void> {
     e.preventDefault();
-    if (!rating) return toast.error("Elige de 1 a 5 estrellas");
-    if (comment.trim().length < 3) return toast.error("Escribe un comentario");
+    if (!rating) { toast.error("Elige de 1 a 5 estrellas"); return; }
+    if (comment.trim().length < 3) { toast.error("Escribe un comentario"); return; }
     setBusy(true);
     const { error } = await supabase.from("reviews").insert({
       order_id: orderId,
@@ -71,7 +71,7 @@ function ReviewForm({ orderId, line }: { orderId: string; line: Line }) {
       comment: comment.trim(),
     });
     setBusy(false);
-    if (error) return toast.error("No se pudo publicar la reseña");
+    if (error) { toast.error("No se pudo publicar la reseña"); return; }
     toast.success("¡Gracias! Tu reseña fue publicada");
     qc.invalidateQueries({ queryKey: ["buyer-orders"] });
   }
@@ -95,7 +95,7 @@ export function ArtisanReviews({ artisanId }: { artisanId: string }) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("reviews")
-        .select("id, rating, comment, created_at, products(name)")
+        .select("id, rating, comment, created_at, buyer_display, products(name)")
         .eq("artisan_id", artisanId)
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -127,7 +127,10 @@ export function ArtisanReviews({ artisanId }: { artisanId: string }) {
                   </span>
                 </div>
                 <p className="mt-3 whitespace-pre-line text-sm text-foreground">{r.comment}</p>
-                {r.products?.name && <p className="mt-2 text-xs text-muted-foreground">Compró: {r.products.name}</p>}
+                <p className="mt-2 text-xs text-muted-foreground">
+                  <span className="font-medium text-secondary">{r.buyer_display ?? "Comprador AYNI"} · Compra verificada</span>
+                  {r.products?.name && <> · Compró: {r.products.name}</>}
+                </p>
               </div>
             ))}
           </div>
