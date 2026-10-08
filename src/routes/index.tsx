@@ -91,11 +91,6 @@ function Index() {
                 <Link to="/registro/artesano">Soy artesano</Link>
               </Button>
             </div>
-            <dl className="mt-12 flex gap-8 text-xs text-muted-foreground">
-              <div><dd className="font-display text-xl font-semibold text-earth">{products.data ? all.length : "—"}</dd><dt>Piezas publicadas</dt></div>
-              <div><dd className="font-display text-xl font-semibold text-earth">{artisans.data ? Object.keys(countBy).length : "—"}</dd><dt>Talleres</dt></div>
-              <div><dd className="font-display text-xl font-semibold text-earth">{cats.data?.length ?? "—"}</dd><dt>Categorías</dt></div>
-            </dl>
           </div>
 
           <div className="relative mx-auto w-full max-w-md md:max-w-none">
