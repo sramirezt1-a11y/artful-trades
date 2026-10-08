@@ -55,6 +55,8 @@ function Resumen() {
     { label: "Pedidos pendientes", value: pending },
     { label: "Ventas del mes", value: formatPEN(month.revenue) },
     { label: "Productos vendidos", value: month.units },
+    { label: "Comisión AYNI (10%) del mes", value: formatPEN(month.commission) },
+    { label: "Ganancia del artesano (mes)", value: formatPEN(month.earnings) },
   ];
 
   return (
@@ -88,7 +90,7 @@ function Resumen() {
 
       <div className="grid grid-cols-2 divide-border overflow-hidden rounded-2xl border border-border bg-card lg:grid-cols-4 lg:divide-x">
         {kpis.map((k, i) => (
-          <div key={k.label} className={`px-5 py-4 ${i < 2 ? "border-b border-border lg:border-b-0" : ""} ${i % 2 === 0 ? "border-r border-border lg:border-r-0" : ""}`} data-testid="stat">
+          <div key={k.label} className={`px-5 py-4 ${i < kpis.length - 2 ? "border-b border-border" : ""} ${i < 4 && kpis.length > 4 ? "lg:border-b" : "lg:border-b-0"} ${i % 2 === 0 ? "border-r border-border lg:border-r-0" : ""}`} data-testid="stat">
             <p className="truncate font-display text-2xl font-semibold text-earth">{k.value}</p>
             <p className="mt-0.5 text-xs text-muted-foreground">{k.label}</p>
           </div>
@@ -122,6 +124,14 @@ function Resumen() {
               <div>
                 <p className="text-xs text-muted-foreground">Este mes</p>
                 <p className="font-display text-lg font-semibold text-earth">{formatPEN(month.revenue)}</p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Comisión AYNI (10%)</p>
+                <p className="font-display text-lg font-semibold text-earth">{formatPEN(month.commission)}</p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Tu ganancia</p>
+                <p className="font-display text-lg font-semibold text-earth">{formatPEN(month.earnings)}</p>
               </div>
               <div>
                 <p className="text-xs text-muted-foreground">Mes con más ventas</p>

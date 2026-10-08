@@ -70,8 +70,11 @@ export function summarize(lines: SaleLine[], range?: { start: Date; end: Date })
     return { key: k, label: `${MONTHS[mm]!.slice(0, 3)} ${yy}`, longLabel: `${MONTHS[mm]} ${yy}`, total };
   });
   const bestMonth = [...months].sort((a, b) => b.total - a.total)[0];
+  const ct = commissionTotals(valid);
   return {
     revenue,
+    commission: ct.commission,
+    earnings: ct.earnings,
     orders,
     units,
     avgTicket: orders ? revenue / orders : 0,
@@ -80,4 +83,23 @@ export function summarize(lines: SaleLine[], range?: { start: Date; end: Date })
     bestMonth: bestMonth ?? null,
     locations: [...byLoc.entries()].sort((a, b) => b[1] - a[1]).map(([name, count]) => ({ name, count })),
   };
+}
+
+/** AYNI commission: 10% of product value only — shipping never enters the base. */
+export const COMMISSION_RATE = 0.1;
+
+/** Commission per order line, rounded to the cent (computed in integer cents). */
+export function lineCommission(unitPrice: number, quantity: number) {
+  const cents = Math.round(Number(unitPrice) * 100) * quantity;
+  return Math.round(cents * COMMISSION_RATE) / 100;
+}
+
+/** Subtotal / commission / earnings for a set of lines (one artisan's lines). */
+export function commissionTotals(lines: Pick<SaleLine, "unit_price" | "quantity">[]) {
+  let subCents = 0, comCents = 0;
+  lines.forEach((l) => {
+    subCents += Math.round(Number(l.unit_price) * 100) * l.quantity;
+    comCents += Math.round(lineCommission(l.unit_price, l.quantity) * 100);
+  });
+  return { subtotal: subCents / 100, commission: comCents / 100, earnings: (subCents - comCents) / 100 };
 }
