@@ -95,7 +95,7 @@ export function ArtisanReviews({ artisanId }: { artisanId: string }) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("reviews")
-        .select("id, rating, comment, created_at, products(name)")
+        .select("id, rating, comment, created_at, buyer_display, products(name)")
         .eq("artisan_id", artisanId)
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -127,7 +127,10 @@ export function ArtisanReviews({ artisanId }: { artisanId: string }) {
                   </span>
                 </div>
                 <p className="mt-3 whitespace-pre-line text-sm text-foreground">{r.comment}</p>
-                {r.products?.name && <p className="mt-2 text-xs text-muted-foreground">Compró: {r.products.name}</p>}
+                <p className="mt-2 text-xs text-muted-foreground">
+                  <span className="font-medium text-secondary">{r.buyer_display ?? "Comprador AYNI"} · Compra verificada</span>
+                  {r.products?.name && <> · Compró: {r.products.name}</>}
+                </p>
               </div>
             ))}
           </div>
