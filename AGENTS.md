@@ -33,3 +33,4 @@
 
 - Cart items are removed only by `mark_order_paid()` (just the products of that order); `create_order()` leaves the cart intact — an unpaid or failed checkout never loses the buyer's cart.
 - Home page content (featured pieces, categories, artisans) is read live from products/categories/public_artisans — never seeded or hardcoded, so it tracks what artisans publish.
+- AYNI commission (10% of product lines only, never shipping) is computed per order line in integer cents by `commissionTotals`/`lineCommission` in `src/lib/sales.ts` and shown via `MoneyBreakdown` — one formula for summary, sales and order detail.
