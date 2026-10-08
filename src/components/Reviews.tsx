@@ -57,7 +57,7 @@ function ReviewForm({ orderId, line }: { orderId: string; line: Line }) {
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
   const [busy, setBusy] = useState(false);
-  async function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent): Promise<unknown> {
     e.preventDefault();
     if (!rating) return toast.error("Elige de 1 a 5 estrellas");
     if (comment.trim().length < 3) return toast.error("Escribe un comentario");
