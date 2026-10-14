@@ -72,7 +72,8 @@ export function summarize(lines: SaleLine[], range?: { start: Date; end: Date })
   const bestMonth = [...months].sort((a, b) => b.total - a.total)[0];
   const ct = commissionTotals(valid);
   return {
-    revenue,
+    // Use the cent-exact subtotal so revenue − commission always equals earnings.
+    revenue: ct.subtotal,
     commission: ct.commission,
     earnings: ct.earnings,
     orders,
