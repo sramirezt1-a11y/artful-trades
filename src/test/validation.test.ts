@@ -15,24 +15,12 @@ describe("teléfono +51", () => {
   });
 });
 
-describe("contraseña estricta", () => {
-  it("acepta una contraseña que cumple todo", () => {
-    expect(passwordSchema.safeParse("Ayni1!").success).toBe(true);
+describe("contraseña: mínimo 6 caracteres", () => {
+  it("acepta 6 caracteres sin mayúsculas, números ni especiales", () => {
+    expect(passwordSchema.safeParse("ayniok").success).toBe(true);
   });
-  it("rechaza menos de 6 caracteres", () => {
-    expect(passwordSchema.safeParse("Ay1!").success).toBe(false);
-  });
-  it("exige mayúscula", () => {
-    expect(passwordSchema.safeParse("ayni12!").success).toBe(false);
-  });
-  it("exige minúscula", () => {
-    expect(passwordSchema.safeParse("AYNI12!").success).toBe(false);
-  });
-  it("exige número", () => {
-    expect(passwordSchema.safeParse("Ayniii!").success).toBe(false);
-  });
-  it("exige carácter especial", () => {
-    expect(passwordSchema.safeParse("Ayni123").success).toBe(false);
+  it("rechaza 5 caracteres", () => {
+    expect(passwordSchema.safeParse("ayniO").success).toBe(false);
   });
 });
 

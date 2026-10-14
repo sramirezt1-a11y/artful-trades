@@ -1,8 +1,8 @@
-import { Check, X } from "lucide-react";
-import type { ReactNode } from "react";
+import { Check, Eye, EyeOff, X } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { PHONE_PREFIX, passwordRules } from "@/lib/validation";
+import { PHONE_PREFIX } from "@/lib/validation";
 import { cn } from "@/lib/utils";
 
 export function Field({
@@ -47,21 +47,29 @@ export function PhoneInput(props: React.ComponentProps<"input">) {
 }
 
 export function PasswordChecklist({ value }: { value: string }) {
+  const ok = value.length >= 6;
   return (
-    <ul className="mt-2 grid grid-cols-2 gap-1 text-xs">
-      {passwordRules.map((r) => {
-        const ok = r.test(value);
-        return (
-          <li
-            key={r.label}
-            className={cn("flex items-center gap-1", ok ? "text-secondary" : "text-muted-foreground")}
-          >
-            {ok ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
-            {r.label}
-          </li>
-        );
-      })}
-    </ul>
+    <p className={cn("mt-2 flex items-center gap-1 text-xs", ok ? "text-secondary" : "text-muted-foreground")}>
+      {ok ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
+      Mínimo 6 caracteres
+    </p>
+  );
+}
+
+export function PasswordInput(props: Omit<React.ComponentProps<"input">, "type">) {
+  const [show, setShow] = useState(false);
+  return (
+    <div className="relative">
+      <Input {...props} type={show ? "text" : "password"} className="pr-10" />
+      <button
+        type="button"
+        onClick={() => setShow((s) => !s)}
+        aria-label={show ? "Ocultar contraseña" : "Mostrar contraseña"}
+        className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground hover:text-foreground"
+      >
+        {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+      </button>
+    </div>
   );
 }
 

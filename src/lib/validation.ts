@@ -11,19 +11,7 @@ export const phoneSchema = z
 export const passwordSchema = z
   .string()
   .min(6, { message: "Mínimo 6 caracteres" })
-  .max(72, { message: "Máximo 72 caracteres" })
-  .regex(/[A-Z]/, { message: "Debe incluir al menos una mayúscula" })
-  .regex(/[a-z]/, { message: "Debe incluir al menos una minúscula" })
-  .regex(/\d/, { message: "Debe incluir al menos un número" })
-  .regex(/[^A-Za-z0-9]/, { message: "Debe incluir al menos un carácter especial" });
-
-export const passwordRules = [
-  { label: "Mínimo 6 caracteres", test: (v: string) => v.length >= 6 },
-  { label: "Una mayúscula", test: (v: string) => /[A-Z]/.test(v) },
-  { label: "Una minúscula", test: (v: string) => /[a-z]/.test(v) },
-  { label: "Un número", test: (v: string) => /\d/.test(v) },
-  { label: "Un carácter especial", test: (v: string) => /[^A-Za-z0-9]/.test(v) },
-];
+  .max(72, { message: "Máximo 72 caracteres" });
 
 const base = {
   full_name: z
