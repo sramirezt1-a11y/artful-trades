@@ -68,3 +68,17 @@ describe("AYNI commission 10% (products only)", () => {
     expect([s.revenue, s.commission, s.earnings]).toEqual([100, 10, 90]);
   });
 });
+
+describe("regla de comisión del negocio", () => {
+  it("A S/100×1 + B S/50×2 → comisión S/20, ganancia S/180", () => {
+    expect(commissionTotals([{ unit_price: 100, quantity: 1 }, { unit_price: 50, quantity: 2 }])).toEqual({ subtotal: 200, commission: 20, earnings: 180 });
+  });
+  it("excluye pedidos cancelados de la comisión", () => {
+    const s = summarize([l({ unit_price: 100 }), l({ order_id: "b", status: "cancelled", unit_price: 50, quantity: 2 })]);
+    expect([s.revenue, s.commission, s.earnings]).toEqual([100, 10, 90]);
+  });
+  it("ingresos − comisión = ganancia sin errores de decimales", () => {
+    const s = summarize([l({ unit_price: 0.1 }), l({ order_id: "b", unit_price: 0.2 })]);
+    expect(s.revenue).toBe(0.3);
+  });
+});
