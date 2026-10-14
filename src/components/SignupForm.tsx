@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { artisanSchema, buyerSchema, fullPhone } from "@/lib/validation";
-import { Field, PasswordChecklist, PhoneInput, translateAuthError } from "@/components/auth-fields";
+import { Field, PasswordChecklist, PasswordInput, PhoneInput, translateAuthError } from "@/components/auth-fields";
 
 type Kind = "buyer" | "artisan";
 
@@ -83,9 +83,8 @@ export function SignupForm({ kind }: { kind: Kind }) {
         <PhoneInput id="phone" value={values.phone} onChange={set("phone")} />
       </Field>
       <Field id="password" label="Contraseña" error={errors.password}>
-        <Input
+        <PasswordInput
           id="password"
-          type="password"
           value={values.password}
           onChange={set("password")}
           autoComplete="new-password"
