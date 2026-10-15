@@ -74,6 +74,8 @@ function ReviewForm({ orderId, line }: { orderId: string; line: Line }) {
     if (error) { toast.error("No se pudo publicar la reseña"); return; }
     toast.success("¡Gracias! Tu reseña fue publicada");
     qc.invalidateQueries({ queryKey: ["buyer-orders"] });
+    qc.invalidateQueries({ queryKey: ["buyer-order", orderId] });
+    qc.invalidateQueries({ queryKey: ["artisan-reviews", line.artisan_id] });
   }
   return (
     <form onSubmit={submit} className="space-y-3 rounded-xl border border-border p-4">
@@ -111,7 +113,7 @@ export function ArtisanReviews({ artisanId }: { artisanId: string }) {
       ) : (
         <>
           <div className="mt-3 flex items-center gap-3">
-            <span className="font-display text-3xl font-semibold text-earth">{avg.toFixed(1)}</span>
+            <span className="font-display text-3xl font-semibold text-earth">{avg.toFixed(1)} <span className="text-base font-normal text-muted-foreground">de 5</span></span>
             <Stars value={avg} size="h-5 w-5" />
             <span className="text-sm text-muted-foreground">
               {data.length} {data.length === 1 ? "reseña" : "reseñas"}
