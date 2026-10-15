@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatPEN } from "@/lib/catalog";
 import { orderStatusLabel, paymentLabel, TRACKING_STEPS } from "@/lib/orders";
 import { startPayment } from "@/lib/payments.functions";
+import { ReviewButton } from "@/components/Reviews";
 
 export const Route = createFileRoute("/mi-cuenta/pedidos/$id")({
   head: () => ({
@@ -35,7 +36,7 @@ function OrderDetail() {
     queryFn: async () => {
       const { data: o, error } = await supabase
         .from("orders")
-        .select("*, order_items(id, product_name, unit_price, quantity)")
+        .select("*, order_items(id, product_id, artisan_id, product_name, unit_price, quantity), reviews(product_id)")
         .eq("id", id)
         .maybeSingle();
       if (error) throw error;
@@ -75,6 +76,11 @@ function OrderDetail() {
           <CheckCircle2 className="h-8 w-8 text-secondary" />
           <h1 className="mt-2 font-display text-3xl font-semibold text-earth">¡Compra confirmada!</h1>
           <p className="text-muted-foreground">Pedido #{o.order_number} · {fmt(o.paid_at ?? o.created_at)}</p>
+          {(o.status === "delivered" || o.status === "completed") && (
+            <div className="mt-4">
+              <ReviewButton orderId={o.id} lines={o.order_items} reviewed={o.reviews.map((r) => r.product_id)} />
+            </div>
+          )}
         </div>
       ) : o.status === "pending" ? (
         <div className="rounded-2xl border border-primary/30 bg-primary/5 p-6">
