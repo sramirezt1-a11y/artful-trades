@@ -1,0 +1,112 @@
+import { Link } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Bell, BellOff, Heart } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+
+export function FollowArtisan({ artisanId }: { artisanId: string }) {
+  const { user, roles, loading } = useAuth();
+  const qc = useQueryClient();
+  const key = ["follow", artisanId, user?.id];
+  const { data: follow } = useQuery({
+    queryKey: key,
+    enabled: !!user,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("artisan_follows").select("id, notify").eq("artisan_id", artisanId).eq("buyer_id", user!.id).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+  const m = useMutation({
+    mutationFn: async (action: "follow" | "unfollow" | "notify-on" | "notify-off") => {
+      const base = supabase.from("artisan_follows");
+      const r =
+        action === "follow" ? await base.insert({ buyer_id: user!.id, artisan_id: artisanId })
+        : action === "unfollow" ? await base.delete().eq("id", follow!.id)
+        : await base.update({ notify: action === "notify-on" }).eq("id", follow!.id);
+      if (r.error) throw r.error;
+      return action;
+    },
+    onSuccess: (a) => {
+      qc.invalidateQueries({ queryKey: key });
+      toast.success({ follow: "Ahora sigues a este taller", unfollow: "Dejaste de seguir a este taller", "notify-on": "Notificaciones activadas", "notify-off": "Notificaciones desactivadas" }[a]);
+    },
+    onError: () => toast.error("No se pudo actualizar. Inténtalo de nuevo."),
+  });
+
+  if (loading || user?.id === artisanId) return null;
+  if (!user || !roles.includes("buyer")) {
+    if (user) return null;
+    return (
+      <Button asChild variant="secondary" className="rounded-full">
+        <Link to="/login"><Heart className="mr-1 h-4 w-4" /> Inicia sesión para seguir</Link>
+      </Button>
+    );
+  }
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-2 md:justify-start">
+      <Button variant={follow ? "secondary" : "default"} className="rounded-full" disabled={m.isPending} onClick={() => m.mutate(follow ? "unfollow" : "follow")}>
+        <Heart className={`mr-1 h-4 w-4 ${follow ? "fill-current" : ""}`} /> {follow ? "Siguiendo" : "Seguir"}
+      </Button>
+      {follow && (
+        <Button variant="outline" className="rounded-full border-current bg-transparent text-inherit hover:bg-background/10 hover:text-inherit" disabled={m.isPending} onClick={() => m.mutate(follow.notify ? "notify-off" : "notify-on")}>
+          {follow.notify ? <><BellOff className="mr-1 h-4 w-4" /> Desactivar notificaciones</> : <><Bell className="mr-1 h-4 w-4" /> Activar notificaciones</>}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+export function NotificationsBell() {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  const { data = [] } = useQuery({
+    queryKey: ["notifications", user?.id],
+    enabled: !!user,
+    refetchInterval: 60_000,
+    queryFn: async () => {
+      const { data: n, error } = await supabase.from("notifications").select("id, product_id, artisan_id, read_at, created_at, products(name)").order("created_at", { ascending: false }).limit(20);
+      if (error) throw error;
+      const ids = [...new Set((n ?? []).map((x) => x.artisan_id))];
+      const { data: a } = ids.length ? await supabase.from("public_artisans").select("artisan_id, workshop_name").in("artisan_id", ids) : { data: [] };
+      const names = new Map((a ?? []).map((x) => [x.artisan_id, x.workshop_name]));
+      return (n ?? []).map((x) => ({ ...x, workshop: names.get(x.artisan_id) ?? "Un taller" }));
+    },
+  });
+  const unread = data.filter((n) => !n.read_at).length;
+  const markRead = async (open: boolean) => {
+    if (!open || !unread) return;
+    await supabase.from("notifications").update({ read_at: new Date().toISOString() }).is("read_at", null);
+    qc.invalidateQueries({ queryKey: ["notifications", user?.id] });
+  };
+  return (
+    <Popover onOpenChange={markRead}>
+      <PopoverTrigger asChild>
+        <Button variant="ghost" size="sm" aria-label={`Notificaciones, ${unread} sin leer`}>
+          <Bell className="h-5 w-5" />
+          {unread > 0 && <span className="rounded-full bg-primary px-1.5 py-0.5 text-xs font-semibold leading-none text-primary-foreground">{unread}</span>}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-80 p-0">
+        <p className="border-b px-4 py-3 font-display font-semibold">Novedades de tus talleres</p>
+        {data.length === 0 ? (
+          <p className="px-4 py-6 text-center text-sm text-muted-foreground">Aún no tienes novedades. Sigue a un taller y activa sus notificaciones.</p>
+        ) : (
+          <ul className="max-h-80 overflow-y-auto">
+            {data.map((n) => (
+              <li key={n.id} className="border-b last:border-0">
+                <Link to="/producto/$id" params={{ id: n.product_id }} className={`block px-4 py-3 text-sm hover:bg-muted ${n.read_at ? "" : "bg-accent/30"}`}>
+                  <span className="font-medium">{n.workshop}</span> publicó «{n.products?.name ?? "una nueva pieza"}»
+                  <span className="block text-xs text-muted-foreground">{new Date(n.created_at).toLocaleDateString("es-PE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </PopoverContent>
+    </Popover>
+  );
+}

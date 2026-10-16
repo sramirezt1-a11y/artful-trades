@@ -4,6 +4,7 @@ import { BadgeCheck, Clock, MapPin } from "lucide-react";
 import { ArtisanAvatar } from "@/components/ArtisanAvatar";
 import { SocialLinks, VideoEmbed } from "@/components/ArtisanMedia";
 import { ArtisanReviews } from "@/components/Reviews";
+import { FollowArtisan } from "@/components/Follow";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { verificationLabel } from "@/lib/artisan";
@@ -77,6 +78,7 @@ function PublicArtisan() {
               </Badge>
               {a.years_experience != null && <span>{a.years_experience} años de experiencia</span>}
             </div>
+            <div className="mt-5"><FollowArtisan artisanId={id} /></div>
           </div>
         </div>
       </section>

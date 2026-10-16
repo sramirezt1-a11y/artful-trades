@@ -84,6 +84,52 @@ export type Database = {
           },
         ]
       }
+      artisan_follows: {
+        Row: {
+          artisan_id: string
+          buyer_id: string
+          created_at: string
+          id: string
+          notify: boolean
+        }
+        Insert: {
+          artisan_id: string
+          buyer_id: string
+          created_at?: string
+          id?: string
+          notify?: boolean
+        }
+        Update: {
+          artisan_id?: string
+          buyer_id?: string
+          created_at?: string
+          id?: string
+          notify?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "artisan_follows_artisan_id_fkey"
+            columns: ["artisan_id"]
+            isOneToOne: false
+            referencedRelation: "artisan_workshops"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "artisan_follows_artisan_id_fkey"
+            columns: ["artisan_id"]
+            isOneToOne: false
+            referencedRelation: "public_artisans"
+            referencedColumns: ["artisan_id"]
+          },
+          {
+            foreignKeyName: "artisan_follows_buyer_id_fkey"
+            columns: ["buyer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       artisan_workshops: {
         Row: {
           address_line: string | null
@@ -240,6 +286,48 @@ export type Database = {
           sort_order?: number
         }
         Relationships: []
+      }
+      notifications: {
+        Row: {
+          artisan_id: string
+          created_at: string
+          id: string
+          product_id: string
+          read_at: string | null
+          user_id: string
+        }
+        Insert: {
+          artisan_id: string
+          created_at?: string
+          id?: string
+          product_id: string
+          read_at?: string | null
+          user_id: string
+        }
+        Update: {
+          artisan_id?: string
+          created_at?: string
+          id?: string
+          product_id?: string
+          read_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       order_items: {
         Row: {

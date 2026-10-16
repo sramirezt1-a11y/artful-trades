@@ -92,6 +92,13 @@
       "when": 1791430072578,
       "tag": "0012_review_buyer_display",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1792168498392,
+      "tag": "0013_artisan_follows_notifications",
+      "breakpoints": true
     }
   ]
 }
