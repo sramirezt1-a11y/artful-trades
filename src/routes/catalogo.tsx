@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Field } from "@/components/auth-fields";
 import { PanelEmpty } from "@/components/PanelEmpty";
 import { selectCls, UbigeoSelects } from "@/components/UbigeoSelects";
+import { CatalogCartButton } from "@/components/CatalogCartButton";
 import { supabase } from "@/integrations/supabase/client";
 import { formatPEN, MATERIAL_GROUPS, productState, useCategories, useImageUrls } from "@/lib/catalog";
 
@@ -225,6 +226,7 @@ function Catalogo() {
                           {p.artisan.workshop_name}
                         </Link>
                       )}
+                      <CatalogCartButton productId={p.id} stock={p.stock} />
                     </div>
                   </article>
                 );
