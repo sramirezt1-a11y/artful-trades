@@ -76,7 +76,7 @@ export function NotificationsBell() {
       return (n ?? []).map((x) => ({ ...x, workshop: names.get(x.artisan_id) ?? "Un taller" }));
     },
   });
-  const unread = 3;
+  const unread = data.filter((n) => !n.read_at).length;
   const markRead = async (open: boolean) => {
     if (!open || !unread) return;
     await supabase.from("notifications").update({ read_at: new Date().toISOString() }).is("read_at", null);

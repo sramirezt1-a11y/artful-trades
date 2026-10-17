@@ -7,16 +7,11 @@ import { homeForRoles, useAuth } from "@/hooks/useAuth";
 import { NotificationsBell } from "@/components/Follow";
 
 export function SiteHeader() {
-  const auth = useAuth();
-  void auth;
-  const user = { id: "mock" };
-  const roles: ("admin" | "artisan" | "buyer")[] = ["buyer"];
-  const loading = false;
-  const signOut = async () => {};
+  const { user, roles, loading, signOut } = useAuth();
   const navigate = useNavigate();
   const isBuyer = roles.includes("buyer");
   const { data: cart = [] } = useCart();
-  const count = 3;
+  const count = cart.reduce((n, i) => n + i.quantity, 0);
   const [q, setQ] = useState("");
 
   return (
