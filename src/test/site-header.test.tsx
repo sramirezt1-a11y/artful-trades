@@ -22,7 +22,7 @@ const state = vi.hoisted(() => ({
 
 vi.mock("@/hooks/useAuth", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/hooks/useAuth")>();
-  return { ...actual, useAuth: () => state.current };
+  return { ...actual, useAuth: () => { console.log("MOCK USEAUTH:", JSON.stringify(state.current)); return state.current; } };
 });
 
 vi.mock("@/lib/orders", () => ({
@@ -43,6 +43,7 @@ async function renderHeader() {
     context: { queryClient: new QueryClient() },
     onCatch: (err: unknown) => console.log("ROUTER ERROR:", err),
   } as never);
+  console.log("BEFORE RENDER:", JSON.stringify(state.current));
   await router.load();
   const res = render(<RouterProvider router={router} />);
   console.log("LINKS:", JSON.stringify([...document.querySelectorAll("a")].map((a) => `${a.getAttribute("href")}|${a.textContent}|${a.getAttribute("aria-label")}`)));
