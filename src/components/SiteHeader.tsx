@@ -85,9 +85,6 @@ export function SiteHeader() {
             </>
           ) : (
             <>
-              <Button asChild variant="ghost" size="icon" className="h-11 w-11 [&_svg]:size-6" aria-label="Carrito">
-                <Link to="/login"><ShoppingCart className="h-6 w-6" /></Link>
-              </Button>
               <Button asChild variant="ghost" size="default" className="hidden h-11 px-3 text-base sm:inline-flex"><Link to="/login">Iniciar sesión</Link></Button>
               <Button asChild size="default" className="h-11 rounded-full px-4 text-base"><Link to="/registro">Crear cuenta</Link></Button>
             </>
