@@ -46,7 +46,7 @@ export function SiteHeader() {
           </label>
         </form>
         <div className="ml-auto flex items-center gap-1 md:ml-0 md:gap-2">
-          <Button asChild variant="ghost" size="icon" className="h-11 w-11 md:hidden" aria-label="Buscar en el catálogo">
+          <Button asChild variant="ghost" size="icon" className="h-11 w-11 [&_svg]:size-5 md:hidden" aria-label="Buscar en el catálogo">
             <Link to="/catalogo"><Search className="h-5 w-5" /></Link>
           </Button>
           <Button asChild variant="ghost" size="default" className="h-10 px-3 text-base lg:hidden"><Link to="/catalogo">Catálogo</Link></Button>
@@ -54,7 +54,7 @@ export function SiteHeader() {
             <>
               {isBuyer && <NotificationsBell />}
               {isBuyer && (
-                <Button asChild variant="ghost" size="default" className="relative h-11 gap-2 px-3 text-base" aria-label={`Carrito, ${count} productos`}>
+                <Button asChild variant="ghost" size="default" className="relative h-11 gap-2 px-3 text-base [&_svg]:size-6" aria-label={`Carrito, ${count} productos`}>
                   <Link to="/carrito">
                     <ShoppingCart className="h-6 w-6" />
                     {count > 0 && (
@@ -78,7 +78,7 @@ export function SiteHeader() {
             </>
           ) : (
             <>
-              <Button asChild variant="ghost" size="icon" className="h-11 w-11" aria-label="Carrito">
+              <Button asChild variant="ghost" size="icon" className="h-11 w-11 [&_svg]:size-6" aria-label="Carrito">
                 <Link to="/login"><ShoppingCart className="h-6 w-6" /></Link>
               </Button>
               <Button asChild variant="ghost" size="default" className="hidden h-11 px-4 text-base sm:inline-flex"><Link to="/login">Iniciar sesión</Link></Button>
