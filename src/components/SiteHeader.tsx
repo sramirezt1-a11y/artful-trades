@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Search, ShoppingCart } from "lucide-react";
+import { Home, LogOut, Search, ShoppingCart } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/orders";
@@ -7,16 +7,11 @@ import { homeForRoles, useAuth } from "@/hooks/useAuth";
 import { NotificationsBell } from "@/components/Follow";
 
 export function SiteHeader() {
-  const auth = useAuth();
-  void auth;
-  const user = { id: "mock" };
-  const roles = ["buyer"];
-  const loading = false;
-  const signOut = async () => {};
+  const { user, roles, loading, signOut } = useAuth();
   const navigate = useNavigate();
   const isBuyer = roles.includes("buyer");
   const { data: cart = [] } = useCart();
-  const count = 3;
+  const count = cart.reduce((n, i) => n + i.quantity, 0);
   const [q, setQ] = useState("");
 
   return (
@@ -68,17 +63,24 @@ export function SiteHeader() {
                   </Link>
                 </Button>
               )}
-              <Button asChild variant="ghost" size="default" className="h-11 px-3 text-base"><Link to={homeForRoles(roles)}>Mi panel</Link></Button>
+              <Button asChild variant="ghost" size="default" className="h-11 gap-2 px-2.5 text-base sm:px-3 [&_svg]:size-5" aria-label="Mi panel">
+                <Link to={homeForRoles(roles)}>
+                  <Home className="h-5 w-5 sm:hidden" />
+                  <span className="hidden sm:inline">Mi panel</span>
+                </Link>
+              </Button>
               <Button
-                variant="outline"
-                size="default"
-                className="hidden h-11 rounded-full px-4 text-base sm:inline-flex"
+                variant="ghost"
+                size="icon"
+                className="h-11 w-11 [&_svg]:size-5"
+                aria-label="Cerrar sesión"
+                title="Cerrar sesión"
                 onClick={async () => {
                   await signOut();
                   navigate({ to: "/login", replace: true });
                 }}
               >
-                Cerrar sesión
+                <LogOut className="h-5 w-5" />
               </Button>
             </>
           ) : (
