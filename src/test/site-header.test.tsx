@@ -41,9 +41,12 @@ async function renderHeader() {
   const router = createRouter({
     routeTree: root.addChildren([home]),
     context: { queryClient: new QueryClient() },
-  });
+    onCatch: (err: unknown) => console.log("ROUTER ERROR:", err),
+  } as never);
   await router.load();
-  return render(<RouterProvider router={router} />);
+  const res = render(<RouterProvider router={router} />);
+  console.log("BODY:", document.body.innerHTML.slice(0, 500));
+  return res;
 }
 
 const cart = () => screen.queryByRole("link", { name: /carrito/i });
