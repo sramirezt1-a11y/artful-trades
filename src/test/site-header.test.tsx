@@ -45,7 +45,7 @@ async function renderHeader() {
   } as never);
   await router.load();
   const res = render(<RouterProvider router={router} />);
-  console.log("BODY:", document.body.innerHTML.slice(0, 500));
+  console.log("LINKS:", JSON.stringify([...document.querySelectorAll("a")].map((a) => `${a.getAttribute("href")}|${a.textContent}|${a.getAttribute("aria-label")}`)));
   return res;
 }
 
