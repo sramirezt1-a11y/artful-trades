@@ -16,7 +16,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
-      <div className="mx-auto flex h-20 max-w-6xl items-center gap-2 px-4 lg:h-[84px] lg:gap-3">
+      <div className="mx-auto flex h-20 max-w-6xl items-center gap-2 px-4 lg:h-[84px] lg:gap-2.5">
         <Link to="/" className="shrink-0 font-display text-2xl font-semibold tracking-wide text-earth sm:text-3xl">
           AYNI
         </Link>
