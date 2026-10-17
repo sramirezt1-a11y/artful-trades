@@ -16,58 +16,58 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
-        <Link to="/" className="font-display text-2xl font-semibold tracking-wide text-earth">
+      <div className="mx-auto flex h-20 max-w-6xl items-center gap-2 px-4 lg:h-[84px] lg:gap-2.5">
+        <Link to="/" className="shrink-0 font-display text-2xl font-semibold tracking-wide text-earth sm:text-3xl">
           AYNI
         </Link>
-        <nav className="hidden items-center gap-1 text-sm lg:flex">
-          <Button asChild variant="ghost" size="sm"><Link to="/catalogo">Catálogo</Link></Button>
-          <Button asChild variant="ghost" size="sm"><Link to="/" hash="como-funciona">Cómo funciona</Link></Button>
-          <Button asChild variant="ghost" size="sm"><Link to="/" hash="artesanos">Historias</Link></Button>
-          <Button asChild variant="ghost" size="sm"><Link to="/" hash="sobre">Sobre nosotros</Link></Button>
+        <nav className="hidden shrink-0 items-center gap-0 text-base lg:flex">
+          <Button asChild variant="ghost" size="default" className="h-10 px-2.5 text-base"><Link to="/catalogo">Catálogo</Link></Button>
+          <Button asChild variant="ghost" size="default" className="h-10 px-2.5 text-base"><Link to="/" hash="como-funciona">Cómo funciona</Link></Button>
+          <Button asChild variant="ghost" size="default" className="h-10 px-2.5 text-base"><Link to="/" hash="artesanos">Historias</Link></Button>
+          <Button asChild variant="ghost" size="default" className="h-10 px-2.5 text-base"><Link to="/" hash="sobre">Sobre nosotros</Link></Button>
         </nav>
         <form
           role="search"
-          className="ml-auto hidden items-center md:flex"
+          className="ml-auto hidden min-w-0 items-center xl:flex xl:flex-1 xl:max-w-md"
           onSubmit={(e) => {
             e.preventDefault();
             navigate({ to: "/catalogo", search: { q: q.trim() || undefined } });
           }}
         >
-          <label className="relative">
+          <label className="relative w-full">
             <span className="sr-only">Buscar productos, artesanos o lugar</span>
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Buscar piezas, talleres, lugares"
-              className="h-9 w-56 rounded-full border border-input bg-card pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-ring xl:w-64"
+              className="h-11 w-full min-w-0 rounded-full border border-input bg-card pl-11 pr-4 text-base outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring"
             />
           </label>
         </form>
-        <div className="ml-auto flex items-center gap-1 md:ml-0">
-          <Button asChild variant="ghost" size="icon" className="md:hidden" aria-label="Buscar en el catálogo">
+        <div className="ml-auto flex shrink-0 items-center gap-1 md:gap-2">
+          <Button asChild variant="ghost" size="icon" className="hidden h-11 w-11 [&_svg]:size-5 sm:inline-flex xl:hidden" aria-label="Buscar en el catálogo">
             <Link to="/catalogo"><Search className="h-5 w-5" /></Link>
           </Button>
-          <Button asChild variant="ghost" size="sm" className="lg:hidden"><Link to="/catalogo">Catálogo</Link></Button>
+          <Button asChild variant="ghost" size="default" className="hidden h-10 px-3 text-base sm:inline-flex lg:hidden"><Link to="/catalogo">Catálogo</Link></Button>
           {loading ? null : user ? (
             <>
               {isBuyer && <NotificationsBell />}
               {isBuyer && (
-                <Button asChild variant="ghost" size="sm" className="relative" aria-label={`Carrito, ${count} productos`}>
+                <Button asChild variant="ghost" size="default" className="relative h-11 gap-2 px-3 text-base [&_svg]:size-6" aria-label={`Carrito, ${count} productos`}>
                   <Link to="/carrito">
-                    <ShoppingCart className="h-5 w-5" />
+                    <ShoppingCart className="h-6 w-6" />
                     {count > 0 && (
-                      <span className="rounded-full bg-primary px-1.5 py-0.5 text-xs font-semibold leading-none text-primary-foreground">{count}</span>
+                      <span className="rounded-full bg-primary px-2 py-0.5 text-sm font-semibold leading-none text-primary-foreground">{count}</span>
                     )}
                   </Link>
                 </Button>
               )}
-              <Button asChild variant="ghost" size="sm"><Link to={homeForRoles(roles)}>Mi panel</Link></Button>
+              <Button asChild variant="ghost" size="default" className="h-11 px-3 text-base"><Link to={homeForRoles(roles)}>Mi panel</Link></Button>
               <Button
                 variant="outline"
-                size="sm"
-                className="hidden rounded-full sm:inline-flex"
+                size="default"
+                className="hidden h-11 rounded-full px-4 text-base sm:inline-flex"
                 onClick={async () => {
                   await signOut();
                   navigate({ to: "/login", replace: true });
@@ -78,11 +78,11 @@ export function SiteHeader() {
             </>
           ) : (
             <>
-              <Button asChild variant="ghost" size="icon" aria-label="Carrito">
-                <Link to="/login"><ShoppingCart className="h-5 w-5" /></Link>
+              <Button asChild variant="ghost" size="icon" className="h-11 w-11 [&_svg]:size-6" aria-label="Carrito">
+                <Link to="/login"><ShoppingCart className="h-6 w-6" /></Link>
               </Button>
-              <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex"><Link to="/login">Iniciar sesión</Link></Button>
-              <Button asChild size="sm" className="rounded-full"><Link to="/registro">Crear cuenta</Link></Button>
+              <Button asChild variant="ghost" size="default" className="hidden h-11 px-3 text-base sm:inline-flex"><Link to="/login">Iniciar sesión</Link></Button>
+              <Button asChild size="default" className="h-11 rounded-full px-4 text-base"><Link to="/registro">Crear cuenta</Link></Button>
             </>
           )}
         </div>
