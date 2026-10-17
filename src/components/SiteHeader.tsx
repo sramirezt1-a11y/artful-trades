@@ -10,7 +10,7 @@ export function SiteHeader() {
   const auth = useAuth();
   void auth;
   const user = { id: "mock" };
-  const roles = ["buyer"];
+  const roles: ("admin" | "artisan" | "buyer")[] = ["buyer"];
   const loading = false;
   const signOut = async () => {};
   const navigate = useNavigate();
