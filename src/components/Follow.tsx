@@ -85,9 +85,9 @@ export function NotificationsBell() {
   return (
     <Popover onOpenChange={markRead}>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="default" className="h-11 gap-2 px-3 text-base [&_svg]:size-6" aria-label={`Notificaciones, ${unread} sin leer`}>
+        <Button variant="ghost" size="icon" className="relative h-11 w-11 [&_svg]:size-6" aria-label={`Notificaciones, ${unread} sin leer`}>
           <Bell className="h-6 w-6" />
-          {unread > 0 && <span className="rounded-full bg-primary px-2 py-0.5 text-sm font-semibold leading-none text-primary-foreground">{unread}</span>}
+          {unread > 0 && <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-primary px-1.5 py-0.5 text-sm font-semibold leading-none text-primary-foreground">{unread}</span>}
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 p-0">

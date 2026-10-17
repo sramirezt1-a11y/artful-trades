@@ -59,11 +59,11 @@ export function SiteHeader() {
             <>
               {isBuyer && <NotificationsBell />}
               {isBuyer && (
-                <Button asChild variant="ghost" size="default" className="relative h-11 gap-2 px-3 text-base [&_svg]:size-6" aria-label={`Carrito, ${count} productos`}>
+                <Button asChild variant="ghost" size="icon" className="relative h-11 w-11 [&_svg]:size-6" aria-label={`Carrito, ${count} productos`}>
                   <Link to="/carrito">
                     <ShoppingCart className="h-6 w-6" />
                     {count > 0 && (
-                      <span className="rounded-full bg-primary px-2 py-0.5 text-sm font-semibold leading-none text-primary-foreground">{count}</span>
+                      <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-primary px-1.5 py-0.5 text-sm font-semibold leading-none text-primary-foreground">{count}</span>
                     )}
                   </Link>
                 </Button>
