@@ -40,7 +40,7 @@ export function SiteHeader() {
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Buscar piezas, talleres, lugares"
+              placeholder="Buscar piezas o talleres"
               className="h-11 w-full min-w-0 rounded-full border border-input bg-card pl-11 pr-4 text-base outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring"
             />
           </label>
