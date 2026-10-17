@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Search, ShoppingCart } from "lucide-react";
+import { Home, LogOut, Search, ShoppingCart } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/orders";
@@ -40,7 +40,7 @@ export function SiteHeader() {
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Buscar piezas, talleres, lugares"
+              placeholder="Buscar piezas o talleres"
               className="h-11 w-full min-w-0 rounded-full border border-input bg-card pl-11 pr-4 text-base outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring"
             />
           </label>
@@ -54,33 +54,37 @@ export function SiteHeader() {
             <>
               {isBuyer && <NotificationsBell />}
               {isBuyer && (
-                <Button asChild variant="ghost" size="default" className="relative h-11 gap-2 px-3 text-base [&_svg]:size-6" aria-label={`Carrito, ${count} productos`}>
+                <Button asChild variant="ghost" size="icon" className="relative h-11 w-11 [&_svg]:size-6" aria-label={`Carrito, ${count} productos`}>
                   <Link to="/carrito">
                     <ShoppingCart className="h-6 w-6" />
                     {count > 0 && (
-                      <span className="rounded-full bg-primary px-2 py-0.5 text-sm font-semibold leading-none text-primary-foreground">{count}</span>
+                      <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-primary px-1.5 py-0.5 text-sm font-semibold leading-none text-primary-foreground">{count}</span>
                     )}
                   </Link>
                 </Button>
               )}
-              <Button asChild variant="ghost" size="default" className="h-11 px-3 text-base"><Link to={homeForRoles(roles)}>Mi panel</Link></Button>
+              <Button asChild variant="ghost" size="default" className="h-11 gap-2 px-2.5 text-base sm:px-3 [&_svg]:size-5" aria-label="Mi panel">
+                <Link to={homeForRoles(roles)}>
+                  <Home className="h-5 w-5 sm:hidden" />
+                  <span className="hidden sm:inline">Mi panel</span>
+                </Link>
+              </Button>
               <Button
-                variant="outline"
-                size="default"
-                className="hidden h-11 rounded-full px-4 text-base sm:inline-flex"
+                variant="ghost"
+                size="icon"
+                className="h-11 w-11 [&_svg]:size-5"
+                aria-label="Cerrar sesión"
+                title="Cerrar sesión"
                 onClick={async () => {
                   await signOut();
                   navigate({ to: "/login", replace: true });
                 }}
               >
-                Cerrar sesión
+                <LogOut className="h-5 w-5" />
               </Button>
             </>
           ) : (
             <>
-              <Button asChild variant="ghost" size="icon" className="h-11 w-11 [&_svg]:size-6" aria-label="Carrito">
-                <Link to="/login"><ShoppingCart className="h-6 w-6" /></Link>
-              </Button>
               <Button asChild variant="ghost" size="default" className="hidden h-11 px-3 text-base sm:inline-flex"><Link to="/login">Iniciar sesión</Link></Button>
               <Button asChild size="default" className="h-11 rounded-full px-4 text-base"><Link to="/registro">Crear cuenta</Link></Button>
             </>
