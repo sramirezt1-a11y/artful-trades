@@ -35,13 +35,14 @@ vi.mock("@/components/Follow", () => ({
 
 const { SiteHeader } = await import("@/components/SiteHeader");
 
-function renderHeader() {
+async function renderHeader() {
   const root = createRootRoute({ component: () => <Outlet /> });
   const home = createRoute({ getParentRoute: () => root, path: "/", component: SiteHeader });
   const router = createRouter({
     routeTree: root.addChildren([home]),
     context: { queryClient: new QueryClient() },
   });
+  await router.load();
   return render(<RouterProvider router={router} />);
 }
 
