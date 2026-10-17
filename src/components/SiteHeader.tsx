@@ -21,10 +21,10 @@ export function SiteHeader() {
           AYNI
         </Link>
         <nav className="hidden shrink-0 items-center gap-0 text-base lg:flex">
-          <Button asChild variant="ghost" size="default" className="h-10 px-3 text-base"><Link to="/catalogo">Catálogo</Link></Button>
-          <Button asChild variant="ghost" size="default" className="h-10 px-3 text-base"><Link to="/" hash="como-funciona">Cómo funciona</Link></Button>
-          <Button asChild variant="ghost" size="default" className="h-10 px-3 text-base"><Link to="/" hash="artesanos">Historias</Link></Button>
-          <Button asChild variant="ghost" size="default" className="h-10 px-3 text-base"><Link to="/" hash="sobre">Sobre nosotros</Link></Button>
+          <Button asChild variant="ghost" size="default" className="h-10 px-2.5 text-base"><Link to="/catalogo">Catálogo</Link></Button>
+          <Button asChild variant="ghost" size="default" className="h-10 px-2.5 text-base"><Link to="/" hash="como-funciona">Cómo funciona</Link></Button>
+          <Button asChild variant="ghost" size="default" className="h-10 px-2.5 text-base"><Link to="/" hash="artesanos">Historias</Link></Button>
+          <Button asChild variant="ghost" size="default" className="h-10 px-2.5 text-base"><Link to="/" hash="sobre">Sobre nosotros</Link></Button>
         </nav>
         <form
           role="search"
