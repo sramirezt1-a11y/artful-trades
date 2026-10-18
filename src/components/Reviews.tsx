@@ -91,7 +91,7 @@ function ReviewForm({ orderId, line }: { orderId: string; line: Line }) {
 }
 
 /** Public "Opiniones de compradores" block for an artisan profile. */
-export function ArtisanReviews({ artisanId }: { artisanId: string }) {
+export function ArtisanReviews({ artisanId, compact = false }: { artisanId: string; compact?: boolean }) {
   const { data = [] } = useQuery({
     queryKey: ["artisan-reviews", artisanId],
     queryFn: async () => {
@@ -107,21 +107,21 @@ export function ArtisanReviews({ artisanId }: { artisanId: string }) {
   const avg = data.length ? data.reduce((s, r) => s + r.rating, 0) / data.length : 0;
   return (
     <section>
-      <h2 className="font-display text-3xl font-semibold text-earth">Opiniones de compradores</h2>
+      <h2 className={cn("font-display font-semibold text-earth", compact ? "text-xl" : "text-3xl")}>Opiniones de compradores</h2>
       {data.length === 0 ? (
         <p className="mt-3 text-muted-foreground">Este taller aún no tiene reseñas.</p>
       ) : (
         <>
-          <div className="mt-3 flex items-center gap-3">
+          <div className="mt-3 flex flex-wrap items-center gap-3">
             <span className="font-display text-3xl font-semibold text-earth">{avg.toFixed(1)} <span className="text-base font-normal text-muted-foreground">de 5</span></span>
             <Stars value={avg} size="h-5 w-5" />
             <span className="text-sm text-muted-foreground">
               {data.length} {data.length === 1 ? "reseña" : "reseñas"}
             </span>
           </div>
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
-            {data.map((r) => (
-              <div key={r.id} className="rounded-2xl border border-border bg-card p-5">
+          <div className={cn("mt-6 grid gap-4", !compact && "md:grid-cols-2")}>
+            {(compact ? data.slice(0, 2) : data).map((r) => (
+              <div key={r.id} className={compact ? "border-t border-border py-4" : "rounded-lg border border-border bg-card p-5"}>
                 <div className="flex items-center justify-between gap-2">
                   <Stars value={r.rating} />
                   <span className="text-xs text-muted-foreground">
