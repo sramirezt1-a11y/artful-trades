@@ -1,5 +1,8 @@
 # Roadmap AYNI
 
+## En curso
+- Mejorar Perfil del taller y vista pública: portada personalizable, identidad destacada, productos y reseñas reales, redes y video ordenados; sin tocar ventas, pedidos ni comisiones.
+
 ## Hecho
 - Barra superior más alta (81px móvil / 85px desktop), textos 16px, buscador ampliado, carrito y botón de catálogo más visibles.
 - Visibilidad de la navegación por tipo de usuario: visitante sin carrito; comprador con carrito; artesano sin carrito. Verificado en navegador (visitante → comprador → cierre de sesión) y con pruebas automáticas.
