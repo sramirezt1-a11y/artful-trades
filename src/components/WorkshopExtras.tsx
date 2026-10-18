@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Camera, Trash2 } from "lucide-react";
+import { Camera, Trash2, Facebook, Instagram, Music2 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Field } from "@/components/auth-fields";
 import { ArtisanAvatar } from "@/components/ArtisanAvatar";
+import { WorkshopCover } from "@/components/WorkshopCover";
 import { VideoEmbed } from "@/components/ArtisanMedia";
 import { useProfile } from "@/components/ProfileForm";
 import { supabase } from "@/integrations/supabase/client";
@@ -18,7 +19,7 @@ import { presenceSchema, storySchema } from "@/lib/validation";
 
 function Card({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
-    <section className="space-y-4 rounded-2xl border border-border bg-card p-6">
+    <section className="space-y-5 border-t border-border py-7">
       <div>
         <h2 className="font-display text-2xl font-semibold text-earth">{title}</h2>
         {hint && <p className="mt-1 text-sm text-muted-foreground">{hint}</p>}
@@ -30,6 +31,55 @@ function Card({ title, hint, children }: { title: string; hint?: string; childre
 
 const MAX = 5 * 1024 * 1024;
 
+export function CoverCard() {
+  const { user } = useAuth();
+  const { data: workshop } = useMyWorkshop();
+  const qc = useQueryClient();
+  const ref = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function upload(file?: File) {
+    if (!file || !user || !workshop) return;
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return void toast.error("Usa una imagen JPG, PNG o WEBP");
+    if (file.size > MAX) return void toast.error("La foto no debe superar 5 MB");
+    setBusy(true);
+    const extension = file.type === "image/jpeg" ? "jpg" : file.type === "image/png" ? "png" : "webp";
+    const path = `${user.id}/cover-${crypto.randomUUID()}.${extension}`;
+    try {
+      const uploaded = await supabase.storage.from(PRODUCT_BUCKET).upload(path, file, { contentType: file.type });
+      if (uploaded.error) throw uploaded.error;
+      const saved = await supabase.from("artisan_workshops").update({ cover_image_path: path }).eq("user_id", user.id).select("user_id").single();
+      if (saved.error) {
+        await supabase.storage.from(PRODUCT_BUCKET).remove([path]);
+        throw saved.error;
+      }
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ["workshop", user.id] }),
+        qc.invalidateQueries({ queryKey: ["public-artisan", user.id] }),
+      ]);
+      toast.success("Portada guardada");
+    } catch {
+      toast.error("No se pudo guardar la portada. Tu portada anterior se conserva.");
+    } finally {
+      setBusy(false);
+      if (ref.current) ref.current.value = "";
+    }
+  }
+
+  return (
+    <section className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-display text-2xl font-semibold text-earth">Portada del taller</h2>
+        <input ref={ref} type="file" accept="image/jpeg,image/png,image/webp" hidden aria-label="Subir portada del taller" onChange={(e) => void upload(e.target.files?.[0])} />
+        <Button variant="outline" type="button" disabled={busy || !workshop} onClick={() => ref.current?.click()}>
+          <Camera className="mr-2 h-4 w-4" />{busy ? "Subiendo…" : workshop?.cover_image_path ? "Cambiar portada" : "Subir portada"}
+        </Button>
+      </div>
+      <WorkshopCover path={workshop?.cover_image_path} name={workshop?.workshop_name} className="rounded-lg" />
+    </section>
+  );
+}
+
 export function AvatarCard() {
   const { user } = useAuth();
   const qc = useQueryClient();
@@ -38,15 +88,17 @@ export function AvatarCard() {
   const [busy, setBusy] = useState(false);
 
   async function setPath(path: string | null) {
+    if (!user) return;
     const old = profile?.avatar_url;
-    const { error } = await supabase.from("profiles").update({ avatar_url: path }).eq("id", user!.id);
+    const { error } = await supabase.from("profiles").update({ avatar_url: path }).eq("id", user.id);
     if (error) throw error;
     if (old && old !== path) await supabase.storage.from(PRODUCT_BUCKET).remove([old]);
     await qc.invalidateQueries({ queryKey: ["profile", user?.id] });
+    await qc.invalidateQueries({ queryKey: ["public-artisan", user.id] });
   }
 
   async function onFile(f: File | undefined): Promise<void> {
-    if (!f) return;
+    if (!f || !user) return;
     if (!/^image\/(jpeg|png|webp)$/.test(f.type)) {
       toast.error("Usa una imagen JPG, PNG o WEBP");
       return;
@@ -57,7 +109,7 @@ export function AvatarCard() {
     }
     setBusy(true);
     try {
-      const path = `${user!.id}/avatar-${Date.now()}.${f.name.split(".").pop()}`;
+      const path = `${user.id}/avatar-${Date.now()}.${f.name.split(".").pop()}`;
       const { error } = await supabase.storage.from(PRODUCT_BUCKET).upload(path, f, { contentType: f.type });
       if (error) throw error;
       await setPath(path);
@@ -111,12 +163,14 @@ function useWorkshopSave(msg: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (payload: Database["public"]["Tables"]["artisan_workshops"]["Update"]) => {
-      const { error } = await supabase.from("artisan_workshops").update(payload).eq("user_id", user!.id);
+      if (!user) throw new Error("Inicia sesión");
+      const { error } = await supabase.from("artisan_workshops").update(payload).eq("user_id", user.id);
       if (error) throw error;
     },
     onSuccess: () => {
       toast.success(msg);
       qc.invalidateQueries({ queryKey: ["workshop", user?.id] });
+      qc.invalidateQueries({ queryKey: ["public-artisan", user?.id] });
     },
     onError: () => toast.error("No se pudo guardar"),
   });
@@ -205,9 +259,9 @@ export function PresenceCard() {
   if (!v) return null;
 
   const fields = [
-    { k: "instagram_url", label: "Instagram", ph: "https://instagram.com/tu_taller" },
-    { k: "tiktok_url", label: "TikTok", ph: "https://tiktok.com/@tu_taller" },
-    { k: "facebook_url", label: "Facebook", ph: "https://facebook.com/tu_taller" },
+    { k: "instagram_url", label: "Instagram", ph: "https://instagram.com/tu_taller", Icon: Instagram },
+    { k: "tiktok_url", label: "TikTok", ph: "https://tiktok.com/@tu_taller", Icon: Music2 },
+    { k: "facebook_url", label: "Facebook", ph: "https://facebook.com/tu_taller", Icon: Facebook },
   ];
 
   return (
@@ -223,10 +277,13 @@ export function PresenceCard() {
       }}
     >
       <Card title="Mis redes sociales" hint="Opcionales. Deja vacías las que no uses; solo se mostrarán las que agregues.">
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4">
           {fields.map((f) => (
             <Field key={f.k} id={f.k} label={f.label} error={errors[f.k]}>
-              <Input id={f.k} placeholder={f.ph} value={v[f.k]} onChange={(e) => setV({ ...v, [f.k]: e.target.value })} />
+              <div className="relative">
+                <f.Icon className="absolute left-3 top-3 h-4 w-4 text-secondary" aria-hidden="true" />
+                <Input id={f.k} className="pl-10" placeholder={f.ph} value={v[f.k]} onChange={(e) => setV({ ...v, [f.k]: e.target.value })} />
+              </div>
             </Field>
           ))}
         </div>

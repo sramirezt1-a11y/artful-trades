@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { BadgeCheck, Clock, MapPin } from "lucide-react";
 import { ArtisanAvatar } from "@/components/ArtisanAvatar";
+import { WorkshopCover } from "@/components/WorkshopCover";
 import { SocialLinks, VideoEmbed } from "@/components/ArtisanMedia";
 import { ArtisanReviews } from "@/components/Reviews";
 import { FollowArtisan } from "@/components/Follow";
@@ -39,6 +40,7 @@ function PublicArtisan() {
           .order("created_at", { ascending: false }),
       ]);
       if (a.error) throw a.error;
+      if (p.error) throw p.error;
       return { a: a.data, products: p.data ?? [] };
     },
   });
@@ -59,17 +61,18 @@ function PublicArtisan() {
 
   return (
     <div>
-      <section className="bg-earth text-earth-foreground">
-        <div className="mx-auto flex max-w-5xl flex-col items-center gap-6 px-4 py-14 text-center md:flex-row md:text-left">
-          <ArtisanAvatar path={a.avatar_path} name={a.artisan_name} className="h-32 w-32 text-4xl" />
-          <div className="flex-1">
-            <p className="text-xs uppercase tracking-[0.25em] opacity-80">Hecho en Perú</p>
-            <h1 className="mt-2 font-display text-4xl font-semibold md:text-5xl">{a.workshop_name}</h1>
-            <p className="mt-1 text-lg opacity-90">por {a.artisan_name}</p>
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-sm md:justify-start">
+      <section className="bg-card">
+        <WorkshopCover path={a.cover_image_path} name={a.workshop_name} className="max-h-80 min-h-40" />
+        <div className="relative mx-auto flex max-w-5xl flex-col gap-5 px-4 pb-8 md:flex-row md:items-start">
+          <ArtisanAvatar path={a.avatar_path} name={a.artisan_name} className="relative -mt-12 h-28 w-28 border-4 text-4xl md:h-36 md:w-36" />
+          <div className="min-w-0 flex-1 pt-2 md:pt-6">
+            <p className="text-xs font-semibold text-secondary">Hecho en Perú</p>
+            <h1 className="mt-2 break-words font-display text-4xl font-semibold text-earth md:text-5xl">{a.workshop_name}</h1>
+            <p className="mt-2 text-lg text-muted-foreground">por {a.artisan_name}</p>
+            <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
               {loc && (
                 <span className="flex items-center gap-1.5">
-                  <MapPin className="h-4 w-4" /> {loc}
+                  <MapPin className="h-4 w-4 shrink-0 text-primary" /> {loc}
                 </span>
               )}
               <Badge className={verified ? "bg-secondary text-secondary-foreground hover:bg-secondary" : "bg-accent text-accent-foreground hover:bg-accent"}>
@@ -96,8 +99,8 @@ function PublicArtisan() {
             {storyBits.length > 0 && (
               <div className="mt-6 grid gap-4 md:grid-cols-3">
                 {storyBits.map((b) => (
-                  <div key={b.t} className="rounded-2xl border border-border bg-card p-5">
-                    <p className="text-xs font-semibold uppercase tracking-[0.15em] text-secondary">{b.t}</p>
+                  <div key={b.t} className="border-l-2 border-primary pl-5">
+                    <p className="text-sm font-semibold text-secondary">{b.t}</p>
                     <p className="mt-2 whitespace-pre-line text-sm text-foreground">{b.v}</p>
                   </div>
                 ))}
@@ -122,7 +125,7 @@ function PublicArtisan() {
               {data.products.map((p) => {
                 const st = productState(p.status, p.stock);
                 return (
-                  <div key={p.id} className="overflow-hidden rounded-2xl border border-border bg-card">
+                  <Link key={p.id} to="/producto/$id" params={{ id: p.id }} className="min-w-0 overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-primary">
                     <div className="aspect-square bg-muted">
                       {imgs.data?.[p.main_image_path] && <img src={imgs.data[p.main_image_path]} alt={p.name} className="h-full w-full object-cover" />}
                     </div>
@@ -131,7 +134,7 @@ function PublicArtisan() {
                       <p className="text-sm text-primary">{formatPEN(Number(p.price))}</p>
                       {st === "soldout" && <p className="text-xs text-muted-foreground">{stateLabel.soldout}</p>}
                     </div>
-                  </div>
+                  </Link>
                 );
               })}
             </div>
