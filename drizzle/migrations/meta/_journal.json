@@ -99,6 +99,13 @@
       "when": 1792168498392,
       "tag": "0013_artisan_follows_notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1792284897959,
+      "tag": "0014_workshop_cover_image",
+      "breakpoints": true
     }
   ]
 }

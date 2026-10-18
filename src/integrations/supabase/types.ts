@@ -135,6 +135,7 @@ export type Database = {
           address_line: string | null
           address_number: string | null
           bio: string
+          cover_image_path: string | null
           created_at: string
           department_code: string | null
           district_code: string | null
@@ -159,6 +160,7 @@ export type Database = {
           address_line?: string | null
           address_number?: string | null
           bio: string
+          cover_image_path?: string | null
           created_at?: string
           department_code?: string | null
           district_code?: string | null
@@ -183,6 +185,7 @@ export type Database = {
           address_line?: string | null
           address_number?: string | null
           bio?: string
+          cover_image_path?: string | null
           created_at?: string
           department_code?: string | null
           district_code?: string | null
@@ -912,6 +915,7 @@ export type Database = {
           artisan_name: string | null
           avatar_path: string | null
           bio: string | null
+          cover_image_path: string | null
           department_code: string | null
           department_name: string | null
           district_code: string | null
