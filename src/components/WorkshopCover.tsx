@@ -3,7 +3,7 @@ import { useImageUrls } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
 /** One signed-image presentation for the editor and public workshop profile. */
-export function WorkshopCover({ path, name, className }: { path?: string | null; name?: string | null; className?: string }) {
+export function WorkshopCover({ path, name, className }: { path?: string | null | undefined; name?: string | null | undefined; className?: string }) {
   const { data } = useImageUrls(path ? [path] : []);
   const url = path ? data?.[path] : undefined;
   return (
