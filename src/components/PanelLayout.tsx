@@ -7,7 +7,7 @@ export type PanelNavItem = { to: string; label: string; icon: LucideIcon; exact?
 export function PanelLayout({ title, nav }: { title: string; nav: readonly PanelNavItem[] }) {
   return (
     <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-[240px_1fr]">
-      <aside className="md:sticky md:top-6 md:self-start">
+      <aside className="min-w-0 md:sticky md:top-6 md:self-start">
         <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-[0.2em] text-secondary">{title}</p>
         <nav className="flex gap-1 overflow-x-auto rounded-2xl border border-border bg-card p-2 md:flex-col">
           {nav.map((n) => (

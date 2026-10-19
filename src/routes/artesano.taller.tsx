@@ -1,6 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArtisanAvatar } from "@/components/ArtisanAvatar";
-import { WorkshopCover } from "@/components/WorkshopCover";
 import { ArtisanReviews } from "@/components/Reviews";
 import { SocialLinks } from "@/components/ArtisanMedia";
 import { AvatarCard, CoverCard, PresenceCard, StoryCard } from "@/components/WorkshopExtras";
@@ -21,6 +19,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { locationText, useMyProducts, useMyWorkshop, verificationLabel } from "@/lib/artisan";
 import { formatPEN, productState, useImageUrls } from "@/lib/catalog";
 import { workshopSchema } from "@/lib/validation";
+import { canEditWorkshop } from "@/lib/workshop-permissions";
 
 export const Route = createFileRoute("/artesano/taller")({
   head: () => ({
@@ -49,7 +48,7 @@ type V = {
 };
 
 function TallerPage() {
-  const { user } = useAuth();
+  const { user, roles } = useAuth();
   const qc = useQueryClient();
   const { data: workshop, isLoading } = useMyWorkshop();
   const { data: profile } = useProfile();
@@ -76,7 +75,7 @@ function TallerPage() {
 
   const save = useMutation({
     mutationFn: async (payload: ReturnType<typeof workshopSchema.parse>) => {
-      if (!user) throw new Error("Inicia sesión");
+      if (!user || !canEditWorkshop(user.id, workshop?.user_id, roles)) throw new Error("No puedes editar este taller");
       const { error } = await supabase.from("artisan_workshops").update(payload).eq("user_id", user.id);
       if (error) throw error;
     },
@@ -106,6 +105,8 @@ function TallerPage() {
     save.mutate(parsed.data);
   }
 
+  if (!canEditWorkshop(user?.id, workshop?.user_id, roles)) return <p className="text-muted-foreground">No puedes editar este taller.</p>;
+
   const setVv = setV as React.Dispatch<React.SetStateAction<V>>;
   const published = products.filter((p) => productState(p.status, p.stock) !== "draft").length;
   const verified = workshop?.verification_status === "verified";
@@ -113,10 +114,19 @@ function TallerPage() {
   return (
     <div>
       <h1 className="font-display text-4xl font-semibold text-earth">Perfil del taller</h1>
-      <div className="mt-8 grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="mt-8 space-y-8">
         <div className="min-w-0 space-y-8">
         <CoverCard />
-        <AvatarCard />
+        <AvatarCard integrated />
+        <div className="space-y-4 px-4">
+          <div><h2 className="break-words font-display text-3xl font-semibold text-earth">{workshop?.workshop_name}</h2><p className="mt-2 text-lg text-muted-foreground">por {profile?.full_name}</p></div>
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <p className="flex items-start gap-2"><MapPin className="h-4 w-4 shrink-0 text-primary" />{locationText(workshop) ?? "Ubicación sin registrar"}</p>
+            <Badge className={verified ? "bg-secondary text-secondary-foreground" : "bg-accent text-accent-foreground"}>{verified ? <BadgeCheck className="mr-1 h-3 w-3" /> : <Clock className="mr-1 h-3 w-3" />}{verificationLabel[workshop?.verification_status ?? "pending"]}</Badge>
+          </div>
+          <p className="whitespace-pre-line leading-relaxed text-muted-foreground">{workshop?.bio}</p>
+          {workshop && <SocialLinks s={workshop} />}
+        </div>
         <form onSubmit={submit} noValidate className="space-y-5 border-t border-border py-7">
           <h2 className="font-display text-2xl font-semibold text-earth">Información del taller</h2>
           <Field id="workshop_name" label="Nombre del taller *" error={errors.workshop_name}>
@@ -148,53 +158,16 @@ function TallerPage() {
         <PresenceCard />
         </div>
 
-        <aside className="min-w-0 xl:sticky xl:top-6 xl:self-start">
-          <p className="mb-3 text-sm font-semibold text-secondary">Tu perfil público</p>
-          <div className="overflow-hidden rounded-lg border border-border bg-card shadow-sm" data-testid="public-preview">
-            <WorkshopCover path={workshop?.cover_image_path} name={workshop?.workshop_name} />
-            <div className="relative px-5 pb-4">
-              <ArtisanAvatar path={profile?.avatar_url} name={profile?.full_name} className="relative -mt-8 mb-3 h-20 w-20 border-4 text-2xl" />
-              <p className="text-xs font-semibold text-secondary">Hecho en Perú</p>
-              <p className="mt-1 break-words font-display text-2xl font-semibold text-earth">{workshop?.workshop_name}</p>
-              <p className="mt-1 text-sm text-muted-foreground">por {profile?.full_name}</p>
-            </div>
-            <div className="space-y-3 p-5 text-sm">
-              <p className="flex items-start gap-2">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                {locationText(workshop) ?? <span className="text-muted-foreground">Ubicación sin registrar</span>}
-              </p>
-              <p className="line-clamp-4 text-muted-foreground">{workshop?.bio}</p>
-              {workshop?.story && <div className="border-l-2 border-primary pl-3"><h3 className="font-display text-lg text-earth">Nuestra historia</h3><p className="mt-1 line-clamp-4 text-muted-foreground">{workshop.story}</p></div>}
-              {workshop && <SocialLinks s={workshop} />}
-              <div className="flex flex-wrap items-center gap-3 border-t border-border pt-3">
-                <Badge
-                  className={
-                    verified
-                      ? "bg-secondary text-secondary-foreground hover:bg-secondary"
-                      : "bg-accent text-accent-foreground hover:bg-accent"
-                  }
-                >
-                  {verified ? <BadgeCheck className="mr-1 h-3 w-3" /> : <Clock className="mr-1 h-3 w-3" />}
-                  {verificationLabel[workshop?.verification_status ?? "pending"]}
-                </Badge>
-                <span className="text-muted-foreground">{published} productos publicados</span>
-              </div>
-              {publicProducts.length > 0 && <div className="border-t border-border pt-4">
-                <h3 className="mb-3 font-display text-xl text-earth">Piezas del taller</h3>
-                <div className="grid grid-cols-2 gap-3">{publicProducts.slice(0, 4).map((p) => <Link key={p.id} to="/producto/$id" params={{ id: p.id }} className="min-w-0">
-                  <div className="aspect-square overflow-hidden rounded-md bg-muted">{images?.[p.main_image_path] && <img src={images[p.main_image_path]} alt={p.name} className="h-full w-full object-cover" />}</div>
-                  <p className="mt-2 line-clamp-2 text-xs font-medium text-earth">{p.name}</p><p className="mt-1 text-xs text-primary">{formatPEN(Number(p.price))}</p>
-                </Link>)}</div>
-              </div>}
-              {user && <div className="border-t border-border pt-4"><ArtisanReviews artisanId={user.id} compact /></div>}
-            </div>
-          </div>
-          {user && (
-            <Button asChild variant="outline" className="mt-3 w-full">
-              <Link to="/artesanos/$id" params={{ id: user.id }}>Ver mi perfil público</Link>
-            </Button>
-          )}
-        </aside>
+        <section className="border-t border-border pt-7">
+          <h2 className="font-display text-2xl font-semibold text-earth">Piezas del taller</h2>
+          <p className="mt-2 text-sm text-muted-foreground">{published} productos publicados</p>
+          <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">{publicProducts.slice(0, 4).map((p) => <Link key={p.id} to="/producto/$id" params={{ id: p.id }} className="min-w-0">
+            <div className="aspect-square overflow-hidden rounded-md bg-muted">{images?.[p.main_image_path] && <img src={images[p.main_image_path]} alt={p.name} className="h-full w-full object-cover" />}</div>
+            <p className="mt-2 line-clamp-2 text-sm font-medium text-earth">{p.name}</p><p className="mt-1 text-sm text-primary">{formatPEN(Number(p.price))}</p>
+          </Link>)}</div>
+        </section>
+        {user && <section className="border-t border-border pt-7"><ArtisanReviews artisanId={user.id} compact /></section>}
+        {user && <Button asChild variant="outline"><Link to="/artesanos/$id" params={{ id: user.id }}>Ver mi perfil público</Link></Button>}
       </div>
     </div>
   );

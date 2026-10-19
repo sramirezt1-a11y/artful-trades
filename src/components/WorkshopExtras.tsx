@@ -16,6 +16,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useMyWorkshop } from "@/lib/artisan";
 import { PRODUCT_BUCKET } from "@/lib/catalog";
 import { presenceSchema, storySchema } from "@/lib/validation";
+import { canEditWorkshop } from "@/lib/workshop-permissions";
 
 function Card({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
@@ -32,14 +33,14 @@ function Card({ title, hint, children }: { title: string; hint?: string; childre
 const MAX = 5 * 1024 * 1024;
 
 export function CoverCard() {
-  const { user } = useAuth();
+  const { user, roles } = useAuth();
   const { data: workshop } = useMyWorkshop();
   const qc = useQueryClient();
   const ref = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
 
   async function upload(file?: File) {
-    if (!file || !user || !workshop) return;
+    if (!file || !user || !workshop || !canEditWorkshop(user.id, workshop.user_id, roles)) return;
     if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return void toast.error("Usa una imagen JPG, PNG o WEBP");
     if (file.size > MAX) return void toast.error("La foto no debe superar 5 MB");
     setBusy(true);
@@ -80,15 +81,16 @@ export function CoverCard() {
   );
 }
 
-export function AvatarCard() {
-  const { user } = useAuth();
+export function AvatarCard({ integrated = false }: { integrated?: boolean }) {
+  const { user, roles } = useAuth();
+  const { data: workshop } = useMyWorkshop();
   const qc = useQueryClient();
   const { data: profile } = useProfile();
   const ref = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
 
   async function setPath(path: string | null) {
-    if (!user) return;
+    if (!user || !canEditWorkshop(user.id, workshop?.user_id, roles)) throw new Error("No puedes editar este taller");
     const old = profile?.avatar_url;
     const { error } = await supabase.from("profiles").update({ avatar_url: path }).eq("id", user.id);
     if (error) throw error;
@@ -98,7 +100,7 @@ export function AvatarCard() {
   }
 
   async function onFile(f: File | undefined): Promise<void> {
-    if (!f || !user) return;
+    if (!f || !user || !canEditWorkshop(user.id, workshop?.user_id, roles)) return;
     if (!/^image\/(jpeg|png|webp)$/.test(f.type)) {
       toast.error("Usa una imagen JPG, PNG o WEBP");
       return;
@@ -122,10 +124,9 @@ export function AvatarCard() {
     }
   }
 
-  return (
-    <Card title="Foto de perfil" hint="Opcional. Aparecerá en tu panel, tu ficha pública y junto a tus productos.">
-      <div className="flex flex-wrap items-center gap-5">
-        <ArtisanAvatar path={profile?.avatar_url ?? null} name={profile?.full_name ?? null} className="h-24 w-24 text-3xl" />
+  const content = (
+      <div className={`relative flex flex-wrap items-end gap-5 ${integrated ? "-mt-12 px-4" : ""}`}>
+        <ArtisanAvatar path={profile?.avatar_url ?? null} name={profile?.full_name ?? null} className="relative h-36 w-36 shrink-0 border-4 text-4xl" />
         <div className="flex flex-wrap gap-2">
           <input ref={ref} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => onFile(e.target.files?.[0])} aria-label="Subir foto de perfil" />
           <Button type="button" variant="outline" disabled={busy} onClick={() => ref.current?.click()}>
@@ -154,16 +155,17 @@ export function AvatarCard() {
           )}
         </div>
       </div>
-    </Card>
   );
+  return integrated ? content : <Card title="Foto de perfil" hint="Opcional. Aparecerá en tu panel, tu ficha pública y junto a tus productos.">{content}</Card>;
 }
 
 function useWorkshopSave(msg: string) {
-  const { user } = useAuth();
+  const { user, roles } = useAuth();
+  const { data: workshop } = useMyWorkshop();
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (payload: Database["public"]["Tables"]["artisan_workshops"]["Update"]) => {
-      if (!user) throw new Error("Inicia sesión");
+      if (!user || !canEditWorkshop(user.id, workshop?.user_id, roles)) throw new Error("No puedes editar este taller");
       const { error } = await supabase.from("artisan_workshops").update(payload).eq("user_id", user.id);
       if (error) throw error;
     },
@@ -209,6 +211,7 @@ export function StoryCard() {
 
   return (
     <Card title="Mi historia" hint="Todos los campos son opcionales. Cuéntale al comprador quién está detrás de cada pieza.">
+      {w?.story && <p className="whitespace-pre-line border-l-2 border-primary pl-4 leading-relaxed text-muted-foreground">{w.story}</p>}
       <form
         noValidate
         className="space-y-4"
