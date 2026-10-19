@@ -2,6 +2,7 @@
 
 ## En curso
 - Mejorar Perfil del taller y vista pública: portada personalizable, identidad destacada, productos y reseñas reales, redes y video ordenados; sin tocar ventas, pedidos ni comisiones.
+- Unificar edición y perfil visual sin vista previa duplicada; foto circular superpuesta y cambios guardados visibles; verificar permisos exclusivos del propietario.
 
 ## Hecho
 - Barra superior más alta (81px móvil / 85px desktop), textos 16px, buscador ampliado, carrito y botón de catálogo más visibles.
