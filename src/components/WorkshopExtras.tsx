@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Camera, Trash2, Facebook, Instagram, Music2 } from "lucide-react";
+import { Camera, Trash2, Facebook, Instagram, Music2, Pencil, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,20 @@ import { PRODUCT_BUCKET } from "@/lib/catalog";
 import { presenceSchema, storySchema } from "@/lib/validation";
 import { canEditWorkshop } from "@/lib/workshop-permissions";
 
-function Card({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+function Card({ title, hint, children, collapsible = false }: { title: string; hint?: string | undefined; children: ReactNode; collapsible?: boolean }) {
+  if (collapsible)
+    return (
+      <details className="group border-t border-border py-5">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display text-2xl font-semibold text-earth">{title}</h2>
+            {hint && <p className="mt-1 text-sm text-muted-foreground">{hint}</p>}
+          </div>
+          <span className="flex shrink-0 items-center gap-1 text-sm font-medium text-primary"><Pencil className="h-4 w-4" />Editar<ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" /></span>
+        </summary>
+        <div className="mt-5 space-y-5">{children}</div>
+      </details>
+    );
   return (
     <section className="space-y-5 border-t border-border py-7">
       <div>
@@ -210,8 +223,7 @@ export function StoryCard() {
   if (!v) return null;
 
   return (
-    <Card title="Mi historia" hint="Todos los campos son opcionales. Cuéntale al comprador quién está detrás de cada pieza.">
-      {w?.story && <p className="whitespace-pre-line border-l-2 border-primary pl-4 leading-relaxed text-muted-foreground">{w.story}</p>}
+    <Card collapsible title="Mi historia" hint="Opcional. Historia, experiencia, equipo, significado e inspiración.">
       <form
         noValidate
         className="space-y-4"
@@ -270,7 +282,7 @@ export function PresenceCard() {
   return (
     <form
       noValidate
-      className="space-y-8"
+      className=""
       onSubmit={(e) => {
         e.preventDefault();
         const p = presenceSchema.safeParse(v);
@@ -279,7 +291,7 @@ export function PresenceCard() {
         save.mutate(p.data);
       }}
     >
-      <Card title="Mis redes sociales" hint="Opcionales. Deja vacías las que no uses; solo se mostrarán las que agregues.">
+      <Card collapsible title="Redes sociales y video" hint="Opcional. Solo se mostrarán las redes que agregues.">
         <div className="grid gap-4">
           {fields.map((f) => (
             <Field key={f.k} id={f.k} label={f.label} error={errors[f.k]}>
@@ -290,8 +302,6 @@ export function PresenceCard() {
             </Field>
           ))}
         </div>
-      </Card>
-      <Card title="Video de presentación" hint="Cuéntale a la comunidad AYNI quién eres, qué haces y qué significa tu trabajo.">
         <Field id="video_url" label="Enlace del video (YouTube, Vimeo, TikTok…) — opcional" error={errors["video_url"]}>
           <div className="flex gap-2">
             <Input id="video_url" placeholder="https://youtube.com/watch?v=…" value={v["video_url"]} onChange={(e) => setV({ ...v, video_url: e.target.value })} />

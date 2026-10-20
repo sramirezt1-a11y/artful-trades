@@ -3,7 +3,7 @@ import { ArtisanReviews } from "@/components/Reviews";
 import { SocialLinks } from "@/components/ArtisanMedia";
 import { AvatarCard, CoverCard, PresenceCard, StoryCard } from "@/components/WorkshopExtras";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { BadgeCheck, Clock, MapPin } from "lucide-react";
+import { BadgeCheck, Clock, MapPin, Pencil } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -57,6 +57,7 @@ function TallerPage() {
   const { data: images } = useImageUrls(publicProducts.slice(0, 4).map((p) => p.main_image_path));
   const [v, setV] = useState<V | null>(null);
   const [errors, setErrors] = useState<Partial<Record<keyof V, string>>>({});
+  const [editing, setEditing] = useState(false);
 
   useEffect(() => {
     if (workshop && !v)
@@ -81,6 +82,7 @@ function TallerPage() {
     },
     onSuccess: () => {
       toast.success("Perfil del taller guardado");
+      setEditing(false);
       qc.invalidateQueries({ queryKey: ["workshop", user?.id] });
       qc.invalidateQueries({ queryKey: ["public-artisan", user?.id] });
     },
@@ -119,7 +121,8 @@ function TallerPage() {
         <CoverCard />
         <AvatarCard integrated />
         <div className="space-y-4 px-4">
-          <div><h2 className="break-words font-display text-3xl font-semibold text-earth">{workshop?.workshop_name}</h2><p className="mt-2 text-lg text-muted-foreground">por {profile?.full_name}</p></div>
+          <div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><h2 className="break-words font-display text-3xl font-semibold text-earth">{workshop?.workshop_name}</h2><p className="mt-2 text-lg text-muted-foreground">por {profile?.full_name}</p></div>
+            <Button type="button" variant="outline" size="sm" onClick={() => setEditing((e) => !e)}><Pencil className="mr-1 h-4 w-4" />{editing ? "Cerrar edición" : "Editar datos"}</Button></div>
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <p className="flex items-start gap-2"><MapPin className="h-4 w-4 shrink-0 text-primary" />{locationText(workshop) ?? "Ubicación sin registrar"}</p>
             <Badge className={verified ? "bg-secondary text-secondary-foreground" : "bg-accent text-accent-foreground"}>{verified ? <BadgeCheck className="mr-1 h-3 w-3" /> : <Clock className="mr-1 h-3 w-3" />}{verificationLabel[workshop?.verification_status ?? "pending"]}</Badge>
@@ -127,7 +130,7 @@ function TallerPage() {
           <p className="whitespace-pre-line leading-relaxed text-muted-foreground">{workshop?.bio}</p>
           {workshop && <SocialLinks s={workshop} />}
         </div>
-        <form onSubmit={submit} noValidate className="space-y-5 border-t border-border py-7">
+        {editing && <form onSubmit={submit} noValidate className="space-y-5 border-t border-border py-7">
           <h2 className="font-display text-2xl font-semibold text-earth">Información del taller</h2>
           <Field id="workshop_name" label="Nombre del taller *" error={errors.workshop_name}>
             <Input
@@ -153,7 +156,7 @@ function TallerPage() {
               {save.isPending ? "Guardando…" : "Guardar cambios"}
             </Button>
           </div>
-        </form>
+        </form>}
         <StoryCard />
         <PresenceCard />
         </div>
