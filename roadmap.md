@@ -8,6 +8,7 @@
 - Seguir talleres + notificaciones por publicaciones reales.
 
 ## Pendiente
+- Implementar recojo por taller: disponibilidad, preparación, fecha/hora por artesano, envío cero, seguimiento y avisos de demora; validar sin cambiar pedidos anteriores ni comisión.
 - Verificar guardado en el editor unificado con una sesión de artesano propietario; acceso a la cuenta de artesana no autorizado.
 - Borrar cuentas test+…@example.com.
 - Probar a mano el flujo de reseñas (artesana avanza pedido a «Entregado» → compradora deja reseña → perfil público).
