@@ -143,6 +143,11 @@ export type Database = {
           id: string
           inspiration: string | null
           instagram_url: string | null
+          pickup_close: string
+          pickup_days: number[]
+          pickup_enabled: boolean
+          pickup_open: string
+          pickup_preparation_hours: number
           postal_code: string | null
           province_code: string | null
           reference: string | null
@@ -168,6 +173,11 @@ export type Database = {
           id?: string
           inspiration?: string | null
           instagram_url?: string | null
+          pickup_close?: string
+          pickup_days?: number[]
+          pickup_enabled?: boolean
+          pickup_open?: string
+          pickup_preparation_hours?: number
           postal_code?: string | null
           province_code?: string | null
           reference?: string | null
@@ -193,6 +203,11 @@ export type Database = {
           id?: string
           inspiration?: string | null
           instagram_url?: string | null
+          pickup_close?: string
+          pickup_days?: number[]
+          pickup_enabled?: boolean
+          pickup_open?: string
+          pickup_preparation_hours?: number
           postal_code?: string | null
           province_code?: string | null
           reference?: string | null
@@ -336,8 +351,15 @@ export type Database = {
         Row: {
           artisan_id: string
           created_at: string
+          fulfillment_method: string | null
+          fulfillment_status: string | null
           id: string
           order_id: string
+          pickup_address: string | null
+          pickup_at: string | null
+          pickup_delay_seen_at: string | null
+          pickup_location: string | null
+          pickup_workshop_name: string | null
           product_id: string | null
           product_name: string
           quantity: number
@@ -346,8 +368,15 @@ export type Database = {
         Insert: {
           artisan_id: string
           created_at?: string
+          fulfillment_method?: string | null
+          fulfillment_status?: string | null
           id?: string
           order_id: string
+          pickup_address?: string | null
+          pickup_at?: string | null
+          pickup_delay_seen_at?: string | null
+          pickup_location?: string | null
+          pickup_workshop_name?: string | null
           product_id?: string | null
           product_name: string
           quantity: number
@@ -356,8 +385,15 @@ export type Database = {
         Update: {
           artisan_id?: string
           created_at?: string
+          fulfillment_method?: string | null
+          fulfillment_status?: string | null
           id?: string
           order_id?: string
+          pickup_address?: string | null
+          pickup_at?: string | null
+          pickup_delay_seen_at?: string | null
+          pickup_location?: string | null
+          pickup_workshop_name?: string | null
           product_id?: string | null
           product_name?: string
           quantity?: number
@@ -396,21 +432,30 @@ export type Database = {
       }
       order_status_events: {
         Row: {
+          artisan_id: string | null
+          buyer_seen_at: string | null
           created_at: string
+          event_kind: string | null
           id: string
           note: string | null
           order_id: string
           status: Database["public"]["Enums"]["order_status"]
         }
         Insert: {
+          artisan_id?: string | null
+          buyer_seen_at?: string | null
           created_at?: string
+          event_kind?: string | null
           id?: string
           note?: string | null
           order_id: string
           status: Database["public"]["Enums"]["order_status"]
         }
         Update: {
+          artisan_id?: string | null
+          buyer_seen_at?: string | null
           created_at?: string
+          event_kind?: string | null
           id?: string
           note?: string | null
           order_id?: string
@@ -923,6 +968,11 @@ export type Database = {
           facebook_url: string | null
           inspiration: string | null
           instagram_url: string | null
+          pickup_close: string | null
+          pickup_days: number[] | null
+          pickup_enabled: boolean | null
+          pickup_open: string | null
+          pickup_preparation_hours: number | null
           province_code: string | null
           province_name: string | null
           story: string | null
@@ -972,6 +1022,15 @@ export type Database = {
         }
         Returns: string
       }
+      create_order_fulfillment: {
+        Args: {
+          _address_id: string
+          _card_type: string
+          _choices: Json
+          _payment_method: string
+        }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -985,6 +1044,18 @@ export type Database = {
         Args: { _order_id: string; _payment_id: string; _provider: string }
         Returns: undefined
       }
+      mark_pickup_alerts_read: { Args: never; Returns: undefined }
+      pickup_alerts: {
+        Args: never
+        Returns: {
+          artisan_id: string
+          created_at: string
+          id: string
+          message: string
+          order_id: string
+          seen: boolean
+        }[]
+      }
       quote_cart: {
         Args: { _address_id: string }
         Returns: {
@@ -996,10 +1067,29 @@ export type Database = {
           zone: string
         }[]
       }
+      quote_cart_fulfillment: {
+        Args: { _address_id: string; _choices: Json }
+        Returns: {
+          eta: string
+          shipping: number
+          subtotal: number
+          total: number
+          weight_kg: number
+          zone: string
+        }[]
+      }
+      report_pickup_delay: {
+        Args: { _note: string; _order_id: string }
+        Returns: undefined
+      }
       set_default_address: { Args: { _address_id: string }; Returns: undefined }
       shipping_zone_for: {
         Args: { _dest_province: string; _origin_province: string }
         Returns: string
+      }
+      validate_cart_fulfillments: {
+        Args: { _address_id: string; _choices: Json }
+        Returns: undefined
       }
     }
     Enums: {

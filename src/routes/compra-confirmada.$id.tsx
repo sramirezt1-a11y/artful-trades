@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, Clock } from "lucide-react";
+import { PickupOrderInfo } from "@/components/PickupOrderInfo";
 import { OrderTotals } from "@/components/OrderTotals";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { Button } from "@/components/ui/button";
@@ -81,6 +82,7 @@ function Confirmed() {
           </div>
         </div>
       </section>
+      <PickupOrderInfo orderId={o.id} />
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         <Button asChild size="lg"><Link to="/mi-cuenta/pedidos/$id" params={{ id: o.id }}>Ver seguimiento</Link></Button>
         <Button asChild size="lg" variant="outline"><Link to="/catalogo">Seguir explorando AYNI</Link></Button>

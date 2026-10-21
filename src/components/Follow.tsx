@@ -77,22 +77,31 @@ export function NotificationsBell() {
     },
   });
   const unread = data.filter((n) => !n.read_at).length;
+  const { data: pickupAlerts = [] } = useQuery({ queryKey: ["pickup-alerts", user?.id], enabled: !!user, refetchInterval: 30000, queryFn: async () => {
+    const { data, error } = await supabase.rpc("pickup_alerts");
+    if (error) throw error;
+    return data;
+  } });
+  const pickupUnread = pickupAlerts.filter((n) => !n.seen).length;
   const markRead = async (open: boolean) => {
-    if (!open || !unread) return;
-    await supabase.from("notifications").update({ read_at: new Date().toISOString() }).is("read_at", null);
+    if (!open) return;
+    if (unread) await supabase.from("notifications").update({ read_at: new Date().toISOString() }).is("read_at", null);
+    if (pickupUnread) await supabase.rpc("mark_pickup_alerts_read");
     qc.invalidateQueries({ queryKey: ["notifications", user?.id] });
+    qc.invalidateQueries({ queryKey: ["pickup-alerts", user?.id] });
   };
   return (
     <Popover onOpenChange={markRead}>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative h-11 w-11 [&_svg]:size-6" aria-label={`Notificaciones, ${unread} sin leer`}>
+        <Button variant="ghost" size="icon" className="relative h-11 w-11 [&_svg]:size-6" aria-label={`Notificaciones, ${unread + pickupUnread} sin leer`}>
           <Bell className="h-6 w-6" />
-          {unread > 0 && <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-primary px-1.5 py-0.5 text-sm font-semibold leading-none text-primary-foreground">{unread}</span>}
+          {unread + pickupUnread > 0 && <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-primary px-1.5 py-0.5 text-sm font-semibold leading-none text-primary-foreground">{unread + pickupUnread}</span>}
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 p-0">
-        <p className="border-b px-4 py-3 font-display font-semibold">Novedades de tus talleres</p>
-        {data.length === 0 ? (
+        <p className="border-b px-4 py-3 font-display font-semibold">Notificaciones</p>
+        {pickupAlerts.length > 0 && <ul className="max-h-60 overflow-y-auto">{pickupAlerts.map((n) => <li key={n.id} className="border-b"><Link to="/mi-cuenta/pedidos/$id" params={{ id: n.order_id }} className={`block px-4 py-3 text-sm hover:bg-muted ${n.seen ? "" : "bg-accent/30"}`}><span className="font-medium">Recojo en taller</span><span className="block">{n.message}</span><span className="text-xs text-muted-foreground">{new Date(n.created_at).toLocaleString("es-PE", { timeZone: "America/Lima" })}</span></Link></li>)}</ul>}
+        {data.length === 0 && pickupAlerts.length === 0 ? (
           <p className="px-4 py-6 text-center text-sm text-muted-foreground">Aún no tienes novedades. Sigue a un taller y activa sus notificaciones.</p>
         ) : (
           <ul className="max-h-80 overflow-y-auto">

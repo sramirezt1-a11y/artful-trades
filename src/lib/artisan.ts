@@ -64,7 +64,7 @@ export function useMyOrderItems() {
       const { data, error } = await supabase
         .from("order_items")
         .select(
-          "id, order_id, product_name, unit_price, quantity, created_at, order:orders(order_number, status, created_at, shipping_cost, delivery_district_code, recipient_name, recipient_phone, ship_address_line, ship_address_number, ship_reference)",
+          "id, order_id, product_name, unit_price, quantity, created_at, fulfillment_method, fulfillment_status, pickup_at, pickup_workshop_name, pickup_location, pickup_address, order:orders(order_number, status, created_at, shipping_cost, delivery_district_code, recipient_name, recipient_phone, ship_address_line, ship_address_number, ship_reference)",
         )
         .eq("artisan_id", user!.id)
         .order("created_at", { ascending: false });
@@ -80,7 +80,7 @@ export function useMyOrderItems() {
       }
       return data.map((d) => ({
         ...d,
-        status: d.order?.status ?? "pending",
+        status: d.fulfillment_status ?? d.order?.status ?? "pending",
         order_number: d.order?.order_number,
         shipping_cost: Number(d.order?.shipping_cost ?? 0),
         order_date: d.order?.created_at ?? d.created_at,
