@@ -5,6 +5,8 @@ import { CreditCard, Lock, Plus, Smartphone, Wallet } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AddressForm, emptyAddress, type AddressPayload } from "@/components/AddressForm";
+import { CheckoutFulfillment, usePickupWorkshops } from "@/components/CheckoutFulfillment";
+import { validPickup, type FulfillmentChoice } from "@/lib/pickup";
 import { OrderTotals } from "@/components/OrderTotals";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { Button } from "@/components/ui/button";
@@ -13,7 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { formatPEN, useImageUrls } from "@/lib/catalog";
 import { CardFields, YapeFields, type PaymentFieldsHandle } from "@/components/MercadoPagoFields";
-import { useCart, useMyAddresses, useQuote } from "@/lib/orders";
+import { useCart, useMyAddresses } from "@/lib/orders";
 import { getPaymentConfig, payOrder, payOrderDemo } from "@/lib/payments.functions";
 
 export const Route = createFileRoute("/checkout")({
@@ -24,6 +26,8 @@ export const Route = createFileRoute("/checkout")({
       { name: "description", content: "Elige tu dirección de envío y tu método de pago en AYNI." },
       { property: "og:title", content: "Finalizar compra — AYNI" },
       { property: "og:description", content: "Elige tu dirección de envío y tu método de pago en AYNI." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: () => (
@@ -64,8 +68,22 @@ function Checkout() {
     if (!addressId && addresses.length) setAddressId((addresses.find((a) => a.is_default) ?? addresses[0])!.id);
   }, [addresses, addressId]);
 
+  const [selections, setSelections] = useState<FulfillmentChoice[]>([]);
+  const artisanIds = [...new Set(items.flatMap((i) => i.product ? [i.product.artisan_id] : []))].sort();
+  const workshops = usePickupWorkshops(artisanIds);
+  const choices = artisanIds.map((artisan_id) => selections.find((c) => c.artisan_id === artisan_id) ?? { artisan_id, method: "delivery" as const, pickup_at: null });
+  const needsAddress = choices.some((c) => c.method === "delivery");
+  const selectionsReady = choices.length > 0 && choices.every((c) => {
+    if (c.method === "delivery") return !!addressId;
+    const w = workshops.data?.find((w) => w.artisan_id === c.artisan_id);
+    return !!w && !!c.pickup_at && validPickup({ pickup_enabled: !!w.pickup_enabled, pickup_days: w.pickup_days ?? [], pickup_open: w.pickup_open ?? "", pickup_close: w.pickup_close ?? "", pickup_preparation_hours: Number(w.pickup_preparation_hours ?? 0) }, c.pickup_at);
+  });
   const cartKey = items.map((i) => `${i.id}:${i.quantity}`).join(",");
-  const quote = useQuote(orderId ? null : addressId, cartKey);
+  const quote = useQuery({ queryKey: ["quote-fulfillment", addressId, cartKey, choices], enabled: !orderId && selectionsReady, queryFn: async () => {
+    const { data, error } = await supabase.rpc("quote_cart_fulfillment", { _address_id: addressId ?? "00000000-0000-0000-0000-000000000000", _choices: choices });
+    if (error) throw error;
+    return data[0] ?? null;
+  } });
   const imgs = useImageUrls(items.map((i) => i.product!.main_image_path));
   const addr = addresses.find((a) => a.id === addressId);
   const ready = !!config.data?.ready;
@@ -118,10 +136,12 @@ function Checkout() {
       let id = orderId;
       if (!id) {
         // Internal "pending payment" order: needed by the gateway, never shown as a tracked order here.
-        const { data, error } = await supabase.rpc("create_order", {
-          _address_id: addressId!,
+        const { data, error } = await supabase.rpc("create_order_fulfillment", {
+          _address_id: addressId ?? "00000000-0000-0000-0000-000000000000",
+          _choices: choices,
+          _card_type: method === "yape" ? "" : method,
           _payment_method: method === "yape" ? "yape" : "card",
-          ...(method !== "yape" ? { _card_type: method } : {}),
+
         });
         if (error) throw new Error(error.message);
         id = data;
@@ -189,7 +209,10 @@ function Checkout() {
 
           <section className={box}>
             <h2 className="font-display text-2xl font-semibold text-earth">2. Envío</h2>
-            <div className="mt-4 space-y-3">
+            <CheckoutFulfillment workshops={workshops.data ?? []} choices={choices} disabled={!!orderId || placing} onChange={(c) => setSelections((prev) => [...prev.filter((p) => p.artisan_id !== c.artisan_id), c])} />
+            {workshops.isLoading && <p className="text-sm text-muted-foreground">Cargando talleres…</p>}
+            {workshops.isError && <p className="text-sm text-destructive">No se pudieron cargar los talleres.</p>}
+            {needsAddress && <div className="mt-4 space-y-3">
               {addresses.map((a) => (
                 <label key={a.id} className={`flex cursor-pointer gap-3 rounded-xl border p-4 ${a.id === addressId ? "border-primary bg-primary/5" : "border-border"} ${orderId ? "pointer-events-none opacity-60" : ""}`}>
                   <input type="radio" name="address" className="mt-1 accent-[var(--primary)]" checked={a.id === addressId} disabled={!!orderId} onChange={() => setAddressId(a.id)} />
@@ -204,7 +227,8 @@ function Checkout() {
               ))}
               {!orderId && <Button variant="outline" onClick={() => setAdding(true)}><Plus className="mr-1 h-4 w-4" /> Agregar nueva dirección</Button>}
             </div>
-            {addr && view && (
+
+            {addr && view && needsAddress && (
               <p className="mt-4 text-sm">
                 Costo de envío: <span className="font-semibold text-earth">{formatPEN(view.shipping)}</span>
                 {view.eta && <span className="text-muted-foreground"> · llega en {view.eta}</span>}
@@ -248,8 +272,9 @@ function Checkout() {
         <aside className="h-fit space-y-4 rounded-2xl border border-border bg-card p-5 lg:sticky lg:top-6">
           <h2 className="font-display text-xl font-semibold text-earth">Total a pagar</h2>
           <OrderTotals subtotal={view?.subtotal ?? viewItems.reduce((s, i) => s + i.price * i.qty, 0)} shipping={view ? view.shipping : null} />
+          {quote.isError && <p className="text-sm text-destructive">{quote.error.message}</p>}
           {payError && <p className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{payError}</p>}
-          <Button size="lg" className="w-full" disabled={placing || !view || !addressId || config.isLoading} onClick={confirmAndPay}>
+          <Button size="lg" className="w-full" disabled={placing || !view || (!orderId && !selectionsReady) || workshops.isLoading || workshops.isError || config.isLoading} onClick={confirmAndPay}>
             {placing ? "Procesando pago…" : `Confirmar y pagar ${view ? formatPEN(view.total) : ""}`}
           </Button>
         </aside>

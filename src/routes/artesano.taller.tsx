@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { PickupSettings } from "@/components/PickupSettings";
 import { ArtisanReviews } from "@/components/Reviews";
 import { SocialLinks } from "@/components/ArtisanMedia";
 import { AvatarCard, CoverCard, PresenceCard, StoryCard } from "@/components/WorkshopExtras";
@@ -157,6 +158,7 @@ function TallerPage() {
             </Button>
           </div>
         </form>}
+        <PickupSettings />
         <StoryCard />
         <PresenceCard />
         </div>

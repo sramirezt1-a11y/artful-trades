@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Check, CheckCircle2, Clock } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { PickupOrderInfo } from "@/components/PickupOrderInfo";
 import { OrderTotals } from "@/components/OrderTotals";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -32,7 +33,7 @@ function OrderDetail() {
   const [paying, setPaying] = useState(false);
   const { data, isLoading } = useQuery({
     queryKey: ["buyer-order", id],
-    refetchInterval: (q) => (q.state.data?.o.status === "pending" ? 8000 : false),
+    refetchInterval: 30000,
     queryFn: async () => {
       const { data: o, error } = await supabase
         .from("orders")
@@ -95,7 +96,7 @@ function OrderDetail() {
         <h1 className="font-display text-3xl font-semibold text-earth">Pedido #{o.order_number} — {orderStatusLabel[o.status]}</h1>
       )}
 
-      {paid && (
+      {paid && o.shipping_zone !== "pickup" && (
         <section className="rounded-2xl border border-border bg-card p-6">
           <h2 className="font-display text-2xl font-semibold text-earth">Seguimiento</h2>
           <ol className="mt-6 flex flex-col gap-0 md:flex-row">
@@ -124,6 +125,7 @@ function OrderDetail() {
         </section>
       )}
 
+      <PickupOrderInfo orderId={o.id} />
       <div className="grid gap-6 md:grid-cols-2">
         <section className="rounded-2xl border border-border bg-card p-6">
           <h2 className="mb-3 font-display text-xl font-semibold text-earth">Productos</h2>
