@@ -13,6 +13,8 @@ import { artisanNextOptions, orderStatusLabel } from "@/lib/orders";
 import { formatPEN } from "@/lib/catalog";
 import { commissionTotals } from "@/lib/sales";
 import { MoneyBreakdown } from "@/components/MoneyBreakdown";
+import { formatPickup, fulfillmentLabel, fulfillmentNext } from "@/lib/pickup";
+import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/artesano/pedidos")({
   head: () => ({
@@ -32,6 +34,7 @@ function Pedidos() {
   const { data = [], isLoading } = useMyOrderItems();
   const [open, setOpen] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [delayMessage, setDelayMessage] = useState("");
   const qc = useQueryClient();
   async function advance(orderId: string, status: string): Promise<void> {
     setBusy(orderId);
@@ -64,7 +67,9 @@ function Pedidos() {
       <h1 className="font-display text-4xl font-semibold text-earth">Mis pedidos</h1>
       <div className="mt-8 space-y-3">
         {[...groups.entries()].map(([id, lines]) => {
-          const f = lines[0]!;
+          const f = lines[0];
+          if (!f) return null;
+          const next = f.fulfillment_method ? fulfillmentNext(f.status, f.fulfillment_method) : artisanNextOptions(f.status);
           const total = commissionTotals(lines).subtotal;
           return (
             <div key={id} className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-card p-5">
@@ -74,10 +79,11 @@ function Pedidos() {
               </div>
               <p className="flex-1 text-sm">
                 {lines.map((l) => `${l.product_name} ×${l.quantity}`).join(", ")}
+                {f.pickup_at && <span className="mt-1 block text-xs text-muted-foreground">Recojo: {formatPickup(f.pickup_at)} · Hora de Perú</span>}
               </p>
               <p className="font-semibold text-primary">{formatPEN(total)}</p>
-              <Badge variant="outline">{orderStatusLabel[f.status]}</Badge>
-              {artisanNextOptions(f.status).length > 0 && (
+              <Badge variant="outline">{fulfillmentLabel(f.status, f.fulfillment_method ?? "delivery") ?? orderStatusLabel[f.status]}</Badge>
+              {next.length > 0 && (
                 <select
                   aria-label="Actualizar estado"
                   className="h-9 rounded-md border border-input bg-background px-2 text-sm"
@@ -86,7 +92,7 @@ function Pedidos() {
                   onChange={(e) => e.target.value && advance(id, e.target.value)}
                 >
                   <option value="">Actualizar estado</option>
-                  {artisanNextOptions(f.status).map((s) => <option key={s} value={s}>{orderStatusLabel[s]}</option>)}
+                  {next.map((s) => <option key={s} value={s}>{fulfillmentLabel(s, f.fulfillment_method ?? "delivery") ?? orderStatusLabel[s]}</option>)}
                 </select>
               )}
               <Button size="sm" variant="outline" onClick={() => setOpen(id)}>Ver detalle</Button>
@@ -117,6 +123,23 @@ function Pedidos() {
                   </>
                 )}
               </dl>
+              {detail[0]?.pickup_at && <div className="space-y-2 border-t border-border pt-3 text-sm">
+                <p className="font-semibold">Recojo en taller · {formatPickup(detail[0].pickup_at)} · Hora de Perú</p>
+                <p>{detail[0].pickup_address}</p>
+                {!["pending", "ready", "delivered", "cancelled"].includes(detail[0].status) && <>
+                  {new Date(detail[0].pickup_at).getTime() <= Date.now() && <p className="text-destructive">El horario de recojo venció. Coordina otro horario con el comprador.</p>}
+                  <Input aria-label="Mensaje para coordinar otro horario" placeholder="Mensaje para coordinar otro horario" maxLength={500} value={delayMessage} onChange={(e) => setDelayMessage(e.target.value)} />
+                  <Button size="sm" variant="outline" disabled={!!busy || delayMessage.trim().length < 3} onClick={async () => {
+                    const line = detail[0];
+                    if (!line) return;
+                    setBusy(line.order_id);
+                    const { error } = await supabase.rpc("report_pickup_delay", { _order_id: line.order_id, _note: delayMessage });
+                    setBusy(null);
+                    if (error) toast.error(error.message);
+                    else { toast.success("Aviso enviado al comprador"); setDelayMessage(""); }
+                  }}>Notificar demora</Button>
+                </>}
+              </div>}
               <table className="mt-2 w-full text-sm">
                 <thead className="text-left text-muted-foreground">
                   <tr><th className="py-1">Producto</th><th>Cant.</th><th>Precio</th><th className="text-right">Total</th></tr>
