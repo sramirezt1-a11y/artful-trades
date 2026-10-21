@@ -226,7 +226,7 @@ function Checkout() {
                 </label>
               ))}
               {!orderId && <Button variant="outline" onClick={() => setAdding(true)}><Plus className="mr-1 h-4 w-4" /> Agregar nueva dirección</Button>}
-            </div>
+            </div>}
 
             {addr && view && needsAddress && (
               <p className="mt-4 text-sm">
