@@ -23,6 +23,8 @@ export const Route = createFileRoute("/artesano/pedidos")({
       { name: "description", content: "Pedidos recibidos por tu taller en AYNI." },
       { property: "og:title", content: "Pedidos del taller — AYNI" },
       { property: "og:description", content: "Pedidos recibidos por tu taller en AYNI." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Pedidos,

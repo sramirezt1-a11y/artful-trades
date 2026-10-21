@@ -20,6 +20,8 @@ export const Route = createFileRoute("/mi-cuenta/pedidos/$id")({
       { name: "description", content: "Estado y seguimiento de tu pedido en AYNI." },
       { property: "og:title", content: "Detalle del pedido — AYNI" },
       { property: "og:description", content: "Estado y seguimiento de tu pedido en AYNI." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: OrderDetail,
