@@ -113,6 +113,13 @@
       "when": 1792547371235,
       "tag": "0015_workshop_pickup",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1793717691419,
+      "tag": "0016_make_order_deliveries",
+      "breakpoints": true
     }
   ]
 }
