@@ -305,6 +305,56 @@ export type Database = {
         }
         Relationships: []
       }
+      make_order_deliveries: {
+        Row: {
+          attempts: number
+          created_at: string
+          event_key: string
+          is_test: boolean
+          last_error: string | null
+          locked_until: string | null
+          order_id: string | null
+          payload: Json
+          sent_at: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          attempts?: number
+          created_at?: string
+          event_key: string
+          is_test?: boolean
+          last_error?: string | null
+          locked_until?: string | null
+          order_id?: string | null
+          payload: Json
+          sent_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          event_key?: string
+          is_test?: boolean
+          last_error?: string | null
+          locked_until?: string | null
+          order_id?: string | null
+          payload?: Json
+          sent_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "make_order_deliveries_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notifications: {
         Row: {
           artisan_id: string
@@ -1013,6 +1063,28 @@ export type Database = {
       artisan_update_order_status: {
         Args: { _order_id: string; _status: string }
         Returns: undefined
+      }
+      claim_make_delivery: {
+        Args: { _event_key: string; _max_attempts?: number }
+        Returns: {
+          attempts: number
+          created_at: string
+          event_key: string
+          is_test: boolean
+          last_error: string | null
+          locked_until: string | null
+          order_id: string | null
+          payload: Json
+          sent_at: string | null
+          status: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "make_order_deliveries"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       create_order: {
         Args: {
