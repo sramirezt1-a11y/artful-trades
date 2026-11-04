@@ -9,7 +9,7 @@
 - Seguir talleres + notificaciones por publicaciones reales.
 
 ## Pendiente
-- Activar sincronización automática Make/Sheets de pedidos nuevos y cambios de estado solo tras verificar actualización de una misma fila y reintentos sin duplicados; falta acceso al escenario y hoja de destino.
+- Activar sincronización automática Make/Sheets de pedidos nuevos y cambios de estado solo tras verificar actualización de una misma fila y reintentos sin duplicados; bloqueado por escenario Make con solo Webhook + Add a Row, sin búsqueda/actualización. La propietaria pide mantenerlo apagado hasta completar esa configuración.
 - Probar compra completa con recojo y guardado de horarios como artesano propietario: ningún taller tiene recojo activado y no hay sesión de artesano autorizada; prueba transaccional bloqueada por permisos de la conexión de pruebas. No se cambiaron pedidos ni horarios existentes.
 - Verificar guardado en el editor unificado con una sesión de artesano propietario; acceso a la cuenta de artesana no autorizado.
 - Borrar cuentas test+…@example.com.
