@@ -132,7 +132,8 @@ function Checkout() {
         const fresh = qc.getQueryData<unknown[]>(["cart", user?.id]);
         if (Array.isArray(fresh) && fresh.length === 0) return;
       }
-      const t = await fields.current!.tokenize();
+      const t = ready ? await fields.current?.tokenize() : null;
+      if (ready && !t) throw new Error("El formulario de pago aún no está listo.");
       let id = orderId;
       if (!id) {
         // Internal "pending payment" order: needed by the gateway, never shown as a tracked order here.
@@ -150,13 +151,14 @@ function Checkout() {
         qc.invalidateQueries({ queryKey: ["cart", user?.id] });
       }
       if (!ready) {
-        // Demo mode: no charge and no card/Yape data sent; the order is confirmed for testing.
+        // Demo mode: no payment details are requested or sent; preview-only server authorization remains authoritative.
         await payDemo({ data: { orderId: id! } });
         qc.invalidateQueries({ queryKey: ["buyer-orders"] });
         qc.invalidateQueries({ queryKey: ["cart", user?.id] });
         navigate({ to: "/compra-confirmada/$id", params: { id: id! }, replace: true });
         return;
       }
+      if (!t) throw new Error("No se recibieron los datos del pago.");
       const { cardType: _c, ...payload } = t;
       const res = await pay({ data: { orderId: id!, ...payload } });
       if (res.status === "approved") {
@@ -252,7 +254,11 @@ function Checkout() {
               ))}
             </div>
             <div className="mt-5">
-              {method !== "yape" ? (
+              {config.data?.demoEnabled && !ready ? (
+                <p className="rounded-xl border border-dashed border-primary/40 bg-primary/5 p-3 text-sm text-muted-foreground">
+                  Compra simulada de prueba. No se solicitarán datos de tarjeta o Yape y no se realizará ningún cobro.
+                </p>
+              ) : method !== "yape" ? (
                 <CardFields ref={fields} kind={method} publicKey={config.data?.publicKey ?? null} amount={view?.total ?? 0} />
               ) : (
                 <YapeFields ref={fields} publicKey={config.data?.publicKey ?? null} />
@@ -275,7 +281,7 @@ function Checkout() {
           {quote.isError && <p className="text-sm text-destructive">{quote.error.message}</p>}
           {payError && <p className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{payError}</p>}
           <Button size="lg" className="w-full" disabled={placing || !view || (!orderId && !selectionsReady) || workshops.isLoading || workshops.isError || config.isLoading} onClick={confirmAndPay}>
-            {placing ? "Procesando pago…" : `Confirmar y pagar ${view ? formatPEN(view.total) : ""}`}
+            {placing ? "Procesando…" : config.data?.demoEnabled && !ready ? "Confirmar pedido simulado" : `Confirmar y pagar ${view ? formatPEN(view.total) : ""}`}
           </Button>
         </aside>
       </div>
