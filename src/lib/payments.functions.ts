@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { isDemoPreviewHost } from "@/lib/payment-mode";
 
 /**
  * Starts a Mercado Pago Checkout Pro payment for one of the caller's unpaid orders.
@@ -58,7 +60,8 @@ export const startPayment = createServerFn({ method: "POST" })
 export const getPaymentConfig = createServerFn({ method: "GET" }).handler(async () => {
   const publicKey = process.env["MERCADOPAGO_PUBLIC_KEY"] ?? null;
   const ready = !!publicKey && !!process.env["MERCADOPAGO_ACCESS_TOKEN"];
-  return { ready, publicKey: ready ? publicKey : null };
+  const host = new URL(getRequest().url).hostname;
+  return { ready, publicKey: ready ? publicKey : null, demoEnabled: isDemoPreviewHost(host) };
 });
 
 /**
@@ -137,10 +140,8 @@ export const payOrderDemo = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     if (process.env["MERCADOPAGO_ACCESS_TOKEN"]) throw new Error("El modo demostración está desactivado.");
     // Demo payments only on the preview / local dev server, never on the published site.
-    const { getRequest } = await import("@tanstack/react-start/server");
     const host = new URL(getRequest().url).hostname;
-    const isPreview = host === "localhost" || host === "127.0.0.1" || /^id-preview--[a-z0-9-]+\.lovable\.app$/.test(host);
-    if (!isPreview) throw new Error("El pago real aún no está activado. Tu pedido queda en «Esperando pago».");
+    if (!isDemoPreviewHost(host)) throw new Error("El pago real aún no está activado. Tu pedido queda en «Esperando pago».");
     const { data: order, error } = await context.supabase.from("orders").select("id, status, buyer_id").eq("id", data.orderId).single();
     if (error || !order || order.buyer_id !== context.userId) throw new Error("Pedido no encontrado");
     if (order.status !== "pending") return { status: "approved" as const };
