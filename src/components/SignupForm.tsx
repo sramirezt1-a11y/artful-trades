@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { artisanSchema, buyerSchema, fullPhone } from "@/lib/validation";
+import { signupCompletion } from "@/lib/signup";
 import { Field, PasswordChecklist, PasswordInput, PhoneInput, translateAuthError } from "@/components/auth-fields";
 
 type Kind = "buyer" | "artisan";
@@ -67,8 +68,9 @@ export function SignupForm({ kind }: { kind: Kind }) {
       return;
     }
     await refreshRoles();
-    toast.success("¡Bienvenido a AYNI!");
-    navigate({ to: kind === "artisan" ? "/artesano" : "/mi-cuenta", replace: true });
+    const completion = signupCompletion(kind);
+    toast.success(completion.message);
+    navigate({ to: completion.to, replace: true });
   }
 
   return (
