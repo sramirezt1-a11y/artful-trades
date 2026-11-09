@@ -130,6 +130,71 @@ export type Database = {
           },
         ]
       }
+      artisan_order_notifications: {
+        Row: {
+          artisan_id: string
+          created_at: string
+          id: string
+          order_id: string
+          order_item_id: string
+          order_number: number
+          product_name: string
+          quantity: number
+          read_at: string | null
+        }
+        Insert: {
+          artisan_id: string
+          created_at?: string
+          id?: string
+          order_id: string
+          order_item_id: string
+          order_number: number
+          product_name: string
+          quantity: number
+          read_at?: string | null
+        }
+        Update: {
+          artisan_id?: string
+          created_at?: string
+          id?: string
+          order_id?: string
+          order_item_id?: string
+          order_number?: number
+          product_name?: string
+          quantity?: number
+          read_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "artisan_order_notifications_artisan_id_fkey"
+            columns: ["artisan_id"]
+            isOneToOne: false
+            referencedRelation: "artisan_workshops"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "artisan_order_notifications_artisan_id_fkey"
+            columns: ["artisan_id"]
+            isOneToOne: false
+            referencedRelation: "public_artisans"
+            referencedColumns: ["artisan_id"]
+          },
+          {
+            foreignKeyName: "artisan_order_notifications_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "artisan_order_notifications_order_item_id_fkey"
+            columns: ["order_item_id"]
+            isOneToOne: true
+            referencedRelation: "order_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       artisan_workshops: {
         Row: {
           address_line: string | null
