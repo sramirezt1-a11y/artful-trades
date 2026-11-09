@@ -120,6 +120,13 @@
       "when": 1793717691419,
       "tag": "0016_make_order_deliveries",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1794200339992,
+      "tag": "0017_artisan_order_notifications",
+      "breakpoints": true
     }
   ]
 }
