@@ -14,6 +14,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { formatPEN, useImageUrls } from "@/lib/catalog";
+import { DemoPaymentFields, type DemoPaymentHandle } from "@/components/DemoPaymentFields";
 import { CardFields, YapeFields, type PaymentFieldsHandle } from "@/components/MercadoPagoFields";
 import { useCart, useMyAddresses } from "@/lib/orders";
 import { getPaymentConfig, payOrder, payOrderDemo } from "@/lib/payments.functions";
@@ -63,6 +64,7 @@ function Checkout() {
   const [snap, setSnap] = useState<Snapshot | null>(null);
   const [payError, setPayError] = useState<string | null>(null);
   const fields = useRef<PaymentFieldsHandle>(null);
+  const demoFields = useRef<DemoPaymentHandle>(null);
 
   useEffect(() => {
     if (!addressId && addresses.length) setAddressId((addresses.find((a) => a.is_default) ?? addresses[0])!.id);
@@ -124,6 +126,10 @@ function Checkout() {
 
   async function confirmAndPay() {
     setPayError(null);
+    if (config.data?.demoEnabled && !ready) {
+      const err = demoFields.current?.validate() ?? "Completa el pago simulado";
+      if (err) { setPayError(err); return; }
+    }
     setPlacing(true);
     try {
       if (!orderId) {
@@ -155,6 +161,7 @@ function Checkout() {
         await payDemo({ data: { orderId: id! } });
         qc.invalidateQueries({ queryKey: ["buyer-orders"] });
         qc.invalidateQueries({ queryKey: ["cart", user?.id] });
+        toast.success("Pago simulado exitoso");
         navigate({ to: "/compra-confirmada/$id", params: { id: id! }, replace: true });
         return;
       }
@@ -255,9 +262,7 @@ function Checkout() {
             </div>
             <div className="mt-5">
               {config.data?.demoEnabled && !ready ? (
-                <p className="rounded-xl border border-dashed border-primary/40 bg-primary/5 p-3 text-sm text-muted-foreground">
-                  Compra simulada de prueba. No se solicitarán datos de tarjeta o Yape y no se realizará ningún cobro.
-                </p>
+                <DemoPaymentFields ref={demoFields} method={method} />
               ) : method !== "yape" ? (
                 <CardFields ref={fields} kind={method} publicKey={config.data?.publicKey ?? null} amount={view?.total ?? 0} />
               ) : (

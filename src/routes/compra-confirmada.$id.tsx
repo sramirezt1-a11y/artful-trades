@@ -58,7 +58,7 @@ function Confirmed() {
         <h1 className="mt-3 font-display text-4xl font-semibold text-earth">{confirmed ? "¡Compra realizada!" : "Pago pendiente"}</h1>
         {confirmed && <p className="mt-1 text-lg text-earth">Tu pedido ha sido confirmado.</p>}
         <p className="mt-1 text-muted-foreground">Pedido #{o.order_number} · {new Date(o.paid_at ?? o.created_at).toLocaleString("es-PE", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</p>
-        {o.payment_provider === "demo" && <p className="mx-auto mt-3 max-w-md rounded-xl bg-muted p-3 text-sm text-muted-foreground">¡Pedido confirmado! Compra simulada, sin cobro real</p>}
+        {o.payment_provider === "demo" && <p className="mx-auto mt-3 max-w-md rounded-xl bg-muted p-3 text-sm text-muted-foreground"><strong className="block text-earth">Pago simulado exitoso</strong>¡Pedido confirmado! Compra simulada, sin cobro real</p>}
       </div>
       <section className="mt-8 space-y-5 rounded-2xl border border-border bg-card p-6">
         <ul className="divide-y divide-border text-sm">
