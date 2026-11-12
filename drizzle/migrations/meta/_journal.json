@@ -134,6 +134,13 @@
       "when": 1794514259037,
       "tag": "0018_buyer_order_status_alerts",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1794514894125,
+      "tag": "0019_restrict_product_images_read",
+      "breakpoints": true
     }
   ]
 }
