@@ -119,3 +119,57 @@ export function NotificationsBell() {
     </Popover>
   );
 }
+
+export function ArtisanOrdersBell() {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  const key = ["artisan-order-notifications", user?.id];
+  const { data = [] } = useQuery({
+    queryKey: key,
+    enabled: !!user,
+    refetchInterval: 30_000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("artisan_order_notifications")
+        .select("id, order_id, order_number, product_name, quantity, created_at, read_at")
+        .eq("artisan_id", user!.id)
+        .order("created_at", { ascending: false })
+        .limit(30);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const unread = data.filter((n) => !n.read_at).length;
+  const markRead = async (id: string) => {
+    await supabase.from("artisan_order_notifications").update({ read_at: new Date().toISOString() }).eq("id", id).is("read_at", null);
+    qc.invalidateQueries({ queryKey: key });
+  };
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="ghost" size="icon" className="relative h-11 w-11 [&_svg]:size-6" aria-label={`Notificaciones, ${unread} sin leer`}>
+          <Bell className="h-6 w-6" />
+          {unread > 0 && <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-primary px-1.5 py-0.5 text-sm font-semibold leading-none text-primary-foreground">{unread}</span>}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-80 p-0">
+        <p className="border-b px-4 py-3 font-display font-semibold">Notificaciones</p>
+        {data.length === 0 ? (
+          <p className="px-4 py-6 text-center text-sm text-muted-foreground">Aún no tienes pedidos nuevos.</p>
+        ) : (
+          <ul className="max-h-80 overflow-y-auto">
+            {data.map((n) => (
+              <li key={n.id} className="border-b last:border-0">
+                <Link to="/artesano/pedidos" search={{ pedido: n.order_id }} onClick={() => markRead(n.id)} className={`block px-4 py-3 text-sm hover:bg-muted ${n.read_at ? "" : "bg-accent/30"}`}>
+                  <span className="font-medium">¡Nuevo pedido recibido!</span>
+                  <span className="block">Tienes una compra de {n.product_name} ×{n.quantity}</span>
+                  <span className="block text-xs text-muted-foreground">Pedido #{n.order_number} · {new Date(n.created_at).toLocaleString("es-PE", { timeZone: "America/Lima", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </PopoverContent>
+    </Popover>
+  );
+}

@@ -33,6 +33,7 @@ vi.mock("@/lib/orders", () => ({
 
 vi.mock("@/components/Follow", () => ({
   NotificationsBell: () => <span data-testid="bell" />,
+  ArtisanOrdersBell: () => <span data-testid="artisan-bell" />,
 }));
 
 const { SiteHeader } = await import("@/components/SiteHeader");
@@ -85,6 +86,7 @@ describe("SiteHeader visibility by user type", () => {
     expect(cart()?.textContent).toContain("2");
     expect(screen.getByRole("link", { name: "Mi panel" }).getAttribute("href")).toBe("/mi-cuenta");
     expect(screen.queryByRole("link", { name: "Iniciar sesión" })).toBeNull();
+    expect(screen.queryByTestId("artisan-bell")).toBeNull();
   });
 
   it("hides the cart from an artisan but keeps the panel link", async () => {
@@ -93,6 +95,7 @@ describe("SiteHeader visibility by user type", () => {
 
     expect(cart()).toBeNull();
     expect(screen.queryByTestId("bell")).toBeNull();
+    expect(screen.getByTestId("artisan-bell")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Mi panel" }).getAttribute("href")).toBe("/artesano");
   });
 });

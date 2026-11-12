@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Receipt } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PanelEmpty } from "@/components/PanelEmpty";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,8 @@ export const Route = createFileRoute("/artesano/pedidos")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
+  validateSearch: (s: Record<string, unknown>): { pedido?: string } =>
+    typeof s["pedido"] === "string" ? { pedido: s["pedido"] } : {},
   component: Pedidos,
 });
 
@@ -38,6 +40,15 @@ function Pedidos() {
   const [busy, setBusy] = useState<string | null>(null);
   const [delayMessage, setDelayMessage] = useState("");
   const qc = useQueryClient();
+  const { pedido } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  useEffect(() => {
+    if (pedido && data.some((l) => l.order_id === pedido)) setOpen(pedido);
+  }, [pedido, data]);
+  const closeDetail = () => {
+    setOpen(null);
+    if (pedido) navigate({ search: {}, replace: true });
+  };
   async function advance(orderId: string, status: string): Promise<void> {
     setBusy(orderId);
     const { error } = await supabase.rpc("artisan_update_order_status", { _order_id: orderId, _status: status });
@@ -102,7 +113,7 @@ function Pedidos() {
           );
         })}
       </div>
-      <Dialog open={!!detail} onOpenChange={(o) => !o && setOpen(null)}>
+      <Dialog open={!!detail} onOpenChange={(o) => !o && closeDetail()}>
         <DialogContent>
           {detail && (
             <>

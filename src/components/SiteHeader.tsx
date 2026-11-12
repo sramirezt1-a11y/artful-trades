@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/orders";
 import { homeForRoles, useAuth } from "@/hooks/useAuth";
-import { NotificationsBell } from "@/components/Follow";
+import { ArtisanOrdersBell, NotificationsBell } from "@/components/Follow";
 
 export function SiteHeader() {
   const { user, roles, loading, signOut } = useAuth();
@@ -53,6 +53,7 @@ export function SiteHeader() {
           {loading ? null : user ? (
             <>
               {isBuyer && <NotificationsBell />}
+              {!isBuyer && roles.includes("artisan") && <ArtisanOrdersBell />}
               {isBuyer && (
                 <Button asChild variant="ghost" size="icon" className="relative h-11 w-11 [&_svg]:size-6" aria-label={`Carrito, ${count} productos`}>
                   <Link to="/carrito">
