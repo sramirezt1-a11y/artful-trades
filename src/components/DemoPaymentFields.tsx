@@ -1,4 +1,4 @@
-import { forwardRef, useImperativeHandle, useState } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { validateDemoCard, validateDemoYape } from "@/lib/demo-payment";
@@ -6,7 +6,7 @@ import { validateDemoCard, validateDemoYape } from "@/lib/demo-payment";
 export type DemoPaymentHandle = { validate: () => string | null };
 
 /** Simulated card/Yape form. Values stay in this component only: never sent, logged or stored. */
-export const DemoPaymentFields = forwardRef<DemoPaymentHandle, { method: "credit" | "debit" | "yape" }>(function DemoPaymentFields({ method }, ref) {
+export const DemoPaymentFields = forwardRef<DemoPaymentHandle, { method: "credit" | "debit" | "yape"; onValidChange?: (valid: boolean) => void }>(function DemoPaymentFields({ method, onValidChange }, ref) {
   const [number, setNumber] = useState("");
   const [expiry, setExpiry] = useState("");
   const [cvv, setCvv] = useState("");
@@ -16,6 +16,9 @@ export const DemoPaymentFields = forwardRef<DemoPaymentHandle, { method: "credit
   useImperativeHandle(ref, () => ({
     validate: () => (method === "yape" ? validateDemoYape({ phone, code }) : validateDemoCard({ number, expiry, cvv, confirmed })),
   }), [method, number, expiry, cvv, confirmed, phone, code]);
+  useEffect(() => {
+    onValidChange?.((method === "yape" ? validateDemoYape({ phone, code }) : validateDemoCard({ number, expiry, cvv, confirmed })) === null);
+  }, [method, number, expiry, cvv, confirmed, phone, code, onValidChange]);
   const only = (v: string, n: number) => v.replace(/\D/g, "").slice(0, n);
   const off = { autoComplete: "off", inputMode: "numeric" as const };
 

@@ -65,6 +65,8 @@ function Checkout() {
   const [payError, setPayError] = useState<string | null>(null);
   const fields = useRef<PaymentFieldsHandle>(null);
   const demoFields = useRef<DemoPaymentHandle>(null);
+  const [demoValid, setDemoValid] = useState(false);
+  const submitting = useRef(false);
 
   useEffect(() => {
     if (!addressId && addresses.length) setAddressId((addresses.find((a) => a.is_default) ?? addresses[0])!.id);
@@ -125,12 +127,14 @@ function Checkout() {
   }
 
   async function confirmAndPay() {
+    if (submitting.current) return;
     setPayError(null);
     if (config.data?.demoEnabled && !ready) {
       const err = demoFields.current?.validate() ?? "Completa el pago simulado";
       if (err) { setPayError(err); return; }
     }
     setPlacing(true);
+    submitting.current = true;
     try {
       if (!orderId) {
         // Re-read the real cart so the page never charges a cart that changed in another tab.
@@ -162,7 +166,8 @@ function Checkout() {
         qc.invalidateQueries({ queryKey: ["buyer-orders"] });
         qc.invalidateQueries({ queryKey: ["cart", user?.id] });
         toast.success("Pago simulado exitoso");
-        navigate({ to: "/compra-confirmada/$id", params: { id: id! }, replace: true });
+        qc.invalidateQueries({ queryKey: ["buyer-order", id] });
+        navigate({ to: "/mi-cuenta/pedidos/$id", params: { id: id! }, replace: true });
         return;
       }
       if (!t) throw new Error("No se recibieron los datos del pago.");
@@ -181,6 +186,7 @@ function Checkout() {
     } catch (e) {
       setPayError(e instanceof Error ? e.message : "No se pudo procesar el pago");
     } finally {
+      submitting.current = false;
       setPlacing(false);
     }
   }
@@ -262,7 +268,7 @@ function Checkout() {
             </div>
             <div className="mt-5">
               {config.data?.demoEnabled && !ready ? (
-                <DemoPaymentFields ref={demoFields} method={method} />
+                <DemoPaymentFields ref={demoFields} method={method} onValidChange={setDemoValid} />
               ) : method !== "yape" ? (
                 <CardFields ref={fields} kind={method} publicKey={config.data?.publicKey ?? null} amount={view?.total ?? 0} />
               ) : (
@@ -285,7 +291,7 @@ function Checkout() {
           <OrderTotals subtotal={view?.subtotal ?? viewItems.reduce((s, i) => s + i.price * i.qty, 0)} shipping={view ? view.shipping : null} />
           {quote.isError && <p className="text-sm text-destructive">{quote.error.message}</p>}
           {payError && <p className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{payError}</p>}
-          <Button size="lg" className="w-full" disabled={placing || !view || (!orderId && !selectionsReady) || workshops.isLoading || workshops.isError || config.isLoading} onClick={confirmAndPay}>
+          <Button size="lg" className="w-full" disabled={placing || (!!config.data?.demoEnabled && !ready && !demoValid) || !view || (!orderId && !selectionsReady) || workshops.isLoading || workshops.isError || config.isLoading} onClick={confirmAndPay}>
             {placing ? "Procesando…" : config.data?.demoEnabled && !ready ? "Confirmar pedido simulado" : `Confirmar y pagar ${view ? formatPEN(view.total) : ""}`}
           </Button>
         </aside>
