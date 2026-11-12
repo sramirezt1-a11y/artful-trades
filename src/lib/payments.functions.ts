@@ -25,6 +25,8 @@ export const startPayment = createServerFn({ method: "POST" })
     if (order.status !== "pending") throw new Error("Este pedido ya no está pendiente de pago");
 
     const origin = new URL(data.origin).origin;
+    const host = new URL(origin).hostname;
+    if (!(host === "artful-trades.lovable.app" || isDemoPreviewHost(host))) throw new Error("Origen no permitido");
     const back = `${origin}/mi-cuenta/pedidos/${order.id}`;
     const items = order.order_items.map((i) => ({
       title: i.product_name,
