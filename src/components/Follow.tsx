@@ -100,7 +100,7 @@ export function NotificationsBell() {
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 p-0">
         <p className="border-b px-4 py-3 font-display font-semibold">Notificaciones</p>
-        {pickupAlerts.length > 0 && <ul className="max-h-60 overflow-y-auto">{pickupAlerts.map((n) => <li key={n.id} className="border-b"><Link to="/mi-cuenta/pedidos/$id" params={{ id: n.order_id }} className={`block px-4 py-3 text-sm hover:bg-muted ${n.seen ? "" : "bg-accent/30"}`}><span className="font-medium">Recojo en taller</span><span className="block">{n.message}</span><span className="text-xs text-muted-foreground">{new Date(n.created_at).toLocaleString("es-PE", { timeZone: "America/Lima" })}</span></Link></li>)}</ul>}
+        {pickupAlerts.length > 0 && <ul className="max-h-60 overflow-y-auto">{pickupAlerts.map((n) => <li key={n.id} className="border-b"><Link to="/mi-cuenta/pedidos/$id" params={{ id: n.order_id }} className={`block px-4 py-3 text-sm hover:bg-muted ${n.seen ? "" : "bg-accent/30"}`}><span className="font-medium">{n.message.startsWith("Pedido #") ? "Actualización de pedido" : "Recojo en taller"}</span><span className="block">{n.message}</span><span className="text-xs text-muted-foreground">{new Date(n.created_at).toLocaleString("es-PE", { timeZone: "America/Lima" })}</span></Link></li>)}</ul>}
         {data.length === 0 && pickupAlerts.length === 0 ? (
           <p className="px-4 py-6 text-center text-sm text-muted-foreground">Aún no tienes novedades. Sigue a un taller y activa sus notificaciones.</p>
         ) : (
