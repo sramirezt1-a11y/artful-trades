@@ -130,7 +130,7 @@ function Checkout() {
     if (submitting.current) return;
     setPayError(null);
     if (config.data?.demoEnabled && !ready) {
-      const err = demoFields.current?.validate() ?? "Completa el pago simulado";
+      const err = demoFields.current ? demoFields.current.validate() : "Completa el pago simulado";
       if (err) { setPayError(err); return; }
     }
     setPlacing(true);
