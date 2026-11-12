@@ -1178,6 +1178,7 @@ export type Database = {
       is_order_artisan: { Args: { _order_id: string }; Returns: boolean }
       is_order_buyer: { Args: { _order_id: string }; Returns: boolean }
       is_public_media: { Args: { _name: string }; Returns: boolean }
+      is_published_product: { Args: { _id: string }; Returns: boolean }
       mark_order_paid: {
         Args: { _order_id: string; _payment_id: string; _provider: string }
         Returns: undefined
