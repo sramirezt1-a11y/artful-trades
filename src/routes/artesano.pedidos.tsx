@@ -28,7 +28,7 @@ export const Route = createFileRoute("/artesano/pedidos")({
     ],
   }),
   validateSearch: (s: Record<string, unknown>): { pedido?: string } =>
-    typeof s.pedido === "string" ? { pedido: s.pedido } : {},
+    typeof s["pedido"] === "string" ? { pedido: s["pedido"] } : {},
   component: Pedidos,
 });
 
