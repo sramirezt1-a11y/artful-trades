@@ -148,6 +148,13 @@
       "when": 1794514903635,
       "tag": "0020_product_images_public_helper",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1794515063192,
+      "tag": "0021_reviews_hide_buyer_id",
+      "breakpoints": true
     }
   ]
 }
