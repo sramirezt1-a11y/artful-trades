@@ -1,6 +1,7 @@
 # Roadmap AYNI
 
 ## Hecho
+- Avisos de pedidos nuevos para artesanos en la campanita: producto, cantidad, número y fecha; abren el pedido en «Mis pedidos». Verificado con la artesana del pedido #34.
 - Checkout demo de vista previa: no solicita tarjeta/Yape, el servidor confirma el pedido sin cobro y muestra «¡Pedido confirmado! Compra simulada, sin cobro real». Probado de principio a fin con pedido #31 (S/18.00): aparece confirmado en la compra y en «Mis pedidos»; la web publicada conserva el bloqueo.
 - Encabezado móvil de inicio muestra «Iniciar sesión» y «Crear cuenta» con tamaños compactos en pantallas estrechas.
 - Recojo por taller: horarios y preparación, selección de fecha/hora por artesano, cotización con recojo S/0, estados independientes y avisos de demora dentro de AYNI. 69 pruebas pasan y compilación correcta; checkout de envío, campana y pedido anterior comprobados con compradora sin modificar sus datos.
@@ -11,7 +12,6 @@
 - Seguir talleres + notificaciones por publicaciones reales.
 
 ## Pendiente
-- Notificaciones persistentes de pedidos nuevos para artesanos, aisladas por propietaria, con enlace al pedido y sin alterar avisos de compradores.
 - Verificar el pedido demo en el panel de la artesana: la sesión de prueba de esa cuenta fue rechazada, por lo que no se pudo confirmar en pantalla.
 - Activar sincronización automática Make/Sheets de pedidos nuevos y cambios de estado solo tras verificar actualización de una misma fila y reintentos sin duplicados; bloqueado por escenario Make con solo Webhook + Add a Row, sin búsqueda/actualización. La propietaria pide mantenerlo apagado hasta completar esa configuración.
 - Probar compra completa con recojo y guardado de horarios como artesano propietario: ningún taller tiene recojo activado y no hay sesión de artesano autorizada; prueba transaccional bloqueada por permisos de la conexión de pruebas. No se cambiaron pedidos ni horarios existentes.
