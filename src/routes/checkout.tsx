@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { CreditCard, Lock, Plus, Smartphone, Wallet } from "lucide-react";
+import { CheckCircle2, CreditCard, Lock, Plus, Smartphone, Wallet } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AddressForm, emptyAddress, type AddressPayload } from "@/components/AddressForm";
@@ -66,6 +66,7 @@ function Checkout() {
   const fields = useRef<PaymentFieldsHandle>(null);
   const demoFields = useRef<DemoPaymentHandle>(null);
   const [demoValid, setDemoValid] = useState(false);
+  const [successId, setSuccessId] = useState<string | null>(null);
   const submitting = useRef(false);
 
   useEffect(() => {
@@ -104,6 +105,15 @@ function Checkout() {
   const view = snap ?? live;
   const viewItems = view?.items ?? items.map((i) => ({ id: i.id, name: i.product!.name, qty: i.quantity, price: Number(i.product!.price), img: imgs.data?.[i.product!.main_image_path] ?? "" }));
 
+  if (successId)
+    return (
+      <main className="mx-auto max-w-md px-4 py-16 text-center">
+        <CheckCircle2 className="mx-auto h-12 w-12 text-primary" />
+        <h1 className="mt-4 font-display text-3xl font-semibold text-earth">¡Compra exitosa!</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Pago simulado exitoso, sin cobro real.</p>
+        <Button asChild size="lg" className="mt-6"><Link to="/mi-cuenta/pedidos/$id" params={{ id: successId }}>Seguir mi pedido</Link></Button>
+      </main>
+    );
   if (isLoading) return <p className="px-4 py-16 text-center text-muted-foreground">Cargando…</p>;
   if (!items.length && !snap)
     return (
@@ -167,7 +177,7 @@ function Checkout() {
         qc.invalidateQueries({ queryKey: ["cart", user?.id] });
         toast.success("Pago simulado exitoso");
         qc.invalidateQueries({ queryKey: ["buyer-order", id] });
-        navigate({ to: "/mi-cuenta/pedidos/$id", params: { id: id! }, replace: true });
+        setSuccessId(id!);
         return;
       }
       if (!t) throw new Error("No se recibieron los datos del pago.");
