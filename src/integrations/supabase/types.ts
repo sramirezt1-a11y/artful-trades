@@ -14,6 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      abandoned_carts: {
+        Row: {
+          created_at: string
+          email: string
+          items: Json
+          last_activity_at: string
+          purchased_at: string | null
+          purchased_order_id: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          items?: Json
+          last_activity_at?: string
+          purchased_at?: string | null
+          purchased_order_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          items?: Json
+          last_activity_at?: string
+          purchased_at?: string | null
+          purchased_order_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "abandoned_carts_purchased_order_id_fkey"
+            columns: ["purchased_order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "abandoned_carts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       addresses: {
         Row: {
           address_line: string
@@ -1208,6 +1259,16 @@ export type Database = {
       is_order_buyer: { Args: { _order_id: string }; Returns: boolean }
       is_public_media: { Args: { _name: string }; Returns: boolean }
       is_published_product: { Args: { _id: string }; Returns: boolean }
+      make_abandoned_carts: {
+        Args: { _inactive_hours?: number }
+        Returns: {
+          correo: string
+          estado: string
+          productos: Json
+          ultima_actividad: string
+          usuario_id: string
+        }[]
+      }
       make_order_current_state: {
         Args: { _artisan_id: string; _order_id: string }
         Returns: {

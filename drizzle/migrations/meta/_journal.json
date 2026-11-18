@@ -176,6 +176,13 @@
       "when": 1794979594670,
       "tag": "0024_make_new_confirmed_orders_only",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1795006607633,
+      "tag": "0025_abandoned_carts",
+      "breakpoints": true
     }
   ]
 }
