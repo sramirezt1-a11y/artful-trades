@@ -162,6 +162,13 @@
       "when": 1794515384881,
       "tag": "0022_reviews_scoped_read",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1794962371812,
+      "tag": "0023_make_confirmed_artisan_sync",
+      "breakpoints": true
     }
   ]
 }

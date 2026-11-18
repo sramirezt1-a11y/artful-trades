@@ -12,6 +12,7 @@
 - Seguir talleres + notificaciones por publicaciones reales.
 
 ## Pendiente
+- Envío por pedido/artesano y consulta privada preparados; activación y programación pendientes de configurar deduplicación en Make (propietaria confirmó que falta), probar respuesta y publicar los nuevos puntos de conexión.
 - Verificar el pedido demo en el panel de la artesana: la sesión de prueba de esa cuenta fue rechazada, por lo que no se pudo confirmar en pantalla.
 - Activar sincronización automática Make/Sheets de pedidos nuevos y cambios de estado solo tras verificar actualización de una misma fila y reintentos sin duplicados; bloqueado por escenario Make con solo Webhook + Add a Row, sin búsqueda/actualización. La propietaria pide mantenerlo apagado hasta completar esa configuración.
 - Probar compra completa con recojo y guardado de horarios como artesano propietario: ningún taller tiene recojo activado y no hay sesión de artesano autorizada; prueba transaccional bloqueada por permisos de la conexión de pruebas. No se cambiaron pedidos ni horarios existentes.

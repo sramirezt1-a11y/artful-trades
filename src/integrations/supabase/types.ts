@@ -372,6 +372,7 @@ export type Database = {
       }
       make_order_deliveries: {
         Row: {
+          artisan_id: string | null
           attempts: number
           created_at: string
           event_key: string
@@ -385,6 +386,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          artisan_id?: string | null
           attempts?: number
           created_at?: string
           event_key: string
@@ -398,6 +400,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          artisan_id?: string | null
           attempts?: number
           created_at?: string
           event_key?: string
@@ -412,13 +415,35 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "make_order_deliveries_artisan_id_fkey"
+            columns: ["artisan_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "make_order_deliveries_order_id_fkey"
             columns: ["order_id"]
-            isOneToOne: true
+            isOneToOne: false
             referencedRelation: "orders"
             referencedColumns: ["id"]
           },
         ]
+      }
+      make_sync_settings: {
+        Row: {
+          enabled: boolean
+          id: boolean
+        }
+        Insert: {
+          enabled?: boolean
+          id?: boolean
+        }
+        Update: {
+          enabled?: boolean
+          id?: boolean
+        }
+        Relationships: []
       }
       notifications: {
         Row: {
@@ -1132,6 +1157,7 @@ export type Database = {
       claim_make_delivery: {
         Args: { _event_key: string; _max_attempts?: number }
         Returns: {
+          artisan_id: string | null
           attempts: number
           created_at: string
           event_key: string
@@ -1179,6 +1205,17 @@ export type Database = {
       is_order_buyer: { Args: { _order_id: string }; Returns: boolean }
       is_public_media: { Args: { _name: string }; Returns: boolean }
       is_published_product: { Args: { _id: string }; Returns: boolean }
+      make_order_current_state: {
+        Args: { _artisan_id: string; _order_id: string }
+        Returns: {
+          artesano_correo: string
+          artesano_nombre: string
+          estado: string
+          fecha: string
+          pedido_id: string
+          sin_gestionar: boolean
+        }[]
+      }
       mark_order_paid: {
         Args: { _order_id: string; _payment_id: string; _provider: string }
         Returns: undefined
