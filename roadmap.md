@@ -1,6 +1,7 @@
 # Roadmap AYNI
 
 ## Hecho
+- Make: captura solo pedidos creados y pagados desde enabled_at; siete campos autorizados, deduplicación y ejecución cada minuto activadas. 17 pruebas pasan; ejecución local vacía devuelve sent=0 y consulta sin clave devuelve 401. No se enviaron pruebas ni pedidos antiguos.
 - Avisos de pedidos nuevos para artesanos en la campanita: producto, cantidad, número y fecha; abren el pedido en «Mis pedidos». Verificado con la artesana del pedido #34.
 - Checkout demo de vista previa: no solicita tarjeta/Yape, el servidor confirma el pedido sin cobro y muestra «¡Pedido confirmado! Compra simulada, sin cobro real». Probado de principio a fin con pedido #31 (S/18.00): aparece confirmado en la compra y en «Mis pedidos»; la web publicada conserva el bloqueo.
 - Encabezado móvil de inicio muestra «Iniciar sesión» y «Crear cuenta» con tamaños compactos en pantallas estrechas.
@@ -12,9 +13,9 @@
 - Seguir talleres + notificaciones por publicaciones reales.
 
 ## Pendiente
-- Envío por pedido/artesano y consulta privada preparados; activación y programación pendientes de configurar deduplicación en Make (propietaria confirmó que falta), probar respuesta y publicar los nuevos puntos de conexión.
+- Publicar los cambios para que la ejecución programada de Make acepte confirmed-orders-v2 en la web publicada; las versiones anteriores rechazan ese cuerpo y no envían datos incompletos.
 - Verificar el pedido demo en el panel de la artesana: la sesión de prueba de esa cuenta fue rechazada, por lo que no se pudo confirmar en pantalla.
-- Activar sincronización automática Make/Sheets de pedidos nuevos y cambios de estado solo tras verificar actualización de una misma fila y reintentos sin duplicados; bloqueado por escenario Make con solo Webhook + Add a Row, sin búsqueda/actualización. La propietaria pide mantenerlo apagado hasta completar esa configuración.
+- Verificar deduplicación en Make/Sheets y recordatorios: depende de la configuración externa de Make; no realizar pruebas reales ni enviar correos.
 - Probar compra completa con recojo y guardado de horarios como artesano propietario: ningún taller tiene recojo activado y no hay sesión de artesano autorizada; prueba transaccional bloqueada por permisos de la conexión de pruebas. No se cambiaron pedidos ni horarios existentes.
 - Verificar guardado en el editor unificado con una sesión de artesano propietario; acceso a la cuenta de artesana no autorizado.
 - Borrar cuentas test+…@example.com.

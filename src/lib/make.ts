@@ -25,14 +25,17 @@ export function buildMakePayload(order: { id: string; created_at: string; total:
 }
 
 export const MAKE_MAX_ATTEMPTS = 5;
-// Real-order sending stays off until the owner confirms Make + Sheets work.
-export const MAKE_REAL_ORDERS_ENABLED = false;
+// Activation and the cutoff are enforced by private database settings.
+export type MakeArtisanPayload = { pedido_id: string; evento_id: string; artesano_id: string; fecha: string; estado: string; artesano_nombre: string; artesano_correo: string };
 
-export type MakeArtisanPayload = { pedido_id: string; fecha: string; estado: string; artesano_nombre: string; artesano_correo: string };
-
-export function buildMakeArtisanPayload(order: { pedido_id: string; fecha: string; estado: string; artesano_nombre: string; artesano_correo: string }): MakeArtisanPayload {
-  return { pedido_id: order.pedido_id, fecha: new Date(order.fecha).toISOString(), estado: ORDER_STATUS_LABEL[order.estado] ?? order.estado,
+export function buildMakeArtisanPayload(order: { pedido_id: string; artesano_id: string; fecha: string; estado: string; artesano_nombre: string; artesano_correo: string }): MakeArtisanPayload {
+  return { pedido_id: order.pedido_id, evento_id: `${order.pedido_id}:${order.artesano_id}`, artesano_id: order.artesano_id,
+    fecha: new Date(order.fecha).toISOString(), estado: ORDER_STATUS_LABEL[order.estado] ?? order.estado,
     artesano_nombre: order.artesano_nombre, artesano_correo: order.artesano_correo };
+}
+
+export function isNewConfirmedMakeOrder(createdAt: string, paidAt: string | null, status: string, enabledAt: string): boolean {
+  return status === "paid" && paidAt !== null && Date.parse(createdAt) >= Date.parse(enabledAt) && Date.parse(paidAt) >= Date.parse(enabledAt);
 }
 
 export function reminderEligibility(fecha: string, unmanaged: boolean, hours: 24 | 48, now = Date.now()): boolean {

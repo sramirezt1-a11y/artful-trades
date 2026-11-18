@@ -1,4 +1,4 @@
-import { MAKE_MAX_ATTEMPTS, buildMakeArtisanPayload, reminderEligibility, type MakeOrderPayload } from "./make";
+import { MAKE_MAX_ATTEMPTS, buildMakeArtisanPayload, isNewConfirmedMakeOrder, reminderEligibility, type MakeOrderPayload } from "./make";
 
 type Result = { status: "sent" | "failed" | "skipped"; attempts?: number; error?: string };
 
@@ -69,21 +69,26 @@ export async function dispatchConfirmedOrders() {
   if (target.protocol !== "https:" || !/^hook\.[a-z0-9-]+\.make\.com$/.test(target.hostname))
     return { enabled: false, error: "Se requiere un webhook HTTPS de Make" };
   const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
-  const { data: setting, error: settingError } = await db.from("make_sync_settings").select("enabled").eq("id", true).maybeSingle();
+  const { data: setting, error: settingError } = await db.from("make_sync_settings").select("enabled,enabled_at").eq("id", true).maybeSingle();
   if (settingError) throw new Error("No se pudo comprobar la activación");
-  if (!setting?.enabled) return { enabled: false, sent: 0 };
+  if (!setting?.enabled || !setting.enabled_at) return { enabled: false, sent: 0 };
   const { data: pending, error } = await db.from("make_order_deliveries").select("event_key,order_id,artisan_id")
     .eq("is_test", false).in("status", ["pending", "failed", "sending"]).lt("attempts", MAKE_MAX_ATTEMPTS)
+    .gte("created_at", setting.enabled_at)
     .order("created_at").limit(10);
   if (error) throw new Error("No se pudieron consultar los envíos");
   let sent = 0;
   let failed = 0;
   for (const event of pending ?? []) {
+    if (!event.order_id || !event.artisan_id) continue;
+    const { data: order, error: orderError } = await db.from("orders").select("created_at,paid_at,status").eq("id", event.order_id).maybeSingle();
+    if (orderError) throw new Error("No se pudo verificar el pago confirmado");
+    if (!order || !isNewConfirmedMakeOrder(order.created_at, order.paid_at, order.status, setting.enabled_at)) continue;
     const { data: claimed, error: claimError } = await db.rpc("claim_make_delivery", { _event_key: event.event_key, _max_attempts: MAKE_MAX_ATTEMPTS });
     if (claimError || !claimed?.[0]) continue;
-    if (!event.order_id || !event.artisan_id) continue;
     // Stored payload preserves the confirmation snapshot across retries.
-    const payload = buildMakeArtisanPayload(claimed[0].payload as unknown as Parameters<typeof buildMakeArtisanPayload>[0]);
+    const payload = buildMakeArtisanPayload({ ...(claimed[0].payload as unknown as Parameters<typeof buildMakeArtisanPayload>[0]),
+      pedido_id: event.order_id, artesano_id: event.artisan_id });
     let successful = false;
     try {
       const response = await fetch(target, { method: "POST", redirect: "manual", signal: AbortSignal.timeout(4000),
@@ -110,6 +115,6 @@ export async function getMakeCurrentState(eventKey: string, hours: 24 | 48) {
   if (stateError) throw new Error("No se pudo consultar el pedido");
   const state = data?.[0];
   if (!state) return null;
-  return { ...buildMakeArtisanPayload(state), sin_gestionar: state.sin_gestionar,
+  return { ...buildMakeArtisanPayload({ ...state, artesano_id: delivery.artisan_id }), sin_gestionar: state.sin_gestionar,
     enviar_recordatorio: reminderEligibility(state.fecha, state.sin_gestionar, hours), horas: hours };
 }

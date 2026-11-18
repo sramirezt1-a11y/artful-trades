@@ -169,6 +169,13 @@
       "when": 1794962371812,
       "tag": "0023_make_confirmed_artisan_sync",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1794979594670,
+      "tag": "0024_make_new_confirmed_orders_only",
+      "breakpoints": true
     }
   ]
 }

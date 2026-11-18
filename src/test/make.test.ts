@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildMakePayload, buildMakeArtisanPayload, reminderEligibility, MAKE_REAL_ORDERS_ENABLED } from "@/lib/make";
+import { buildMakePayload, buildMakeArtisanPayload, isNewConfirmedMakeOrder, reminderEligibility } from "@/lib/make";
 
 describe("Make payload", () => {
   it("sends only pedido_id, fecha, monto and estado", () => {
@@ -7,12 +7,17 @@ describe("Make payload", () => {
     expect(Object.keys(p).sort()).toEqual(["estado", "fecha", "monto", "pedido_id"]);
     expect(p).toEqual({ pedido_id: "abc", fecha: "2026-11-03T13:00:00.000Z", monto: 107, estado: "Esperando pago" });
   });
-  it("keeps real-order sending off", () => {
-    expect(MAKE_REAL_ORDERS_ENABLED).toBe(false);
+  it("excludes old orders even when paid after activation", () => {
+    expect(isNewConfirmedMakeOrder("2026-11-17T00:00:00Z", "2026-11-18T06:00:00Z", "paid", "2026-11-18T05:30:00Z")).toBe(false);
+  });
+  it("allows new orders only with confirmed payment", () => {
+    expect(isNewConfirmedMakeOrder("2026-11-18T06:00:00Z", "2026-11-18T06:01:00Z", "paid", "2026-11-18T05:30:00Z")).toBe(true);
+    expect(isNewConfirmedMakeOrder("2026-11-18T06:00:00Z", null, "pending", "2026-11-18T05:30:00Z")).toBe(false);
+    expect(isNewConfirmedMakeOrder("2026-11-18T06:00:00Z", "2026-11-18T06:01:00Z", "cancelled", "2026-11-18T05:30:00Z")).toBe(false);
   });
   it("sends only the authorized order and artisan fields", () => {
-    const payload = buildMakeArtisanPayload({ pedido_id: "order", fecha: "2026-11-18T00:00:00Z", estado: "paid", artesano_nombre: "Prueba", artesano_correo: "test@example.com", buyer_email: "private@example.com" } as never);
-    expect(payload).toEqual({ pedido_id: "order", fecha: "2026-11-18T00:00:00.000Z", estado: "Pagado", artesano_nombre: "Prueba", artesano_correo: "test@example.com" });
+    const payload = buildMakeArtisanPayload({ pedido_id: "order", artesano_id: "artisan", fecha: "2026-11-18T00:00:00Z", estado: "Pago confirmado", artesano_nombre: "Prueba", artesano_correo: "test@example.com", buyer_email: "private@example.com" } as never);
+    expect(payload).toEqual({ pedido_id: "order", evento_id: "order:artisan", artesano_id: "artisan", fecha: "2026-11-18T00:00:00.000Z", estado: "Pago confirmado", artesano_nombre: "Prueba", artesano_correo: "test@example.com" });
   });
   it.each([24, 48] as const)("allows the %i-hour reminder only after its deadline", (hours) => {
     const start = "2026-11-18T00:00:00Z";

@@ -433,14 +433,17 @@ export type Database = {
       make_sync_settings: {
         Row: {
           enabled: boolean
+          enabled_at: string | null
           id: boolean
         }
         Insert: {
           enabled?: boolean
+          enabled_at?: string | null
           id?: boolean
         }
         Update: {
           enabled?: boolean
+          enabled_at?: string | null
           id?: boolean
         }
         Relationships: []
