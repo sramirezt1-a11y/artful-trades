@@ -1,6 +1,7 @@
 # Roadmap AYNI
 
 ## Hecho
+- Make: añadir comprador_correo desde la cuenta autenticada vinculada al pedido, conservando campos y deduplicación; sin modificar compras ni reenviar pedidos.
 - Make: captura solo pedidos creados y pagados desde enabled_at; siete campos autorizados, deduplicación y ejecución cada minuto activadas. 17 pruebas pasan; ejecución local vacía devuelve sent=0 y consulta sin clave devuelve 401. No se enviaron pruebas ni pedidos antiguos.
 - Avisos de pedidos nuevos para artesanos en la campanita: producto, cantidad, número y fecha; abren el pedido en «Mis pedidos». Verificado con la artesana del pedido #34.
 - Checkout demo de vista previa: no solicita tarjeta/Yape, el servidor confirma el pedido sin cobro y muestra «¡Pedido confirmado! Compra simulada, sin cobro real». Probado de principio a fin con pedido #31 (S/18.00): aparece confirmado en la compra y en «Mis pedidos»; la web publicada conserva el bloqueo.

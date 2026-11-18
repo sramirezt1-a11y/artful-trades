@@ -81,14 +81,17 @@ export async function dispatchConfirmedOrders() {
   let failed = 0;
   for (const event of pending ?? []) {
     if (!event.order_id || !event.artisan_id) continue;
-    const { data: order, error: orderError } = await db.from("orders").select("created_at,paid_at,status").eq("id", event.order_id).maybeSingle();
+    const { data: order, error: orderError } = await db.from("orders").select("created_at,paid_at,status,buyer_id").eq("id", event.order_id).maybeSingle();
     if (orderError) throw new Error("No se pudo verificar el pago confirmado");
     if (!order || !isNewConfirmedMakeOrder(order.created_at, order.paid_at, order.status, setting.enabled_at)) continue;
+    // Resolve the authenticated account linked to this order, never caller-supplied contact data.
+    const { data: buyer, error: buyerError } = await db.auth.admin.getUserById(order.buyer_id);
+    if (buyerError || !buyer.user?.email) throw new Error("No se pudo obtener el correo del comprador");
     const { data: claimed, error: claimError } = await db.rpc("claim_make_delivery", { _event_key: event.event_key, _max_attempts: MAKE_MAX_ATTEMPTS });
     if (claimError || !claimed?.[0]) continue;
     // Stored payload preserves the confirmation snapshot across retries.
     const payload = buildMakeArtisanPayload({ ...(claimed[0].payload as unknown as Parameters<typeof buildMakeArtisanPayload>[0]),
-      pedido_id: event.order_id, artesano_id: event.artisan_id });
+      pedido_id: event.order_id, artesano_id: event.artisan_id, comprador_correo: buyer.user.email });
     let successful = false;
     try {
       const response = await fetch(target, { method: "POST", redirect: "manual", signal: AbortSignal.timeout(4000),

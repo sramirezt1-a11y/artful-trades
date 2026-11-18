@@ -40,3 +40,4 @@
 - Demo checkout availability is determined on the server from a strict localhost/Lovable-preview hostname allowlist; preview demo purchases bypass payment-field collection, while published sites retain the real-payment gate.
 - Artisan order notifications are created by a database trigger only when a demo order moves from pending to paid; owner-scoped RLS and unique order-item keys prevent cross-artisan access and duplicate alerts.
 - Make shared-secret authentication accepts MAKE_API_KEY_NEW and the legacy MAKE_API_KEY via x-make-apikey with timing-safe comparisons — allows key rotation without changing outbound or cron authentication.
+- Make dispatch resolves buyer email server-side from Auth using orders.buyer_id, never payload input — prevents contact spoofing without altering checkout.

@@ -26,12 +26,13 @@ export function buildMakePayload(order: { id: string; created_at: string; total:
 
 export const MAKE_MAX_ATTEMPTS = 5;
 // Activation and the cutoff are enforced by private database settings.
-export type MakeArtisanPayload = { pedido_id: string; evento_id: string; artesano_id: string; fecha: string; estado: string; artesano_nombre: string; artesano_correo: string };
+export type MakeArtisanPayload = { pedido_id: string; evento_id: string; artesano_id: string; fecha: string; estado: string; artesano_nombre: string; artesano_correo: string; comprador_correo?: string };
 
-export function buildMakeArtisanPayload(order: { pedido_id: string; artesano_id: string; fecha: string; estado: string; artesano_nombre: string; artesano_correo: string }): MakeArtisanPayload {
+export function buildMakeArtisanPayload(order: { pedido_id: string; artesano_id: string; fecha: string; estado: string; artesano_nombre: string; artesano_correo: string; comprador_correo?: string }): MakeArtisanPayload {
   return { pedido_id: order.pedido_id, evento_id: `${order.pedido_id}:${order.artesano_id}`, artesano_id: order.artesano_id,
     fecha: new Date(order.fecha).toISOString(), estado: ORDER_STATUS_LABEL[order.estado] ?? order.estado,
-    artesano_nombre: order.artesano_nombre, artesano_correo: order.artesano_correo };
+    artesano_nombre: order.artesano_nombre, artesano_correo: order.artesano_correo,
+    ...(order.comprador_correo ? { comprador_correo: order.comprador_correo } : {}) };
 }
 
 export function isNewConfirmedMakeOrder(createdAt: string, paidAt: string | null, status: string, enabledAt: string): boolean {
