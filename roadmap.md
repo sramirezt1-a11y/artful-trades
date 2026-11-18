@@ -1,6 +1,7 @@
 # Roadmap AYNI
 
 ## Hecho
+- Carritos abandonados: recordatorio_enviado_at, reserva atómica por usuario/actividad, confirmación idempotente, reinicio al modificar carrito y consulta mínima de 24 horas; 17 pruebas pasan y llamadas con clave real verificadas sin correos.
 - Make: añadir comprador_correo desde la cuenta autenticada vinculada al pedido, conservando campos y deduplicación; sin modificar compras ni reenviar pedidos.
 - Make: captura solo pedidos creados y pagados desde enabled_at; siete campos autorizados, deduplicación y ejecución cada minuto activadas. 17 pruebas pasan; ejecución local vacía devuelve sent=0 y consulta sin clave devuelve 401. No se enviaron pruebas ni pedidos antiguos.
 - Avisos de pedidos nuevos para artesanos en la campanita: producto, cantidad, número y fecha; abren el pedido en «Mis pedidos». Verificado con la artesana del pedido #34.
@@ -14,6 +15,7 @@
 - Seguir talleres + notificaciones por publicaciones reales.
 
 ## Pendiente
+- Verificación transaccional de reserva y reinicio en datos reales: la conexión de pruebas no tiene permiso sobre abandoned_carts; no se modificaron carritos para probar ni se enviaron correos.
 - Publicar los cambios para que la ejecución programada de Make acepte confirmed-orders-v2 en la web publicada; las versiones anteriores rechazan ese cuerpo y no envían datos incompletos.
 - Verificar el pedido demo en el panel de la artesana: la sesión de prueba de esa cuenta fue rechazada, por lo que no se pudo confirmar en pantalla.
 - Verificar deduplicación en Make/Sheets y recordatorios: depende de la configuración externa de Make; no realizar pruebas reales ni enviar correos.

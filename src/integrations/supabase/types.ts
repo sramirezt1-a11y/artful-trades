@@ -22,6 +22,9 @@ export type Database = {
           last_activity_at: string
           purchased_at: string | null
           purchased_order_id: string | null
+          recordatorio_enviado_at: string | null
+          recordatorio_reserva_id: string | null
+          recordatorio_reservado_at: string | null
           status: string
           updated_at: string
           user_id: string
@@ -33,6 +36,9 @@ export type Database = {
           last_activity_at?: string
           purchased_at?: string | null
           purchased_order_id?: string | null
+          recordatorio_enviado_at?: string | null
+          recordatorio_reserva_id?: string | null
+          recordatorio_reservado_at?: string | null
           status?: string
           updated_at?: string
           user_id: string
@@ -44,6 +50,9 @@ export type Database = {
           last_activity_at?: string
           purchased_at?: string | null
           purchased_order_id?: string | null
+          recordatorio_enviado_at?: string | null
+          recordatorio_reserva_id?: string | null
+          recordatorio_reservado_at?: string | null
           status?: string
           updated_at?: string
           user_id?: string
@@ -1231,6 +1240,13 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      confirm_abandoned_cart_reminder: {
+        Args: { _reserva_id: string; _usuario_id: string }
+        Returns: {
+          recordatorio_enviado_at: string
+          usuario_id: string
+        }[]
+      }
       create_order: {
         Args: {
           _address_id: string
@@ -1321,6 +1337,17 @@ export type Database = {
       report_pickup_delay: {
         Args: { _note: string; _order_id: string }
         Returns: undefined
+      }
+      reserve_abandoned_cart_reminder: {
+        Args: {
+          _reserva_id: string
+          _ultima_actividad: string
+          _usuario_id: string
+        }
+        Returns: {
+          reserva_id: string
+          usuario_id: string
+        }[]
       }
       set_default_address: { Args: { _address_id: string }; Returns: undefined }
       shipping_zone_for: {

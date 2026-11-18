@@ -1,0 +1,1 @@
+- Abandoned-cart reminders use service-only atomic claims keyed by user and activity, persistent reservation tokens and idempotent confirmation; never auto-expire claims because an ambiguous mail result must not cause a duplicate.

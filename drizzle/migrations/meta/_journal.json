@@ -183,6 +183,13 @@
       "when": 1795006607633,
       "tag": "0025_abandoned_carts",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1795011520346,
+      "tag": "0026_abandoned_cart_reminder_control",
+      "breakpoints": true
     }
   ]
 }

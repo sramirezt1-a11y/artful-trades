@@ -1,13 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { z } from "zod";
+import { abandonedCartsQuerySchema } from "@/lib/abandoned-cart-reminders";
 
 export const Route = createFileRoute("/api/public/make-abandoned-carts")({
   server: { handlers: { POST: async ({ request }) => {
     const { authenticateMakeRequest } = await import("@/lib/make.server");
     const denied = await authenticateMakeRequest(request);
     if (denied) return denied;
-    const parsed = z.object({ _inactive_hours: z.number().min(0).max(8760).optional() }).strict()
-      .safeParse(await request.json().catch(() => ({})));
+    const parsed = abandonedCartsQuerySchema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) return new Response("Consulta no válida", { status: 400 });
     try {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
