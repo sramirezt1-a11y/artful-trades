@@ -30,6 +30,7 @@ import { Route as ProductoIdRouteImport } from './routes/producto.$id'
 import { Route as RegistroIndexRouteImport } from './routes/registro.index'
 import { Route as RegistroArtesanoRouteImport } from './routes/registro.artesano'
 import { Route as RegistroCompradorRouteImport } from './routes/registro.comprador'
+import { Route as ApiPublicMakeAbandonedCartsRouteImport } from './routes/api/public/make-abandoned-carts'
 import { Route as ApiPublicMakeOrdersDispatchRouteImport } from './routes/api/public/make-orders-dispatch'
 import { Route as ApiPublicMakeOrdersStateRouteImport } from './routes/api/public/make-orders-state'
 import { Route as ApiPublicMercadopagoRouteImport } from './routes/api/public/mercadopago'
@@ -144,6 +145,12 @@ const RegistroCompradorRoute = RegistroCompradorRouteImport.update({
   path: '/registro/comprador',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMakeAbandonedCartsRoute =
+  ApiPublicMakeAbandonedCartsRouteImport.update({
+    id: '/api/public/make-abandoned-carts',
+    path: '/api/public/make-abandoned-carts',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicMakeOrdersDispatchRoute =
   ApiPublicMakeOrdersDispatchRouteImport.update({
     id: '/api/public/make-orders-dispatch',
@@ -209,6 +216,7 @@ export interface FileRoutesByFullPath {
   '/artesano/': typeof ArtesanoIndexRoute
   '/mi-cuenta/': typeof MiCuentaIndexRoute
   '/registro/': typeof RegistroIndexRoute
+  '/api/public/make-abandoned-carts': typeof ApiPublicMakeAbandonedCartsRoute
   '/api/public/make-orders-dispatch': typeof ApiPublicMakeOrdersDispatchRoute
   '/api/public/make-orders-state': typeof ApiPublicMakeOrdersStateRoute
   '/api/public/mercadopago': typeof ApiPublicMercadopagoRoute
@@ -238,6 +246,7 @@ export interface FileRoutesByTo {
   '/artesano': typeof ArtesanoIndexRoute
   '/mi-cuenta': typeof MiCuentaIndexRoute
   '/registro': typeof RegistroIndexRoute
+  '/api/public/make-abandoned-carts': typeof ApiPublicMakeAbandonedCartsRoute
   '/api/public/make-orders-dispatch': typeof ApiPublicMakeOrdersDispatchRoute
   '/api/public/make-orders-state': typeof ApiPublicMakeOrdersStateRoute
   '/api/public/mercadopago': typeof ApiPublicMercadopagoRoute
@@ -270,6 +279,7 @@ export interface FileRoutesById {
   '/artesano/': typeof ArtesanoIndexRoute
   '/mi-cuenta/': typeof MiCuentaIndexRoute
   '/registro/': typeof RegistroIndexRoute
+  '/api/public/make-abandoned-carts': typeof ApiPublicMakeAbandonedCartsRoute
   '/api/public/make-orders-dispatch': typeof ApiPublicMakeOrdersDispatchRoute
   '/api/public/make-orders-state': typeof ApiPublicMakeOrdersStateRoute
   '/api/public/mercadopago': typeof ApiPublicMercadopagoRoute
@@ -303,6 +313,7 @@ export interface FileRouteTypes {
     | '/artesano/'
     | '/mi-cuenta/'
     | '/registro/'
+    | '/api/public/make-abandoned-carts'
     | '/api/public/make-orders-dispatch'
     | '/api/public/make-orders-state'
     | '/api/public/mercadopago'
@@ -332,6 +343,7 @@ export interface FileRouteTypes {
     | '/artesano'
     | '/mi-cuenta'
     | '/registro'
+    | '/api/public/make-abandoned-carts'
     | '/api/public/make-orders-dispatch'
     | '/api/public/make-orders-state'
     | '/api/public/mercadopago'
@@ -363,6 +375,7 @@ export interface FileRouteTypes {
     | '/artesano/'
     | '/mi-cuenta/'
     | '/registro/'
+    | '/api/public/make-abandoned-carts'
     | '/api/public/make-orders-dispatch'
     | '/api/public/make-orders-state'
     | '/api/public/mercadopago'
@@ -387,6 +400,7 @@ export interface RootRouteChildren {
   RegistroArtesanoRoute: typeof RegistroArtesanoRoute
   RegistroCompradorRoute: typeof RegistroCompradorRoute
   RegistroIndexRoute: typeof RegistroIndexRoute
+  ApiPublicMakeAbandonedCartsRoute: typeof ApiPublicMakeAbandonedCartsRoute
   ApiPublicMakeOrdersDispatchRoute: typeof ApiPublicMakeOrdersDispatchRoute
   ApiPublicMakeOrdersStateRoute: typeof ApiPublicMakeOrdersStateRoute
   ApiPublicMercadopagoRoute: typeof ApiPublicMercadopagoRoute
@@ -541,6 +555,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegistroCompradorRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/make-abandoned-carts': {
+      id: '/api/public/make-abandoned-carts'
+      path: '/api/public/make-abandoned-carts'
+      fullPath: '/api/public/make-abandoned-carts'
+      preLoaderRoute: typeof ApiPublicMakeAbandonedCartsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/make-orders-dispatch': {
       id: '/api/public/make-orders-dispatch'
       path: '/api/public/make-orders-dispatch'
@@ -660,6 +681,7 @@ const rootRouteChildren: RootRouteChildren = {
   RegistroArtesanoRoute: RegistroArtesanoRoute,
   RegistroCompradorRoute: RegistroCompradorRoute,
   RegistroIndexRoute: RegistroIndexRoute,
+  ApiPublicMakeAbandonedCartsRoute: ApiPublicMakeAbandonedCartsRoute,
   ApiPublicMakeOrdersDispatchRoute: ApiPublicMakeOrdersDispatchRoute,
   ApiPublicMakeOrdersStateRoute: ApiPublicMakeOrdersStateRoute,
   ApiPublicMercadopagoRoute: ApiPublicMercadopagoRoute,
