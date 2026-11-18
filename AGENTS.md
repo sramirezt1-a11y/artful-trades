@@ -41,4 +41,4 @@
 - Artisan order notifications are created by a database trigger only when a demo order moves from pending to paid; owner-scoped RLS and unique order-item keys prevent cross-artisan access and duplicate alerts.
 - Make shared-secret authentication accepts MAKE_API_KEY_NEW and the legacy MAKE_API_KEY via x-make-apikey with timing-safe comparisons — allows key rotation without changing outbound or cron authentication.
 - Make dispatch resolves buyer email server-side from Auth using orders.buyer_id, never payload input — prevents contact spoofing without altering checkout.
-- Abandoned carts are a service-only snapshot in `abandoned_carts`, maintained by triggers on `cart_items` and on `orders.paid_at` (→ comprado); Make reads them via `make_abandoned_carts()` — cart code and checkout stay untouched.
+- Abandoned carts: service-only `abandoned_carts` kept by triggers (cart_items, orders.paid_at); Make reads `make_abandoned_carts()` — cart code untouched.
