@@ -49,12 +49,15 @@ export async function deliverToMake(payload: MakeOrderPayload, opts: { orderId: 
 
 // Shared-secret requests are verified before any privileged read; never log credentials or provider bodies.
 export async function authenticateMakeRequest(request: Request): Promise<Response | null> {
-  const expected = process.env["MAKE_API_KEY"];
-  if (!expected) return new Response("Conexión no configurada", { status: 503 });
+  const expectedKeys = [process.env["MAKE_API_KEY_NEW"], process.env["MAKE_API_KEY"]]
+    .filter((key): key is string => Boolean(key));
+  if (expectedKeys.length === 0) return new Response("Conexión no configurada", { status: 503 });
   const supplied = request.headers.get("x-make-apikey") ?? "";
   const { createHash, timingSafeEqual } = await import("node:crypto");
   const digest = (value: string) => createHash("sha256").update(value).digest();
-  return supplied && timingSafeEqual(digest(supplied), digest(expected)) ? null : new Response("No autorizado", { status: 401 });
+  const suppliedDigest = digest(supplied);
+  const matches = expectedKeys.map((key) => timingSafeEqual(suppliedDigest, digest(key)));
+  return supplied && matches.some(Boolean) ? null : new Response("No autorizado", { status: 401 });
 }
 
 export async function dispatchConfirmedOrders() {
