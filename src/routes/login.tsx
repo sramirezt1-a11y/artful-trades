@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { homeForRoles, useAuth } from "@/hooks/useAuth";
 import { loginSchema } from "@/lib/validation";
-import { AuthCard, Field, translateAuthError } from "@/components/auth-fields";
+import { AuthCard, Field, PasswordInput, translateAuthError } from "@/components/auth-fields";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
@@ -57,9 +57,8 @@ function LoginPage() {
           <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
         </Field>
         <Field id="password" label="Contraseña" error={errors.password}>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             autoComplete="current-password"
