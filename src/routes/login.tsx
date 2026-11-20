@@ -15,6 +15,8 @@ export const Route = createFileRoute("/login")({
       { name: "description", content: "Ingresa a tu cuenta de AYNI Marketplace." },
       { property: "og:title", content: "Iniciar sesión — AYNI" },
       { property: "og:description", content: "Ingresa a tu cuenta de AYNI Marketplace." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: LoginPage,
@@ -64,6 +66,11 @@ function LoginPage() {
             autoComplete="current-password"
           />
         </Field>
+        <div className="text-right">
+          <Button variant="link" className="h-auto p-0" asChild>
+            <Link to="/forgot-password">¿Olvidaste tu contraseña?</Link>
+          </Button>
+        </div>
         <Button type="submit" className="w-full" disabled={loading}>
           {loading ? "Ingresando…" : "Iniciar sesión"}
         </Button>

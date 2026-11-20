@@ -49,6 +49,16 @@ export const loginSchema = z.object({
   password: z.string().min(1, { message: "Ingresa tu contraseña" }),
 });
 
+export const recoveryEmailSchema = z.object({ email: base.email });
+
+export const resetPasswordSchema = z.object({
+  password: passwordSchema,
+  confirmation: z.string(),
+}).refine((value) => value.password === value.confirmation, {
+  path: ["confirmation"],
+  message: "Las contraseñas no coinciden",
+});
+
 export const fullPhone = (digits: string) => `${PHONE_PREFIX}${digits}`;
 
 export const profileSchema = z.object({

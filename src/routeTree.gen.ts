@@ -14,8 +14,10 @@ import { Route as ArtesanoRouteImport } from './routes/artesano'
 import { Route as CarritoRouteImport } from './routes/carrito'
 import { Route as CatalogoRouteImport } from './routes/catalogo'
 import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MiCuentaRouteImport } from './routes/mi-cuenta'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ArtesanoIndexRouteImport } from './routes/artesano.index'
 import { Route as ArtesanoCuentaRouteImport } from './routes/artesano.cuenta'
 import { Route as ArtesanoPedidosRouteImport } from './routes/artesano.pedidos'
@@ -66,6 +68,11 @@ const CheckoutRoute = CheckoutRouteImport.update({
   path: '/checkout',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -74,6 +81,11 @@ const LoginRoute = LoginRouteImport.update({
 const MiCuentaRoute = MiCuentaRouteImport.update({
   id: '/mi-cuenta',
   path: '/mi-cuenta',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ArtesanoIndexRoute = ArtesanoIndexRouteImport.update({
@@ -207,8 +219,10 @@ export interface FileRoutesByFullPath {
   '/carrito': typeof CarritoRoute
   '/catalogo': typeof CatalogoRoute
   '/checkout': typeof CheckoutRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/mi-cuenta': typeof MiCuentaRouteWithChildren
+  '/reset-password': typeof ResetPasswordRoute
   '/artesano/cuenta': typeof ArtesanoCuentaRoute
   '/artesano/pedidos': typeof ArtesanoPedidosRoute
   '/artesano/taller': typeof ArtesanoTallerRoute
@@ -239,7 +253,9 @@ export interface FileRoutesByTo {
   '/carrito': typeof CarritoRoute
   '/catalogo': typeof CatalogoRoute
   '/checkout': typeof CheckoutRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/artesano/cuenta': typeof ArtesanoCuentaRoute
   '/artesano/pedidos': typeof ArtesanoPedidosRoute
   '/artesano/taller': typeof ArtesanoTallerRoute
@@ -272,8 +288,10 @@ export interface FileRoutesById {
   '/carrito': typeof CarritoRoute
   '/catalogo': typeof CatalogoRoute
   '/checkout': typeof CheckoutRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/mi-cuenta': typeof MiCuentaRouteWithChildren
+  '/reset-password': typeof ResetPasswordRoute
   '/artesano/cuenta': typeof ArtesanoCuentaRoute
   '/artesano/pedidos': typeof ArtesanoPedidosRoute
   '/artesano/taller': typeof ArtesanoTallerRoute
@@ -307,8 +325,10 @@ export interface FileRouteTypes {
     | '/carrito'
     | '/catalogo'
     | '/checkout'
+    | '/forgot-password'
     | '/login'
     | '/mi-cuenta'
+    | '/reset-password'
     | '/artesano/cuenta'
     | '/artesano/pedidos'
     | '/artesano/taller'
@@ -339,7 +359,9 @@ export interface FileRouteTypes {
     | '/carrito'
     | '/catalogo'
     | '/checkout'
+    | '/forgot-password'
     | '/login'
+    | '/reset-password'
     | '/artesano/cuenta'
     | '/artesano/pedidos'
     | '/artesano/taller'
@@ -371,8 +393,10 @@ export interface FileRouteTypes {
     | '/carrito'
     | '/catalogo'
     | '/checkout'
+    | '/forgot-password'
     | '/login'
     | '/mi-cuenta'
+    | '/reset-password'
     | '/artesano/cuenta'
     | '/artesano/pedidos'
     | '/artesano/taller'
@@ -405,8 +429,10 @@ export interface RootRouteChildren {
   CarritoRoute: typeof CarritoRoute
   CatalogoRoute: typeof CatalogoRoute
   CheckoutRoute: typeof CheckoutRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
   MiCuentaRoute: typeof MiCuentaRouteWithChildren
+  ResetPasswordRoute: typeof ResetPasswordRoute
   ArtesanosIdRoute: typeof ArtesanosIdRoute
   CompraConfirmadaIdRoute: typeof CompraConfirmadaIdRoute
   ProductoIdRoute: typeof ProductoIdRoute
@@ -457,6 +483,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckoutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -469,6 +502,13 @@ declare module '@tanstack/react-router' {
       path: '/mi-cuenta'
       fullPath: '/mi-cuenta'
       preLoaderRoute: typeof MiCuentaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/artesano/': {
@@ -694,8 +734,10 @@ const rootRouteChildren: RootRouteChildren = {
   CarritoRoute: CarritoRoute,
   CatalogoRoute: CatalogoRoute,
   CheckoutRoute: CheckoutRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
   MiCuentaRoute: MiCuentaRouteWithChildren,
+  ResetPasswordRoute: ResetPasswordRoute,
   ArtesanosIdRoute: ArtesanosIdRoute,
   CompraConfirmadaIdRoute: CompraConfirmadaIdRoute,
   ProductoIdRoute: ProductoIdRoute,
