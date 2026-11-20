@@ -16,6 +16,7 @@
 - Seguir talleres + notificaciones por publicaciones reales.
 
 ## Pendiente
+- Implementar alerta independiente de stock ≤3 por compra confirmada, deduplicada hasta reposición >3; solicitar URL y clave del webhook AYNI_Stock_Bajo mediante secretos seguros, sin cambiar recordatorios de pedidos.
 - Publicar la recuperación de contraseña y comprobar la entrega de un enlace real en un correo autorizado; no se enviaron correos ni se cambiaron cuentas para probar.
 - Verificación transaccional de reserva y reinicio en datos reales: la conexión de pruebas no tiene permiso sobre abandoned_carts; no se modificaron carritos para probar ni se enviaron correos.
 - Publicar los cambios para que la ejecución programada de Make acepte confirmed-orders-v2 en la web publicada; las versiones anteriores rechazan ese cuerpo y no envían datos incompletos.
