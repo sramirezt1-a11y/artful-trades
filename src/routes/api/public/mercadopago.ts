@@ -35,6 +35,8 @@ export const Route = createFileRoute("/api/public/mercadopago")({
           return new Response("mismatch", { status: 400 });
         const { error } = await supabaseAdmin.rpc("mark_order_paid", { _order_id: order.id, _provider: "mercadopago", _payment_id: id });
         if (error) return new Response("error", { status: 500 });
+        const { notifyLowStockAfterPayment } = await import("@/lib/stock-alerts.server");
+        await notifyLowStockAfterPayment(order.id);
         return new Response("ok");
       },
     },

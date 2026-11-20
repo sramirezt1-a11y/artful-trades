@@ -190,6 +190,20 @@
       "when": 1795011520346,
       "tag": "0026_abandoned_cart_reminder_control",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1795181091693,
+      "tag": "0027_low_stock_make_alerts",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1795181196415,
+      "tag": "0028_stock_alerts_service_only_grants",
+      "breakpoints": true
     }
   ]
 }

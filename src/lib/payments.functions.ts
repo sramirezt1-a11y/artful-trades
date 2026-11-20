@@ -125,6 +125,8 @@ export const payOrder = createServerFn({ method: "POST" })
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { error: e } = await supabaseAdmin.rpc("mark_order_paid", { _order_id: order.id, _provider: "mercadopago", _payment_id: String(pay.id) });
       if (e) throw new Error("Pago aprobado, pero no se pudo actualizar el pedido. Contáctanos.");
+      const { notifyLowStockAfterPayment } = await import("@/lib/stock-alerts.server");
+      await notifyLowStockAfterPayment(order.id);
       return { status: "approved" as const };
     }
     if (pay.status === "in_process" || pay.status === "pending") return { status: "in_process" as const };
@@ -150,5 +152,7 @@ export const payOrderDemo = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error: e } = await supabaseAdmin.rpc("mark_order_paid", { _order_id: order.id, _provider: "demo", _payment_id: `demo-${order.id}` });
     if (e) throw new Error("No se pudo confirmar el pedido demo.");
+    const { notifyLowStockAfterPayment } = await import("@/lib/stock-alerts.server");
+    await notifyLowStockAfterPayment(order.id);
     return { status: "approved" as const };
   });

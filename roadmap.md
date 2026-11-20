@@ -1,6 +1,7 @@
 # Roadmap AYNI
 
 ## Hecho
+- Stock bajo: secretos de AYNI_Stock_Bajo guardados, captura privada tras compra confirmada con stock ≤3, nueva alerta solo tras reposición >3 y envío HTTPS con reserva única; 34 pruebas y prueba transaccional pasan, sin eventos ni correos enviados.
 - Recuperación de contraseña para compradores y artesanos: enlace de Cloud Auth, confirmación de nueva contraseña y bloqueo de enlaces inválidos; 34 pruebas pasan y pantallas verificadas con respuestas controladas, sin cambiar cuentas ni integrar Make.
 - Carritos abandonados: recordatorio_enviado_at, reserva atómica por usuario/actividad, confirmación idempotente, reinicio al modificar carrito y consulta mínima de 24 horas; 17 pruebas pasan y llamadas con clave real verificadas sin correos.
 - Make: añadir comprador_correo desde la cuenta autenticada vinculada al pedido, conservando campos y deduplicación; sin modificar compras ni reenviar pedidos.
@@ -16,7 +17,7 @@
 - Seguir talleres + notificaciones por publicaciones reales.
 
 ## Pendiente
-- Implementar alerta independiente de stock ≤3 por compra confirmada, deduplicada hasta reposición >3; solicitar URL y clave del webhook AYNI_Stock_Bajo mediante secretos seguros, sin cambiar recordatorios de pedidos.
+- Publicar la alerta de stock bajo y comprobar la recepción de la próxima venta elegible en Make; el destino real no se ha probado con eventos y Make debe deduplicar por evento_id antes del correo.
 - Publicar la recuperación de contraseña y comprobar la entrega de un enlace real en un correo autorizado; no se enviaron correos ni se cambiaron cuentas para probar.
 - Verificación transaccional de reserva y reinicio en datos reales: la conexión de pruebas no tiene permiso sobre abandoned_carts; no se modificaron carritos para probar ni se enviaron correos.
 - Publicar los cambios para que la ejecución programada de Make acepte confirmed-orders-v2 en la web publicada; las versiones anteriores rechazan ese cuerpo y no envían datos incompletos.

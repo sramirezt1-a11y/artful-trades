@@ -1041,6 +1041,83 @@ export type Database = {
         }
         Relationships: []
       }
+      stock_alert_cycles: {
+        Row: {
+          alerted: boolean
+          product_id: string
+        }
+        Insert: {
+          alerted?: boolean
+          product_id: string
+        }
+        Update: {
+          alerted?: boolean
+          product_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_alert_cycles_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stock_alert_deliveries: {
+        Row: {
+          artisan_id: string
+          created_at: string
+          id: string
+          last_error: string | null
+          order_id: string
+          product_id: string
+          product_name: string
+          sent_at: string | null
+          status: string
+          stock: number
+        }
+        Insert: {
+          artisan_id: string
+          created_at?: string
+          id?: string
+          last_error?: string | null
+          order_id: string
+          product_id: string
+          product_name: string
+          sent_at?: string | null
+          status?: string
+          stock: number
+        }
+        Update: {
+          artisan_id?: string
+          created_at?: string
+          id?: string
+          last_error?: string | null
+          order_id?: string
+          product_id?: string
+          product_name?: string
+          sent_at?: string | null
+          status?: string
+          stock?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_alert_deliveries_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_alert_deliveries_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       subcategories: {
         Row: {
           category_id: number
@@ -1236,6 +1313,27 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "make_order_deliveries"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      claim_stock_alerts: {
+        Args: { _order_id?: string }
+        Returns: {
+          artisan_id: string
+          created_at: string
+          id: string
+          last_error: string | null
+          order_id: string
+          product_id: string
+          product_name: string
+          sent_at: string | null
+          status: string
+          stock: number
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "stock_alert_deliveries"
           isOneToOne: false
           isSetofReturn: true
         }

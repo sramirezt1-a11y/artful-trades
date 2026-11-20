@@ -36,6 +36,7 @@ import { Route as ApiPublicMakeAbandonedCartsRouteImport } from './routes/api/pu
 import { Route as ApiPublicMakeAbandonedCartsReminderRouteImport } from './routes/api/public/make-abandoned-carts-reminder'
 import { Route as ApiPublicMakeOrdersDispatchRouteImport } from './routes/api/public/make-orders-dispatch'
 import { Route as ApiPublicMakeOrdersStateRouteImport } from './routes/api/public/make-orders-state'
+import { Route as ApiPublicMakeStockDispatchRouteImport } from './routes/api/public/make-stock-dispatch'
 import { Route as ApiPublicMercadopagoRouteImport } from './routes/api/public/mercadopago'
 import { Route as ArtesanoProductosIndexRouteImport } from './routes/artesano.productos.index'
 import { Route as ArtesanoProductosIdRouteImport } from './routes/artesano.productos.$id'
@@ -182,6 +183,12 @@ const ApiPublicMakeOrdersStateRoute =
     path: '/api/public/make-orders-state',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicMakeStockDispatchRoute =
+  ApiPublicMakeStockDispatchRouteImport.update({
+    id: '/api/public/make-stock-dispatch',
+    path: '/api/public/make-stock-dispatch',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicMercadopagoRoute = ApiPublicMercadopagoRouteImport.update({
   id: '/api/public/mercadopago',
   path: '/api/public/mercadopago',
@@ -241,6 +248,7 @@ export interface FileRoutesByFullPath {
   '/api/public/make-abandoned-carts-reminder': typeof ApiPublicMakeAbandonedCartsReminderRoute
   '/api/public/make-orders-dispatch': typeof ApiPublicMakeOrdersDispatchRoute
   '/api/public/make-orders-state': typeof ApiPublicMakeOrdersStateRoute
+  '/api/public/make-stock-dispatch': typeof ApiPublicMakeStockDispatchRoute
   '/api/public/mercadopago': typeof ApiPublicMercadopagoRoute
   '/artesano/productos/$id': typeof ArtesanoProductosIdRoute
   '/artesano/productos/nuevo': typeof ArtesanoProductosNuevoRoute
@@ -274,6 +282,7 @@ export interface FileRoutesByTo {
   '/api/public/make-abandoned-carts-reminder': typeof ApiPublicMakeAbandonedCartsReminderRoute
   '/api/public/make-orders-dispatch': typeof ApiPublicMakeOrdersDispatchRoute
   '/api/public/make-orders-state': typeof ApiPublicMakeOrdersStateRoute
+  '/api/public/make-stock-dispatch': typeof ApiPublicMakeStockDispatchRoute
   '/api/public/mercadopago': typeof ApiPublicMercadopagoRoute
   '/artesano/productos/$id': typeof ArtesanoProductosIdRoute
   '/artesano/productos/nuevo': typeof ArtesanoProductosNuevoRoute
@@ -310,6 +319,7 @@ export interface FileRoutesById {
   '/api/public/make-abandoned-carts-reminder': typeof ApiPublicMakeAbandonedCartsReminderRoute
   '/api/public/make-orders-dispatch': typeof ApiPublicMakeOrdersDispatchRoute
   '/api/public/make-orders-state': typeof ApiPublicMakeOrdersStateRoute
+  '/api/public/make-stock-dispatch': typeof ApiPublicMakeStockDispatchRoute
   '/api/public/mercadopago': typeof ApiPublicMercadopagoRoute
   '/artesano/productos/$id': typeof ArtesanoProductosIdRoute
   '/artesano/productos/nuevo': typeof ArtesanoProductosNuevoRoute
@@ -347,6 +357,7 @@ export interface FileRouteTypes {
     | '/api/public/make-abandoned-carts-reminder'
     | '/api/public/make-orders-dispatch'
     | '/api/public/make-orders-state'
+    | '/api/public/make-stock-dispatch'
     | '/api/public/mercadopago'
     | '/artesano/productos/$id'
     | '/artesano/productos/nuevo'
@@ -380,6 +391,7 @@ export interface FileRouteTypes {
     | '/api/public/make-abandoned-carts-reminder'
     | '/api/public/make-orders-dispatch'
     | '/api/public/make-orders-state'
+    | '/api/public/make-stock-dispatch'
     | '/api/public/mercadopago'
     | '/artesano/productos/$id'
     | '/artesano/productos/nuevo'
@@ -415,6 +427,7 @@ export interface FileRouteTypes {
     | '/api/public/make-abandoned-carts-reminder'
     | '/api/public/make-orders-dispatch'
     | '/api/public/make-orders-state'
+    | '/api/public/make-stock-dispatch'
     | '/api/public/mercadopago'
     | '/artesano/productos/$id'
     | '/artesano/productos/nuevo'
@@ -443,6 +456,7 @@ export interface RootRouteChildren {
   ApiPublicMakeAbandonedCartsReminderRoute: typeof ApiPublicMakeAbandonedCartsReminderRoute
   ApiPublicMakeOrdersDispatchRoute: typeof ApiPublicMakeOrdersDispatchRoute
   ApiPublicMakeOrdersStateRoute: typeof ApiPublicMakeOrdersStateRoute
+  ApiPublicMakeStockDispatchRoute: typeof ApiPublicMakeStockDispatchRoute
   ApiPublicMercadopagoRoute: typeof ApiPublicMercadopagoRoute
 }
 
@@ -637,6 +651,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMakeOrdersStateRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/make-stock-dispatch': {
+      id: '/api/public/make-stock-dispatch'
+      path: '/api/public/make-stock-dispatch'
+      fullPath: '/api/public/make-stock-dispatch'
+      preLoaderRoute: typeof ApiPublicMakeStockDispatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/mercadopago': {
       id: '/api/public/mercadopago'
       path: '/api/public/mercadopago'
@@ -749,6 +770,7 @@ const rootRouteChildren: RootRouteChildren = {
     ApiPublicMakeAbandonedCartsReminderRoute,
   ApiPublicMakeOrdersDispatchRoute: ApiPublicMakeOrdersDispatchRoute,
   ApiPublicMakeOrdersStateRoute: ApiPublicMakeOrdersStateRoute,
+  ApiPublicMakeStockDispatchRoute: ApiPublicMakeStockDispatchRoute,
   ApiPublicMercadopagoRoute: ApiPublicMercadopagoRoute,
 }
 export const routeTree = rootRouteImport
