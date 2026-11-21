@@ -98,4 +98,12 @@ describe("SiteHeader visibility by user type", () => {
     expect(screen.getByTestId("artisan-bell")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Mi panel" }).getAttribute("href")).toBe("/artesano");
   });
+  it("sends the admin-only account to admin with no buyer or artisan bell", async () => {
+    setAuth({ user: { id: "admin-1" }, roles: ["admin"] });
+    await renderHeader();
+    expect(cart()).toBeNull();
+    expect(screen.queryByTestId("bell")).toBeNull();
+    expect(screen.queryByTestId("artisan-bell")).toBeNull();
+    expect(screen.getByRole("link", { name: "Mi panel" }).getAttribute("href")).toBe("/admin");
+  });
 });

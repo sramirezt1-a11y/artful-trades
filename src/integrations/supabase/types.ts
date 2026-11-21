@@ -255,6 +255,39 @@ export type Database = {
           },
         ]
       }
+      artisan_verification_notifications: {
+        Row: {
+          approved_at: string
+          artisan_id: string
+          read_at: string | null
+        }
+        Insert: {
+          approved_at?: string
+          artisan_id: string
+          read_at?: string | null
+        }
+        Update: {
+          approved_at?: string
+          artisan_id?: string
+          read_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "artisan_verification_notifications_artisan_id_fkey"
+            columns: ["artisan_id"]
+            isOneToOne: true
+            referencedRelation: "artisan_workshops"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "artisan_verification_notifications_artisan_id_fkey"
+            columns: ["artisan_id"]
+            isOneToOne: true
+            referencedRelation: "public_artisans"
+            referencedColumns: ["artisan_id"]
+          },
+        ]
+      }
       artisan_workshops: {
         Row: {
           address_line: string | null

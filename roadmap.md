@@ -1,6 +1,7 @@
 # Roadmap AYNI
 
 ## Hecho
+- Cuenta del equipo solo admin: Mi panel abre administración, no accede a paneles de comprador/artesano; aviso persistente de aprobación privado en la campanita del dueño, sin notificar compradores; 21 pruebas pasan y acceso real comprobado, sin aprobar talleres para probar.
 - Panel administrativo privado: cuenta del equipo autorizada, nueve talleres existentes con datos y lista de campos obligatorios; Rossiley y Artesanías María comprobados en pantalla, visitantes y no administradores bloqueados, autoverificación rechazada con 403 y 38 pruebas pasan; sin crear usuarios ni revisar talleres reales.
 - Stock bajo: secretos de AYNI_Stock_Bajo guardados, captura privada tras compra confirmada con stock ≤3, nueva alerta solo tras reposición >3 y envío HTTPS con reserva única; 34 pruebas y prueba transaccional pasan, sin eventos ni correos enviados.
 - Recuperación de contraseña para compradores y artesanos: enlace de Cloud Auth, confirmación de nueva contraseña y bloqueo de enlaces inválidos; 34 pruebas pasan y pantallas verificadas con respuestas controladas, sin cambiar cuentas ni integrar Make.

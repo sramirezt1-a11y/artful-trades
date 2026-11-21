@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, BellOff, Heart } from "lucide-react";
+import { BadgeCheck, Bell, BellOff, Heart } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -132,14 +132,34 @@ export function ArtisanOrdersBell() {
       const { data, error } = await supabase
         .from("artisan_order_notifications")
         .select("id, order_id, order_number, product_name, quantity, created_at, read_at")
-        .eq("artisan_id", user!.id)
+        .eq("artisan_id", user?.id ?? "")
         .order("created_at", { ascending: false })
         .limit(30);
       if (error) throw error;
       return data ?? [];
     },
   });
-  const unread = data.filter((n) => !n.read_at).length;
+  const verificationKey = ["artisan-verification-notification", user?.id];
+  const { data: verification } = useQuery({
+    queryKey: verificationKey,
+    enabled: !!user,
+    refetchInterval: 30_000,
+    queryFn: async () => {
+      if (!user) return null;
+      const { data, error } = await supabase.from("artisan_verification_notifications")
+        .select("artisan_id, approved_at, read_at").eq("artisan_id", user.id).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+  const unread = data.filter((n) => !n.read_at).length + (verification && !verification.read_at ? 1 : 0);
+  const markVerificationRead = async () => {
+    if (!user || !verification || verification.read_at) return;
+    const { error } = await supabase.from("artisan_verification_notifications")
+      .update({ read_at: new Date().toISOString() }).eq("artisan_id", user.id).eq("approved_at", verification.approved_at).is("read_at", null);
+    if (error) { toast.error("No se pudo marcar el aviso como leído"); return; }
+    qc.invalidateQueries({ queryKey: verificationKey });
+  };
   const markRead = async (id: string) => {
     await supabase.from("artisan_order_notifications").update({ read_at: new Date().toISOString() }).eq("id", id).is("read_at", null);
     qc.invalidateQueries({ queryKey: key });
@@ -154,8 +174,13 @@ export function ArtisanOrdersBell() {
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 p-0">
         <p className="border-b px-4 py-3 font-display font-semibold">Notificaciones</p>
+        {verification && <Link to="/artesano/taller" onClick={() => void markVerificationRead()} className={`block border-b px-4 py-3 text-sm hover:bg-muted ${verification.read_at ? "" : "bg-accent/30"}`}>
+          <span className="flex items-center gap-2 font-medium"><BadgeCheck className="h-4 w-4 text-secondary" />¡Tu taller ha sido verificado!</span>
+          <span className="mt-1 block">Taller verificado</span>
+          <span className="block text-xs text-muted-foreground">{new Date(verification.approved_at).toLocaleString("es-PE", { timeZone: "America/Lima" })}</span>
+        </Link>}
         {data.length === 0 ? (
-          <p className="px-4 py-6 text-center text-sm text-muted-foreground">Aún no tienes pedidos nuevos.</p>
+          !verification && <p className="px-4 py-6 text-center text-sm text-muted-foreground">Aún no tienes pedidos nuevos.</p>
         ) : (
           <ul className="max-h-80 overflow-y-auto">
             {data.map((n) => (
