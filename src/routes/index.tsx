@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, BadgeCheck, Compass, HandHeart, MapPin, Package, Users } from "lucide-react";
+import { ArrowRight, BadgeCheck, Clock, Compass, HandHeart, MapPin, Package, Users } from "lucide-react";
 import heroImg from "@/assets/hero-telar.jpg";
 import { Button } from "@/components/ui/button";
 import { ArtisanAvatar } from "@/components/ArtisanAvatar";
@@ -231,7 +231,7 @@ function Index() {
                 {(a.bio || a.story) && <p className="mt-3 line-clamp-3 text-sm text-foreground/80">{a.bio || a.story}</p>}
                 <div className="mt-4 flex flex-wrap gap-2 text-xs">
                   <span className="flex items-center gap-1 rounded-full bg-muted px-2.5 py-1"><Package className="h-3 w-3" />{countBy[a.artisan_id!]} publicadas</span>
-                  <span className="flex items-center gap-1 rounded-full bg-secondary/15 px-2.5 py-1 text-secondary"><BadgeCheck className="h-3 w-3" />{verificationLabel[a.verification_status ?? ""] ?? a.verification_status}</span>
+                  <span className={`flex items-center gap-1 rounded-full px-2.5 py-1 ${a.verification_status === "verified" ? "bg-secondary/15 text-secondary" : "bg-muted text-muted-foreground"}`}>{a.verification_status === "verified" ? <BadgeCheck className="h-3 w-3" /> : <Clock className="h-3 w-3" />}{verificationLabel[a.verification_status ?? ""] ?? a.verification_status}</span>
                 </div>
                 <Button asChild variant="outline" className="mt-6 self-start rounded-full">
                   <Link to="/artesanos/$id" params={{ id: a.artisan_id! }}>Conocer taller <ArrowRight /></Link>

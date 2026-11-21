@@ -280,6 +280,9 @@ export type Database = {
           team: string | null
           tiktok_url: string | null
           user_id: string
+          verification_review_note: string | null
+          verification_reviewed_at: string | null
+          verification_reviewed_by: string | null
           verification_status: string
           video_url: string | null
           work_meaning: string | null
@@ -310,6 +313,9 @@ export type Database = {
           team?: string | null
           tiktok_url?: string | null
           user_id: string
+          verification_review_note?: string | null
+          verification_reviewed_at?: string | null
+          verification_reviewed_by?: string | null
           verification_status?: string
           video_url?: string | null
           work_meaning?: string | null
@@ -340,6 +346,9 @@ export type Database = {
           team?: string | null
           tiktok_url?: string | null
           user_id?: string
+          verification_review_note?: string | null
+          verification_reviewed_at?: string | null
+          verification_reviewed_by?: string | null
           verification_status?: string
           video_url?: string | null
           work_meaning?: string | null
@@ -1447,6 +1456,10 @@ export type Database = {
           usuario_id: string
         }[]
       }
+      review_artisan_workshop: {
+        Args: { _approve: boolean; _artisan_id: string; _note?: string }
+        Returns: undefined
+      }
       set_default_address: { Args: { _address_id: string }; Returns: undefined }
       shipping_zone_for: {
         Args: { _dest_province: string; _origin_province: string }
@@ -1455,6 +1468,20 @@ export type Database = {
       validate_cart_fulfillments: {
         Args: { _address_id: string; _choices: Json }
         Returns: undefined
+      }
+      workshop_registration_complete: {
+        Args: {
+          _address: string
+          _bio: string
+          _department: string
+          _district: string
+          _email: string
+          _full_name: string
+          _name: string
+          _phone: string
+          _province: string
+        }
+        Returns: boolean
       }
     }
     Enums: {

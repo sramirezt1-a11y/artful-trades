@@ -129,6 +129,7 @@ function TallerPage() {
             <Badge className={verified ? "bg-secondary text-secondary-foreground" : "bg-accent text-accent-foreground"}>{verified ? <BadgeCheck className="mr-1 h-3 w-3" /> : <Clock className="mr-1 h-3 w-3" />}{verificationLabel[workshop?.verification_status ?? "pending"]}</Badge>
           </div>
           <p className="whitespace-pre-line leading-relaxed text-muted-foreground">{workshop?.bio}</p>
+          {workshop?.verification_review_note && <p role="status" className="rounded-md bg-muted p-3 text-sm">Verificación rechazada: {workshop.verification_review_note}</p>}
           {workshop && <SocialLinks s={workshop} />}
         </div>
         {editing && <form onSubmit={submit} noValidate className="space-y-5 border-t border-border py-7">

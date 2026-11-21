@@ -204,6 +204,13 @@
       "when": 1795181196415,
       "tag": "0028_stock_alerts_service_only_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1795282449153,
+      "tag": "0029_private_workshop_verification",
+      "breakpoints": true
     }
   ]
 }

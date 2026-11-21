@@ -1,7 +1,7 @@
 import { materialsText } from "@/lib/materials";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { MapPin, PackageSearch } from "lucide-react";
+import { BadgeCheck, MapPin, PackageSearch } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,8 @@ export const Route = createFileRoute("/catalogo")({
       },
       { property: "og:title", content: "Catálogo — Artesanía hecha en Perú | AYNI" },
       { property: "og:description", content: "Piezas artesanales hechas en Perú, directo de los talleres." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   validateSearch: (s: Record<string, unknown>): { categoria?: number | undefined; q?: string | undefined } => ({
@@ -71,7 +73,7 @@ function Catalogo() {
     queryFn: async () => {
       let artisanQ = supabase
         .from("public_artisans")
-        .select("artisan_id, workshop_name, artisan_name, district_name, province_name, department_name");
+        .select("artisan_id, workshop_name, artisan_name, verification_status, district_name, province_name, department_name");
       const { data: artisans, error: aErr } = await artisanQ;
       if (aErr) throw aErr;
       const byId = new Map(artisans.map((a) => [a.artisan_id, a]));
@@ -224,6 +226,7 @@ function Catalogo() {
                       {p.artisan && (
                         <Link to="/artesanos/$id" params={{ id: p.artisan.artisan_id ?? "" }} className="mt-1 block text-xs text-muted-foreground hover:text-primary hover:underline">
                           {p.artisan.workshop_name}
+                          {p.artisan.verification_status === "verified" && <span className="mt-1 flex items-center gap-1 text-secondary"><BadgeCheck className="h-3 w-3" />Taller verificado</span>}
                         </Link>
                       )}
                       <CatalogCartButton productId={p.id} stock={p.stock} />

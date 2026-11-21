@@ -23,6 +23,7 @@ export async function fetchRoles(userId: string): Promise<AppRole[]> {
 }
 
 export function homeForRoles(roles: AppRole[]) {
+  if (roles.includes("admin")) return "/admin" as const;
   if (roles.includes("artisan")) return "/artesano" as const;
   return "/mi-cuenta" as const;
 }

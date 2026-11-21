@@ -38,11 +38,7 @@ export function useMyProducts() {
   });
 }
 
-export const verificationLabel: Record<string, string> = {
-  pending: "Pendiente de verificación",
-  verified: "Verificado",
-  rejected: "Rechazado",
-};
+export { verificationLabels as verificationLabel } from "@/lib/verification";
 
 export function locationText(w: {
   district?: { name: string } | null;
