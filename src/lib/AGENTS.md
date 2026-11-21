@@ -1,2 +1,3 @@
 - Abandoned-cart reminders use service-only atomic claims keyed by user and activity, persistent reservation tokens and idempotent confirmation; never auto-expire claims because an ambiguous mail result must not cause a duplicate.
 - Low-stock alerts use deferred paid-order triggers and private product-cycle reservations reset by replenishment above the threshold; isolated post-payment dispatch and permanent delivery claims prevent duplicates without changing order reminders.
+- Workshop verification uses existing user_roles and workshop status with database-derived registration completeness and authenticated admin-only review of other owners; rejection details remain private and public badges read the same persisted status.

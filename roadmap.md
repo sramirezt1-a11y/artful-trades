@@ -1,7 +1,7 @@
 # Roadmap AYNI
 
 ## En curso
-- Panel administrativo privado: revisión de artesanos, estados persistentes e insignias; autorizar únicamente la cuenta que indique la propietaria.
+- Panel administrativo privado: revisión de artesanos, estados persistentes e insignias; autorizar únicamente la cuenta existente indicada por la propietaria y verificar su acceso.
 
 ## Hecho
 - Stock bajo: secretos de AYNI_Stock_Bajo guardados, captura privada tras compra confirmada con stock ≤3, nueva alerta solo tras reposición >3 y envío HTTPS con reserva única; 34 pruebas y prueba transaccional pasan, sin eventos ni correos enviados.
