@@ -2,3 +2,4 @@
 - Low-stock alerts use deferred paid-order triggers and private product-cycle reservations reset by replenishment above the threshold; isolated post-payment dispatch and permanent delivery claims prevent duplicates without changing order reminders.
 - Workshop verification uses existing user_roles and workshop status with database-derived registration completeness and authenticated admin-only review of other owners; rejection details remain private, public badges read persisted status, and approval transitions upsert an owner-artisan-only bell notice.
 - Panel guards require the exact role and reserve admin accounts for the admin panel; no implicit administrator access to buyer or artisan panels.
+- Admin dashboard metrics, filters and ordering derive only from the existing authenticated workshop list; review calls and approval notifications remain unchanged to keep redesigns presentation-only.

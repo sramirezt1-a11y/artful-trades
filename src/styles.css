@@ -63,6 +63,9 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-admin-surface: var(--admin-surface);
+  --color-admin-canvas: var(--admin-canvas);
+  --color-admin-line: var(--admin-line);
 }
 
 :root {
@@ -101,6 +104,9 @@
   --sidebar-accent-foreground: oklch(0.384 0.056 48.4);
   --sidebar-border: oklch(0.86 0.03 70);
   --sidebar-ring: oklch(0.599 0.151 39.7);
+  --admin-surface: oklch(0.995 0.002 82.8);
+  --admin-canvas: oklch(0.974 0.008 82.8);
+  --admin-line: oklch(0.916 0.012 82.8);
 }
 
 .dark {
@@ -136,6 +142,9 @@
   --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.551 0.027 264.364);
+  --admin-surface: var(--card);
+  --admin-canvas: var(--background);
+  --admin-line: var(--border);
 }
 
 @layer base {
