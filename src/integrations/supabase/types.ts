@@ -298,6 +298,8 @@ export type Database = {
           department_code: string | null
           district_code: string | null
           facebook_url: string | null
+          hidden_at: string | null
+          hidden_by: string | null
           id: string
           inspiration: string | null
           instagram_url: string | null
@@ -331,6 +333,8 @@ export type Database = {
           department_code?: string | null
           district_code?: string | null
           facebook_url?: string | null
+          hidden_at?: string | null
+          hidden_by?: string | null
           id?: string
           inspiration?: string | null
           instagram_url?: string | null
@@ -364,6 +368,8 @@ export type Database = {
           department_code?: string | null
           district_code?: string | null
           facebook_url?: string | null
+          hidden_at?: string | null
+          hidden_by?: string | null
           id?: string
           inspiration?: string | null
           instagram_url?: string | null
@@ -1494,6 +1500,10 @@ export type Database = {
         Returns: undefined
       }
       set_default_address: { Args: { _address_id: string }; Returns: undefined }
+      set_workshop_visibility: {
+        Args: { _artisan_id: string; _hidden: boolean }
+        Returns: undefined
+      }
       shipping_zone_for: {
         Args: { _dest_province: string; _origin_province: string }
         Returns: string

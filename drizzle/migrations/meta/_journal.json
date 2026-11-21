@@ -218,6 +218,13 @@
       "when": 1795283254753,
       "tag": "0030_artisan_verification_bell",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1795286065401,
+      "tag": "0031_admin_workshop_visibility",
+      "breakpoints": true
     }
   ]
 }

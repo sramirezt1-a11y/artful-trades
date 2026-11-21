@@ -18,6 +18,8 @@ import {
   X,
   FileClock,
   RefreshCw,
+  Trash2,
+  RotateCcw,
 } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 import { useState } from "react";
@@ -43,7 +45,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/useAuth";
-import { listArtisansForReview, reviewArtisan } from "@/lib/admin.functions";
+import { listArtisansForReview, reviewArtisan, setWorkshopVisibility } from "@/lib/admin.functions";
 import {
   canReviewWorkshop,
   registrationRequirements,
@@ -82,6 +84,8 @@ function AdminPanel() {
   const qc = useQueryClient();
   const load = useServerFn(listArtisansForReview);
   const review = useServerFn(reviewArtisan);
+  const setVisibility = useServerFn(setWorkshopVisibility);
+  const [visibilityTarget, setVisibilityTarget] = useState<string | null>(null);
   const {
     data: artisans = [],
     isPending,
@@ -136,6 +140,19 @@ function AdminPanel() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const selected = artisans.find((w) => w.user_id === selectedId);
+  const target = artisans.find((w) => w.user_id === visibilityTarget);
+  const visibilityChange = useMutation({
+    mutationFn: () => {
+      if (!target || !roles.includes("admin")) throw new Error("No autorizado");
+      return setVisibility({ data: { artisanId: target.user_id, hidden: !target.hidden_at } });
+    },
+    onSuccess: async () => {
+      toast.success(target?.hidden_at ? "Taller restaurado" : "Taller retirado del listado público");
+      setVisibilityTarget(null);
+      await qc.invalidateQueries();
+    },
+    onError: (error) => toast.error(error.message),
+  });
   const requirements = selected ? registrationRequirements(selected) : [];
   const complete = requirements.every((r) => r.complete);
   const change = useMutation({
@@ -634,6 +651,7 @@ function AdminPanel() {
                             {new Date(w.created_at).toLocaleDateString("es-PE")}
                           </td>
                           <td className="px-2 py-4 sm:px-4">
+                            {w.hidden_at && <span className="mb-1 block text-xs font-medium text-destructive">Retirado</span>}
                             <span
                               className={`inline-flex max-w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-[10px] font-medium sm:text-xs ${w.verification_status === "verified" ? "bg-secondary/10 text-secondary" : w.verification_status === "pending" ? "bg-primary/10 text-primary" : "bg-muted/60 text-muted-foreground"}`}
                             >
@@ -646,6 +664,7 @@ function AdminPanel() {
                             </span>
                           </td>
                           <td className="px-2 py-4 text-right sm:px-5">
+                            <div className="flex flex-wrap justify-end gap-1">
                             <Button
                               variant="outline"
                               size="sm"
@@ -655,6 +674,17 @@ function AdminPanel() {
                               Revisar
                               <ChevronRight className="hidden sm:block" />
                             </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className={w.hidden_at ? "size-8 text-secondary" : "size-8 text-destructive"}
+                              aria-label={`${w.hidden_at ? "Restaurar" : "Eliminar"} taller ${w.workshop_name || "sin nombre"}`}
+                              title={w.hidden_at ? "Restaurar taller" : "Eliminar del listado público"}
+                              onClick={() => setVisibilityTarget(w.user_id)}
+                            >
+                              {w.hidden_at ? <RotateCcw /> : <Trash2 />}
+                            </Button>
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -847,6 +877,24 @@ function AdminPanel() {
                 )}
               </div>
             )}
+          </DialogContent>
+        </Dialog>
+        <Dialog open={!!target} onOpenChange={(open) => { if (!open && !visibilityChange.isPending) setVisibilityTarget(null); }}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>{target?.hidden_at ? "Restaurar taller" : "Eliminar del listado público"}</DialogTitle>
+              <DialogDescription>
+                {target?.hidden_at
+                  ? `«${target.workshop_name || "Taller sin nombre"}» volverá a aparecer en los perfiles e historias públicos.`
+                  : `«${target?.workshop_name || "Taller sin nombre"}» dejará de aparecer en los perfiles e historias públicos. Se conservarán su cuenta, productos y pedidos.`}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button variant="outline" disabled={visibilityChange.isPending} onClick={() => setVisibilityTarget(null)}>Cancelar</Button>
+              <Button variant={target?.hidden_at ? "default" : "destructive"} disabled={visibilityChange.isPending} onClick={() => visibilityChange.mutate()}>
+                {visibilityChange.isPending ? "Guardando…" : target?.hidden_at ? "Restaurar taller" : "Eliminar del listado público"}
+              </Button>
+            </div>
           </DialogContent>
         </Dialog>
       </main>

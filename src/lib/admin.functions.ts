@@ -38,3 +38,14 @@ export const reviewArtisan = createServerFn({ method: "POST" })
     if (error) throw new Error("No se pudo revisar el taller. Comprueba sus datos e inténtalo de nuevo.");
     return { success: true };
   });
+
+export const setWorkshopVisibility = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => z.object({ artisanId: z.string().uuid(), hidden: z.boolean() }).strict().parse(input))
+  .handler(async ({ data, context }) => {
+    const { data: allowed, error: roleError } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (roleError || allowed !== true) throw new Error("No autorizado");
+    const { error } = await context.supabase.rpc("set_workshop_visibility", { _artisan_id: data.artisanId, _hidden: data.hidden });
+    if (error) throw new Error("No se pudo cambiar la visibilidad del taller. Inténtalo de nuevo.");
+    return { success: true };
+  });

@@ -3,3 +3,4 @@
 - Workshop verification uses existing user_roles and workshop status with database-derived registration completeness and authenticated admin-only review of other owners; rejection details remain private, public badges read persisted status, and approval transitions upsert an owner-artisan-only bell notice.
 - Panel guards require the exact role and reserve admin accounts for the admin panel; no implicit administrator access to buyer or artisan panels.
 - Admin dashboard metrics, filters and ordering derive only from the existing authenticated workshop list; review calls and approval notifications remain unchanged to keep redesigns presentation-only.
+- Workshop removal is reversible: admin-only visibility RPC and a database guard hide public_artisans rows while preserving accounts, products and order history.
