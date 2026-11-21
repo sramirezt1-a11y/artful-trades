@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/useAuth";
 import { listArtisansForReview, reviewArtisan } from "@/lib/admin.functions";
-import { canReviewWorkshop, verificationLabels } from "@/lib/verification";
+import { canReviewWorkshop, registrationRequirements, verificationLabels } from "@/lib/verification";
 import { locationText } from "@/lib/artisan";
 
 export const Route = createFileRoute("/admin")({
@@ -40,6 +40,8 @@ function AdminPanel() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const selected = artisans.find((w) => w.user_id === selectedId);
+  const requirements = selected ? registrationRequirements(selected) : [];
+  const complete = requirements.every((r) => r.complete);
   const change = useMutation({
     mutationFn: (approve: boolean) => {
       if (!selected || !user || !canReviewWorkshop(roles, user.id, selected.user_id)) throw new Error("No autorizado");
@@ -80,16 +82,17 @@ function AdminPanel() {
           <dl className="grid gap-4 text-sm sm:grid-cols-2">{[
             ["Correo", selected.profile?.email], ["Teléfono", selected.profile?.phone],
             ["Ubicación", locationText(selected)], ["Dirección privada", [selected.address_line, selected.address_number].filter(Boolean).join(" ")],
-            ["Referencia", selected.reference], ["Registrado", new Date(selected.created_at).toLocaleDateString("es-PE")],
+            ["Referencia", selected.reference], ["Código postal", selected.postal_code], ["Registrado", new Date(selected.created_at).toLocaleDateString("es-PE")],
           ].map(([label, value]) => <div key={label}><dt className="text-muted-foreground">{label}</dt><dd className="mt-1 break-words">{value || "Sin registrar"}</dd></div>)}</dl>
           <section className="border-t border-border pt-4"><h3 className="font-semibold">Descripción</h3><p className="mt-2 whitespace-pre-line break-words text-sm">{selected.bio || "Sin registrar"}</p></section>
           {selected.story && <section><h3 className="font-semibold">Mi historia</h3><p className="mt-2 whitespace-pre-line break-words text-sm">{selected.story}</p></section>}
           {[ ["Experiencia (años)", selected.years_experience], ["Equipo", selected.team], ["Significado del trabajo", selected.work_meaning], ["Inspiración", selected.inspiration], ["Instagram", selected.instagram_url], ["Facebook", selected.facebook_url], ["TikTok", selected.tiktok_url], ["Video", selected.video_url] ].filter(([, value]) => value !== null && value !== "").map(([label, value]) => <div key={label}><p className="text-sm font-semibold">{label}</p><p className="break-all text-sm text-muted-foreground">{value}</p></div>)}
           {selected.verification_reviewed_at && <p className="text-sm text-muted-foreground">Última revisión: {new Date(selected.verification_reviewed_at).toLocaleString("es-PE")}</p>}
           {selected.verification_review_note && <p role="status" className="rounded-md bg-muted p-3 text-sm">Motivo de rechazo: {selected.verification_review_note}</p>}
+          <section className="border-t border-border pt-4"><h3 className="font-semibold">Campos obligatorios</h3><ul className="mt-3 grid gap-2 text-sm sm:grid-cols-2">{requirements.map((r) => <li key={r.label} className="flex items-center gap-2">{r.complete ? <Check className="h-4 w-4 shrink-0 text-secondary" /> : <X className="h-4 w-4 shrink-0 text-destructive" />}<span>{r.label}: {r.complete ? "Completo" : "Falta completar"}</span></li>)}</ul></section>
           {user && canReviewWorkshop(roles, user.id, selected.user_id) ? <div className="space-y-3 border-t border-border pt-4">
             <label className="block text-sm font-medium" htmlFor="review-note">Motivo del rechazo</label><Textarea id="review-note" maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
-            <div className="flex flex-wrap justify-end gap-3"><Button variant="outline" disabled={change.isPending || !note.trim()} onClick={() => change.mutate(false)}><X className="h-4 w-4" />Rechazar</Button><Button disabled={change.isPending || selected.verification_status !== "pending"} onClick={() => change.mutate(true)}><Check className="h-4 w-4" />{change.isPending ? "Guardando…" : "Aprobar taller"}</Button></div>
+            <div className="flex flex-wrap justify-end gap-3"><Button variant="outline" disabled={change.isPending || !note.trim()} onClick={() => change.mutate(false)}><X className="h-4 w-4" />Rechazar</Button><Button disabled={change.isPending || !complete || selected.verification_status === "verified"} onClick={() => change.mutate(true)}><Check className="h-4 w-4" />{change.isPending ? "Guardando…" : "Aprobar taller"}</Button></div>
           </div> : <p className="text-sm text-muted-foreground">No puedes verificar tu propio taller.</p>}
         </div>}
       </DialogContent>
