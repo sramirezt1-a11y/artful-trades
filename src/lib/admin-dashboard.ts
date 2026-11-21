@@ -3,16 +3,18 @@ export interface AdminListItem {
   workshop_name: string;
   verification_status: string;
   created_at: string;
+  hidden_at?: string | null;
   profile: { full_name: string; email: string } | null;
   province: { department: { name: string } | null } | null;
 }
 
 export function adminStatusCounts(items: readonly AdminListItem[]) {
+  const active = items.filter((item) => !item.hidden_at);
   return {
-    all: items.length,
-    pending: items.filter((item) => item.verification_status === "pending").length,
-    verified: items.filter((item) => item.verification_status === "verified").length,
-    incomplete: items.filter((item) =>
+    all: active.length,
+    pending: active.filter((item) => item.verification_status === "pending").length,
+    verified: active.filter((item) => item.verification_status === "verified").length,
+    incomplete: active.filter((item) =>
       ["incomplete", "rejected"].includes(item.verification_status),
     ).length,
   };
@@ -29,7 +31,8 @@ export function adminArtisanRows<T extends AdminListItem>(
   return items
     .filter(
       (item) =>
-        (status === "all" ||
+        (status === "hidden" ? !!item.hidden_at : !item.hidden_at) &&
+        (status === "hidden" || status === "all" ||
           item.verification_status === status ||
           (status === "incomplete" && item.verification_status === "rejected")) &&
         (department === "all" || item.province?.department?.name === department) &&

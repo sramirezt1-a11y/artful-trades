@@ -105,7 +105,7 @@ function AdminPanel() {
   const counts = adminStatusCounts(artisans);
   const departments = [
     ...new Set(
-      artisans.map((w) => w.province?.department?.name).filter((name): name is string => !!name),
+      artisans.filter((w) => !w.hidden_at).map((w) => w.province?.department?.name).filter((name): name is string => !!name),
     ),
   ].sort((a, b) => a.localeCompare(b, "es"));
   const states = [
@@ -417,7 +417,7 @@ function AdminPanel() {
                   </p>
                 ) : (
                   artisans
-                    .filter((w) => w.verification_status === "pending")
+                    .filter((w) => !w.hidden_at && w.verification_status === "pending")
                     .slice(0, 3)
                     .map((w) => (
                       <div key={w.user_id} className="flex items-center gap-3 py-3">
@@ -497,6 +497,7 @@ function AdminPanel() {
                       {state.fullLabel}
                     </SelectItem>
                   ))}
+                  <SelectItem value="hidden">Retirados</SelectItem>
                 </SelectContent>
               </Select>
               <Select

@@ -37,6 +37,19 @@ const items = [
 ];
 
 describe("admin dashboard derives existing workshop data", () => {
+  it("excludes removed workshops from the main list after refreshed data arrives", () => {
+    const refreshed = items.map((item) => ({ ...item, hidden_at: item.user_id === "1" ? "2026-11-21T18:38:00Z" : null }));
+    expect(adminArtisanRows(refreshed, "", "all", "all", "newest").map((item) => item.user_id)).toEqual(["4", "3", "2"]);
+    expect(adminArtisanRows(refreshed, "Tejidos", "pending", "all", "newest")).toEqual([]);
+  });
+  it("excludes removed workshops from active statistics", () => {
+    const refreshed = items.map((item) => ({ ...item, hidden_at: item.user_id === "1" ? "2026-11-21T18:38:00Z" : null }));
+    expect(adminStatusCounts(refreshed)).toEqual({ all: 3, pending: 0, verified: 1, incomplete: 2 });
+  });
+  it("shows removed workshops only when explicitly filtering for removed records", () => {
+    const refreshed = items.map((item) => ({ ...item, hidden_at: item.user_id === "1" ? "2026-11-21T18:38:00Z" : null }));
+    expect(adminArtisanRows(refreshed, "", "hidden", "all", "newest").map((item) => item.user_id)).toEqual(["1"]);
+  });
   it("counts all real rows and groups rejected registrations as incomplete", () => {
     expect(adminStatusCounts(items)).toEqual({ all: 4, pending: 1, verified: 1, incomplete: 2 });
   });
