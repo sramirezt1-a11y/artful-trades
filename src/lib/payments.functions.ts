@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { isDemoPreviewHost } from "@/lib/payment-mode";
+import { isDemoPaymentHost, isDemoPreviewHost } from "@/lib/payment-mode";
 
 /**
  * Starts a Mercado Pago Checkout Pro payment for one of the caller's unpaid orders.
@@ -63,7 +63,7 @@ export const getPaymentConfig = createServerFn({ method: "GET" }).handler(async 
   const publicKey = process.env["MERCADOPAGO_PUBLIC_KEY"] ?? null;
   const ready = !!publicKey && !!process.env["MERCADOPAGO_ACCESS_TOKEN"];
   const host = new URL(getRequest().url).hostname;
-  return { ready, publicKey: ready ? publicKey : null, demoEnabled: isDemoPreviewHost(host) };
+  return { ready, publicKey: ready ? publicKey : null, demoEnabled: !ready && isDemoPaymentHost(host) };
 });
 
 /**
@@ -143,9 +143,9 @@ export const payOrderDemo = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ orderId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     if (process.env["MERCADOPAGO_ACCESS_TOKEN"]) throw new Error("El modo demostración está desactivado.");
-    // Demo payments only on the preview / local dev server, never on the published site.
+    // Explicitly authorized AYNI demo hosts; caller ownership remains mandatory.
     const host = new URL(getRequest().url).hostname;
-    if (!isDemoPreviewHost(host)) throw new Error("El pago real aún no está activado. Tu pedido queda en «Esperando pago».");
+    if (!isDemoPaymentHost(host)) throw new Error("El pago simulado no está disponible en esta dirección.");
     const { data: order, error } = await context.supabase.from("orders").select("id, status, buyer_id").eq("id", data.orderId).single();
     if (error || !order || order.buyer_id !== context.userId) throw new Error("Pedido no encontrado");
     if (order.status !== "pending") return { status: "approved" as const };

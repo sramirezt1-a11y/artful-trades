@@ -1,6 +1,7 @@
 # Roadmap AYNI
 
 ## Hecho
+- Compras simuladas autorizadas también en la web publicada: servidor permite solo AYNI/vistas previas y pedidos propios, configuración refrescada al entrar; 17 pruebas pasan, formularios de tarjeta/Yape habilitan confirmación con respuestas locales controladas, sin cobros ni pedidos de prueba.
 - Confirmación independiente de compra simulada a Make: secretos propios guardados, seis campos reales del pedido y reserva persistente; 39 pruebas y verificación transaccional pasan, sin envíos reales ni cambios en automatizaciones existentes.
 - Talleres retirados excluidos de la lista principal del panel y estadísticas; solo visibles al elegir «Retirados» para restaurarlos, incluso tras actualizar.
 - Administradora: papelera con confirmación para retirar talleres de perfiles e historias públicos y opción de restaurar; cuentas, productos y pedidos conservados. 20 pruebas pasan; retiro persistente y restauración comprobados con Taller Prueba, que quedó visible como antes; confirmación móvil sin desbordamiento.
@@ -23,6 +24,7 @@
 - Seguir talleres + notificaciones por publicaciones reales.
 
 ## Pendiente
+- Publicar la habilitación de compras simuladas y comprobar una próxima compra autorizada; no se realizó compra completa porque la cuenta tenía carrito vacío y no se deben generar eventos/correos reales de prueba.
 - Publicar la confirmación independiente de compra simulada y comprobar en Make la recepción de una próxima compra autorizada; no se enviaron pruebas al webhook.
 - Publicar la alerta de stock bajo y comprobar la recepción de la próxima venta elegible en Make; el destino real no se ha probado con eventos y Make debe deduplicar por evento_id antes del correo.
 - Publicar la recuperación de contraseña y comprobar la entrega de un enlace real en un correo autorizado; no se enviaron correos ni se cambiaron cuentas para probar.

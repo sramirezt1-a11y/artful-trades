@@ -52,7 +52,7 @@ function Checkout() {
   const navigate = useNavigate();
   const pay = useServerFn(payOrder);
   const payDemo = useServerFn(payOrderDemo);
-  const config = useQuery({ queryKey: ["mp-config"], queryFn: () => getPaymentConfig(), staleTime: Infinity });
+  const config = useQuery({ queryKey: ["mp-config"], queryFn: () => getPaymentConfig(), staleTime: 0, refetchOnMount: "always" });
   const { data: items = [], isLoading } = useCart();
   const { data: addresses = [] } = useMyAddresses();
   const [addressId, setAddressId] = useState<string | null>(null);
@@ -139,6 +139,10 @@ function Checkout() {
   async function confirmAndPay() {
     if (submitting.current) return;
     setPayError(null);
+    if (!ready && !config.data?.demoEnabled) {
+      setPayError("El pago simulado no está disponible en esta dirección. Abre AYNI para confirmar sin cobro real.");
+      return;
+    }
     if (config.data?.demoEnabled && !ready) {
       const err = demoFields.current ? demoFields.current.validate() : "Completa el pago simulado";
       if (err) { setPayError(err); return; }
@@ -171,7 +175,7 @@ function Checkout() {
         qc.invalidateQueries({ queryKey: ["cart", user?.id] });
       }
       if (!ready) {
-        // Demo mode: no payment details are requested or sent; preview-only server authorization remains authoritative.
+        // Fictitious payment details stay local; server checks the host and order owner.
         await payDemo({ data: { orderId: id! } });
         qc.invalidateQueries({ queryKey: ["buyer-orders"] });
         qc.invalidateQueries({ queryKey: ["cart", user?.id] });
@@ -286,11 +290,11 @@ function Checkout() {
               )}
             </div>
             <p className="mt-4 flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Lock className="h-3.5 w-3.5" /> Tus datos los procesa Mercado Pago. AYNI no guarda tu tarjeta, CVV ni códigos de Yape.
+              <Lock className="h-3.5 w-3.5" /> {config.data?.demoEnabled && !ready ? "Compra simulada sin cobro real. Los datos ficticios no se envían ni se guardan." : "Tus datos los procesa Mercado Pago. AYNI no guarda tu tarjeta, CVV ni códigos de Yape."}
             </p>
             {!config.isLoading && !ready && (
               <p className="mt-3 rounded-xl bg-muted p-3 text-sm text-muted-foreground">
-                El pago real aún no está activado en AYNI. Puedes probar el formulario en modo demostración: tu pedido se crea de verdad, pero no se realiza ningún cobro ni se guardan datos de tarjeta o Yape.
+                {config.data?.demoEnabled ? "Pago de demostración: confirma con datos ficticios, sin cobro real ni guardar datos de tarjeta o Yape." : "El pago no está disponible en esta dirección."}
               </p>
             )}
           </section>

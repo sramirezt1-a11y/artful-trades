@@ -37,7 +37,7 @@
 - AYNI commission (10% of product lines only, never shipping) is computed per order line in integer cents by `commissionTotals`/`lineCommission` in `src/lib/sales.ts` and shown via `MoneyBreakdown` — one formula for summary, sales and order detail.
 - Follows in artisan_follows (notify flag); a trigger on products publishing writes notifications rows for followers with notify — notifications come only from real publications.
 - Make sync uses service-only per-order/artisan outbox keys and atomic claims. Private enabled_at gates new paid orders; versioned cron requests prevent older deployments sending incomplete payloads. State queries require sent events — protects contacts and keeps checkout independent.
-- Demo checkout availability is determined on the server from a strict localhost/Lovable-preview hostname allowlist; preview demo purchases bypass payment-field collection, while published sites retain the real-payment gate.
+- Demo payment uses a server allowlist; configuration and confirmation share it and require order ownership. Fictitious fields stay local, never sent or stored.
 - Artisan order notifications are created by a database trigger only when a demo order moves from pending to paid; owner-scoped RLS and unique order-item keys prevent cross-artisan access and duplicate alerts.
 - Make shared-secret authentication accepts MAKE_API_KEY_NEW and the legacy MAKE_API_KEY via x-make-apikey with timing-safe comparisons — allows key rotation without changing outbound or cron authentication.
 - Make dispatch resolves buyer email server-side from Auth using orders.buyer_id, never payload input — prevents contact spoofing without altering checkout.

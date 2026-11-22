@@ -5,3 +5,4 @@
 - Admin dashboard metrics, filters and ordering derive only from the existing authenticated workshop list; review calls and approval notifications remain unchanged to keep redesigns presentation-only.
 - Workshop removal is reversible: admin-only visibility RPC and a database guard hide public_artisans rows; admin lists and active metrics exclude removed rows except for the explicit removed filter, preserving accounts, products and order history.
 - Simulated-purchase confirmations use an independent service-only paid-transition outbox, order snapshots, Auth-resolved buyer email and permanent atomic claims; isolated dispatch and separate secrets preserve existing Make flows and prevent ambiguous-response duplicates.
+- Demo checkout uses a server hostname classifier shared by configuration and payment authorization; refresh configuration on entry and reject unavailable simulation before creating an unpaid order.
