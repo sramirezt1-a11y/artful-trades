@@ -1,5 +1,8 @@
 # Roadmap AYNI
 
+## En curso
+- Confirmación independiente de compra simulada a Make: secretos propios, datos reales del pedido y reserva persistente para evitar duplicados; conservar automatizaciones existentes.
+
 ## Hecho
 - Talleres retirados excluidos de la lista principal del panel y estadísticas; solo visibles al elegir «Retirados» para restaurarlos, incluso tras actualizar.
 - Administradora: papelera con confirmación para retirar talleres de perfiles e historias públicos y opción de restaurar; cuentas, productos y pedidos conservados. 20 pruebas pasan; retiro persistente y restauración comprobados con Taller Prueba, que quedó visible como antes; confirmación móvil sin desbordamiento.
