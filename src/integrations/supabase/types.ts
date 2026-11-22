@@ -538,6 +538,53 @@ export type Database = {
           },
         ]
       }
+      make_purchase_confirmations: {
+        Row: {
+          buyer_id: string
+          confirmed_at: string
+          created_at: string
+          id: string
+          last_error: string | null
+          order_id: string
+          order_number: number
+          products: Json
+          sent_at: string | null
+          status: string
+        }
+        Insert: {
+          buyer_id: string
+          confirmed_at: string
+          created_at?: string
+          id?: string
+          last_error?: string | null
+          order_id: string
+          order_number: number
+          products: Json
+          sent_at?: string | null
+          status?: string
+        }
+        Update: {
+          buyer_id?: string
+          confirmed_at?: string
+          created_at?: string
+          id?: string
+          last_error?: string | null
+          order_id?: string
+          order_number?: number
+          products?: Json
+          sent_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "make_purchase_confirmations_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       make_sync_settings: {
         Row: {
           enabled: boolean
@@ -1361,6 +1408,27 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "make_order_deliveries"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      claim_make_purchase_confirmation: {
+        Args: { _order_id: string }
+        Returns: {
+          buyer_id: string
+          confirmed_at: string
+          created_at: string
+          id: string
+          last_error: string | null
+          order_id: string
+          order_number: number
+          products: Json
+          sent_at: string | null
+          status: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "make_purchase_confirmations"
           isOneToOne: false
           isSetofReturn: true
         }

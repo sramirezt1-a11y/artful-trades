@@ -154,5 +154,7 @@ export const payOrderDemo = createServerFn({ method: "POST" })
     if (e) throw new Error("No se pudo confirmar el pedido demo.");
     const { notifyLowStockAfterPayment } = await import("@/lib/stock-alerts.server");
     await notifyLowStockAfterPayment(order.id);
+    const { notifySimulatedPurchase } = await import("@/lib/purchase-confirmation.server");
+    await notifySimulatedPurchase(order.id);
     return { status: "approved" as const };
   });

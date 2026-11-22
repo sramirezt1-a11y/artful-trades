@@ -225,6 +225,13 @@
       "when": 1795286065401,
       "tag": "0031_admin_workshop_visibility",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1795314166847,
+      "tag": "0032_make_simulated_purchase_confirmations",
+      "breakpoints": true
     }
   ]
 }
