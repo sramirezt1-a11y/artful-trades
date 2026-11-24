@@ -232,6 +232,13 @@
       "when": 1795314166847,
       "tag": "0032_make_simulated_purchase_confirmations",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1795526537138,
+      "tag": "0033_make_welcome_emails",
+      "breakpoints": true
     }
   ]
 }

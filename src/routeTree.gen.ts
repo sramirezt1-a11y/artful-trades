@@ -38,6 +38,7 @@ import { Route as ApiPublicMakeAbandonedCartsReminderRouteImport } from './route
 import { Route as ApiPublicMakeOrdersDispatchRouteImport } from './routes/api/public/make-orders-dispatch'
 import { Route as ApiPublicMakeOrdersStateRouteImport } from './routes/api/public/make-orders-state'
 import { Route as ApiPublicMakeStockDispatchRouteImport } from './routes/api/public/make-stock-dispatch'
+import { Route as ApiPublicMakeWelcomeDispatchRouteImport } from './routes/api/public/make-welcome-dispatch'
 import { Route as ApiPublicMercadopagoRouteImport } from './routes/api/public/mercadopago'
 import { Route as ArtesanoProductosIndexRouteImport } from './routes/artesano.productos.index'
 import { Route as ArtesanoProductosIdRouteImport } from './routes/artesano.productos.$id'
@@ -195,6 +196,12 @@ const ApiPublicMakeStockDispatchRoute =
     path: '/api/public/make-stock-dispatch',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicMakeWelcomeDispatchRoute =
+  ApiPublicMakeWelcomeDispatchRouteImport.update({
+    id: '/api/public/make-welcome-dispatch',
+    path: '/api/public/make-welcome-dispatch',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicMercadopagoRoute = ApiPublicMercadopagoRouteImport.update({
   id: '/api/public/mercadopago',
   path: '/api/public/mercadopago',
@@ -256,6 +263,7 @@ export interface FileRoutesByFullPath {
   '/api/public/make-orders-dispatch': typeof ApiPublicMakeOrdersDispatchRoute
   '/api/public/make-orders-state': typeof ApiPublicMakeOrdersStateRoute
   '/api/public/make-stock-dispatch': typeof ApiPublicMakeStockDispatchRoute
+  '/api/public/make-welcome-dispatch': typeof ApiPublicMakeWelcomeDispatchRoute
   '/api/public/mercadopago': typeof ApiPublicMercadopagoRoute
   '/artesano/productos/$id': typeof ArtesanoProductosIdRoute
   '/artesano/productos/nuevo': typeof ArtesanoProductosNuevoRoute
@@ -291,6 +299,7 @@ export interface FileRoutesByTo {
   '/api/public/make-orders-dispatch': typeof ApiPublicMakeOrdersDispatchRoute
   '/api/public/make-orders-state': typeof ApiPublicMakeOrdersStateRoute
   '/api/public/make-stock-dispatch': typeof ApiPublicMakeStockDispatchRoute
+  '/api/public/make-welcome-dispatch': typeof ApiPublicMakeWelcomeDispatchRoute
   '/api/public/mercadopago': typeof ApiPublicMercadopagoRoute
   '/artesano/productos/$id': typeof ArtesanoProductosIdRoute
   '/artesano/productos/nuevo': typeof ArtesanoProductosNuevoRoute
@@ -329,6 +338,7 @@ export interface FileRoutesById {
   '/api/public/make-orders-dispatch': typeof ApiPublicMakeOrdersDispatchRoute
   '/api/public/make-orders-state': typeof ApiPublicMakeOrdersStateRoute
   '/api/public/make-stock-dispatch': typeof ApiPublicMakeStockDispatchRoute
+  '/api/public/make-welcome-dispatch': typeof ApiPublicMakeWelcomeDispatchRoute
   '/api/public/mercadopago': typeof ApiPublicMercadopagoRoute
   '/artesano/productos/$id': typeof ArtesanoProductosIdRoute
   '/artesano/productos/nuevo': typeof ArtesanoProductosNuevoRoute
@@ -368,6 +378,7 @@ export interface FileRouteTypes {
     | '/api/public/make-orders-dispatch'
     | '/api/public/make-orders-state'
     | '/api/public/make-stock-dispatch'
+    | '/api/public/make-welcome-dispatch'
     | '/api/public/mercadopago'
     | '/artesano/productos/$id'
     | '/artesano/productos/nuevo'
@@ -403,6 +414,7 @@ export interface FileRouteTypes {
     | '/api/public/make-orders-dispatch'
     | '/api/public/make-orders-state'
     | '/api/public/make-stock-dispatch'
+    | '/api/public/make-welcome-dispatch'
     | '/api/public/mercadopago'
     | '/artesano/productos/$id'
     | '/artesano/productos/nuevo'
@@ -440,6 +452,7 @@ export interface FileRouteTypes {
     | '/api/public/make-orders-dispatch'
     | '/api/public/make-orders-state'
     | '/api/public/make-stock-dispatch'
+    | '/api/public/make-welcome-dispatch'
     | '/api/public/mercadopago'
     | '/artesano/productos/$id'
     | '/artesano/productos/nuevo'
@@ -470,6 +483,7 @@ export interface RootRouteChildren {
   ApiPublicMakeOrdersDispatchRoute: typeof ApiPublicMakeOrdersDispatchRoute
   ApiPublicMakeOrdersStateRoute: typeof ApiPublicMakeOrdersStateRoute
   ApiPublicMakeStockDispatchRoute: typeof ApiPublicMakeStockDispatchRoute
+  ApiPublicMakeWelcomeDispatchRoute: typeof ApiPublicMakeWelcomeDispatchRoute
   ApiPublicMercadopagoRoute: typeof ApiPublicMercadopagoRoute
 }
 
@@ -678,6 +692,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMakeStockDispatchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/make-welcome-dispatch': {
+      id: '/api/public/make-welcome-dispatch'
+      path: '/api/public/make-welcome-dispatch'
+      fullPath: '/api/public/make-welcome-dispatch'
+      preLoaderRoute: typeof ApiPublicMakeWelcomeDispatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/mercadopago': {
       id: '/api/public/mercadopago'
       path: '/api/public/mercadopago'
@@ -792,6 +813,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMakeOrdersDispatchRoute: ApiPublicMakeOrdersDispatchRoute,
   ApiPublicMakeOrdersStateRoute: ApiPublicMakeOrdersStateRoute,
   ApiPublicMakeStockDispatchRoute: ApiPublicMakeStockDispatchRoute,
+  ApiPublicMakeWelcomeDispatchRoute: ApiPublicMakeWelcomeDispatchRoute,
   ApiPublicMercadopagoRoute: ApiPublicMercadopagoRoute,
 }
 export const routeTree = rootRouteImport
