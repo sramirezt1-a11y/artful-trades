@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 // Only name and email ever leave AYNI — never passwords or tokens.
-export const welcomePayload = z.object({ nombre: z.string(), correo: z.string().email() }).strict();
+export const welcomePayload = z.object({ nombre: z.string().trim().min(1), correo: z.string().trim().email() }).strict();
 
 // Backoff between retries when Make does not confirm: 1, 2, 4… minutes, capped at 60.
 export function welcomeRetryDelayMinutes(attempts: number): number {

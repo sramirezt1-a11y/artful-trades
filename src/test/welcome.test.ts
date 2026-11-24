@@ -17,3 +17,12 @@ describe("bienvenida Make", () => {
     expect(welcomeWebhookTarget("https://evil.com/abc")).toBeNull();
   });
 });
+
+import { welcomePayload as wp } from "@/lib/welcome";
+describe("welcome payload no vacío", () => {
+  it("rechaza nombre o correo vacíos", () => {
+    expect(wp.safeParse({ nombre: "  ", correo: "a@b.pe" }).success).toBe(false);
+    expect(wp.safeParse({ nombre: "Ana", correo: "" }).success).toBe(false);
+    expect(wp.safeParse({ nombre: "Ana", correo: "a@b.pe" }).success).toBe(true);
+  });
+});
