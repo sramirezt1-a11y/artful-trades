@@ -57,3 +57,14 @@ describe("Abandoned cart reminders", () => {
     expect((await handleCartReminderRequest(request({ accion: "confirmar", usuario_id, reserva_id }))).status).toBe(409);
   });
 });
+import { pendingCartsActionSchema as pendingSchema } from "@/lib/abandoned-cart-reminders";
+describe("carritos con 2 horas de inactividad", () => {
+  it("consulta por defecto a las 2 horas y no acepta menos", () => {
+    const r = pendingSchema.parse({ accion: "consultar" });
+    expect(r.accion === "consultar" && r.horas).toBe(2);
+    expect(pendingSchema.safeParse({ accion: "consultar", horas: 1 }).success).toBe(false);
+  });
+  it("marcar enviado exige carrito y última actividad", () => {
+    expect(pendingSchema.safeParse({ accion: "marcar_enviado", carrito_id: "x" }).success).toBe(false);
+  });
+});

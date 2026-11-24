@@ -7,3 +7,4 @@
 - Simulated-purchase confirmations use an independent service-only paid-transition outbox, order snapshots, Auth-resolved buyer email and permanent atomic claims; isolated dispatch and separate secrets preserve existing Make flows and prevent ambiguous-response duplicates.
 - Demo checkout uses a server hostname classifier shared by configuration and payment authorization; refresh configuration on entry and reject unavailable simulation before creating an unpaid order.
 - Welcome emails use a service-only outbox filled by an AFTER INSERT trigger on profiles (new signups only, unique per user); a cron route marks sent only on Make 2xx and otherwise retries with backoff — signup code stays untouched.
+- The two-hour abandoned-cart flow shares /api/public/make-abandoned-carts via an `accion` field (consultar / marcar_enviado); bodies without it keep the original 24h query, and marking requires the read last_activity so a changed cart is never marked.

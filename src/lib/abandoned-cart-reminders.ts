@@ -50,3 +50,12 @@ export async function handleCartReminderRequest(request: Request): Promise<Respo
     return new Response("No se pudo registrar el recordatorio", { status: 503 });
   }
 }
+// Two-hour flow on the same endpoint; requests without `accion` keep the original 24h behaviour.
+export const pendingCartsActionSchema = z.discriminatedUnion("accion", [
+  z.object({ accion: z.literal("consultar"), horas: z.number().min(2).max(8760).default(2) }).strict(),
+  z.object({
+    accion: z.literal("marcar_enviado"),
+    carrito_id: z.string().uuid(),
+    ultima_actividad: z.string().datetime({ offset: true }),
+  }).strict(),
+]);

@@ -1571,6 +1571,17 @@ export type Database = {
           usuario_id: string
         }[]
       }
+      make_abandoned_carts_pending: {
+        Args: { _inactive_hours?: number }
+        Returns: {
+          carrito_id: string
+          correo: string
+          nombre: string
+          productos: Json
+          total: number
+          ultima_actividad: string
+        }[]
+      }
       make_order_current_state: {
         Args: { _artisan_id: string; _order_id: string }
         Returns: {
@@ -1580,6 +1591,13 @@ export type Database = {
           fecha: string
           pedido_id: string
           sin_gestionar: boolean
+        }[]
+      }
+      mark_abandoned_cart_reminder_sent: {
+        Args: { _carrito_id: string; _ultima_actividad: string }
+        Returns: {
+          carrito_id: string
+          recordatorio_enviado_at: string
         }[]
       }
       mark_order_paid: {
