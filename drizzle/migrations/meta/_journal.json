@@ -246,6 +246,13 @@
       "when": 1795526683547,
       "tag": "0034_abandoned_carts_two_hour_query",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1795527869252,
+      "tag": "0035_abandoned_cart_test_accounts",
+      "breakpoints": true
     }
   ]
 }
