@@ -58,11 +58,12 @@ describe("Abandoned cart reminders", () => {
   });
 });
 import { pendingCartsActionSchema as pendingSchema } from "@/lib/abandoned-cart-reminders";
-describe("carritos con 2 horas de inactividad", () => {
-  it("consulta por defecto a las 2 horas y no acepta menos", () => {
+describe("carritos temporalmente con 2 minutos de inactividad", () => {
+  it("consulta por defecto a los 2 minutos y no acepta menos", () => {
     const r = pendingSchema.parse({ accion: "consultar" });
-    expect(r.accion === "consultar" && r.horas).toBe(2);
-    expect(pendingSchema.safeParse({ accion: "consultar", horas: 1 }).success).toBe(false);
+    expect(r.accion === "consultar" && r.horas * 3600).toBe(120);
+    expect(pendingSchema.safeParse({ accion: "consultar", horas: 1 / 60 }).success).toBe(false);
+    expect(pendingSchema.parse({ accion: "consultar", horas: 2 })).toEqual({ accion: "consultar", horas: 2 });
   });
   it("marcar enviado exige carrito y última actividad", () => {
     expect(pendingSchema.safeParse({ accion: "marcar_enviado", carrito_id: "x" }).success).toBe(false);
