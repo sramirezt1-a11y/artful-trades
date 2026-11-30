@@ -19,8 +19,8 @@ export const DemoPaymentFields = forwardRef<DemoPaymentHandle, { method: "credit
   useEffect(() => {
     onValidChange?.((method === "yape" ? validateDemoYape({ phone, code }) : validateDemoCard({ number, expiry, cvv, confirmed })) === null);
   }, [method, number, expiry, cvv, confirmed, phone, code, onValidChange]);
-  const [touched, setTouched] = useState<Record<string, boolean>>({});
-  const touch = (k: string) => () => setTouched((t) => ({ ...t, [k]: true }));
+  const [touched, setTouched] = useState<{ number?: boolean; expiry?: boolean; cvv?: boolean; confirmed?: boolean }>({});
+  const touch = (k: "number" | "expiry" | "cvv" | "confirmed") => () => setTouched((t) => ({ ...t, [k]: true }));
   const errs = demoCardErrors({ number, expiry, cvv, confirmed });
   const err = (k: keyof typeof errs) => touched[k] && errs[k] ? <p className="text-xs text-destructive">{errs[k]}</p> : null;
   const only = (v: string, n: number) => v.replace(/\D/g, "").slice(0, n);
