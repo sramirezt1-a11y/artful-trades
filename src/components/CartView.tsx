@@ -51,7 +51,7 @@ export function CartView() {
             return (
               <li key={i.id} className="flex gap-4 p-4">
                 <Link to="/producto/$id" params={{ id: p.id }} className="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-muted">
-                  {imgs.data?.[p.main_image_path] && <img src={imgs.data[p.main_image_path]} alt={p.name} className="h-full w-full object-cover" />}
+                  {imgs.data?.[p.main_image_path] && <img src={imgs.data[p.main_image_path]} alt={p.name} className="h-full w-full object-cover"  loading="lazy" decoding="async" />}
                 </Link>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">

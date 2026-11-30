@@ -127,7 +127,7 @@ function PublicArtisan() {
                 return (
                   <Link key={p.id} to="/producto/$id" params={{ id: p.id }} className="min-w-0 overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-primary">
                     <div className="aspect-square bg-muted">
-                      {imgs.data?.[p.main_image_path] && <img src={imgs.data[p.main_image_path]} alt={p.name} className="h-full w-full object-cover" />}
+                      {imgs.data?.[p.main_image_path] && <img src={imgs.data[p.main_image_path]} alt={p.name} className="h-full w-full object-cover"  loading="lazy" decoding="async" />}
                     </div>
                     <div className="p-3">
                       <p className="line-clamp-1 font-medium text-earth">{p.name}</p>

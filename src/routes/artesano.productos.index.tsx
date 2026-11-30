@@ -107,7 +107,7 @@ function MisProductos() {
                 className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 sm:flex-row sm:items-center"
               >
                 {urls.data?.[p.main_image_path] ? (
-                  <img src={urls.data[p.main_image_path]} alt={p.name} className="h-20 w-20 shrink-0 rounded-xl object-cover" />
+                  <img src={urls.data[p.main_image_path]} alt={p.name} className="h-20 w-20 shrink-0 rounded-xl object-cover"  loading="lazy" decoding="async" />
                 ) : (
                   <div className="h-20 w-20 shrink-0 rounded-xl bg-muted" />
                 )}

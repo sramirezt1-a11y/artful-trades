@@ -168,7 +168,7 @@ function TallerPage() {
           <h2 className="font-display text-2xl font-semibold text-earth">Piezas del taller</h2>
           <p className="mt-2 text-sm text-muted-foreground">{published} productos publicados</p>
           <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">{publicProducts.slice(0, 4).map((p) => <Link key={p.id} to="/producto/$id" params={{ id: p.id }} className="min-w-0">
-            <div className="aspect-square overflow-hidden rounded-md bg-muted">{images?.[p.main_image_path] && <img src={images[p.main_image_path]} alt={p.name} className="h-full w-full object-cover" />}</div>
+            <div className="aspect-square overflow-hidden rounded-md bg-muted">{images?.[p.main_image_path] && <img src={images[p.main_image_path]} alt={p.name} className="h-full w-full object-cover"  loading="lazy" decoding="async" />}</div>
             <p className="mt-2 line-clamp-2 text-sm font-medium text-earth">{p.name}</p><p className="mt-1 text-sm text-primary">{formatPEN(Number(p.price))}</p>
           </Link>)}</div>
         </section>

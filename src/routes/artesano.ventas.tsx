@@ -126,7 +126,7 @@ function Ventas() {
               {s.locations.length ? (
                 <ul className="mt-3 space-y-1 text-sm">
                   {s.locations.slice(0, 6).map((l) => (
-                    <li key={l.name} className="flex justify-between gap-2"><span>{l.name}</span><span className="text-muted-foreground">{l.count}</span></li>
+                    <li key={l.name} className="flex justify-between gap-2"><span className="min-w-0 break-words">{l.name}</span><span className="shrink-0 text-muted-foreground">{l.count}</span></li>
                   ))}
                 </ul>
               ) : (

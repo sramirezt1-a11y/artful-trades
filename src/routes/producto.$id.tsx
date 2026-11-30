@@ -106,7 +106,7 @@ function ProductPage() {
                   aria-label={`Foto ${i + 1}`}
                   className={`h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 ${i === active ? "border-primary" : "border-transparent"}`}
                 >
-                  {imgs.data?.[path] && <img src={imgs.data[path]} alt="" className="h-full w-full object-cover" />}
+                  {imgs.data?.[path] && <img src={imgs.data[path]} alt="" className="h-full w-full object-cover"  loading="lazy" decoding="async" />}
                 </button>
               ))}
             </div>

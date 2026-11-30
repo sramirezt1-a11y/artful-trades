@@ -202,7 +202,7 @@ function Catalogo() {
                   <article key={p.id} className="overflow-hidden rounded-2xl border border-border bg-card" data-testid="catalog-card">
                     <Link to="/producto/$id" params={{ id: p.id }} className="relative block aspect-square bg-muted">
                       {urls.data?.[p.main_image_path] && (
-                        <img src={urls.data[p.main_image_path]} alt={p.name} className="h-full w-full object-cover" loading="lazy" />
+                        <img src={urls.data[p.main_image_path]} alt={p.name} className="h-full w-full object-cover" loading="lazy"  loading="lazy" decoding="async" />
                       )}
                       <Badge className="absolute left-3 top-3 bg-earth text-earth-foreground hover:bg-earth">Hecho en Perú</Badge>
                       {soldout && <Badge className="absolute right-3 top-3 bg-primary text-primary-foreground hover:bg-primary">Agotado</Badge>}
