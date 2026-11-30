@@ -42,6 +42,12 @@ describe("perfil opcional", () => {
   it("rechaza un enlace de otra red en Instagram", () => {
     expect(presenceSchema.safeParse({ instagram_url: "https://tiktok.com/@x", tiktok_url: "", facebook_url: "", video_url: "" }).success).toBe(false);
   });
+  it("video: acepta YouTube y rechaza otros sitios", () => {
+    const base = { instagram_url: "", tiktok_url: "", facebook_url: "" };
+    expect(presenceSchema.safeParse({ ...base, video_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" }).success).toBe(true);
+    expect(presenceSchema.safeParse({ ...base, video_url: "youtu.be/dQw4w9WgXcQ" }).success).toBe(true);
+    expect(presenceSchema.safeParse({ ...base, video_url: "https://vimeo.com/123456" }).success).toBe(false);
+  });
   it("historia vacía es válida y años > 100 no", () => {
     const empty = { story: "", years_experience: "", team: "", work_meaning: "", inspiration: "" };
     expect(storySchema.safeParse(empty).success).toBe(true);

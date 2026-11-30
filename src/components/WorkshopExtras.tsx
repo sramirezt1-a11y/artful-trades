@@ -302,7 +302,7 @@ export function PresenceCard() {
             </Field>
           ))}
         </div>
-        <Field id="video_url" label="Enlace del video (YouTube, Vimeo, TikTok…) — opcional" error={errors["video_url"]}>
+        <Field id="video_url" label="Video de YouTube: cuenta tu historia, tradiciones o proceso — opcional" error={errors["video_url"]}>
           <div className="flex gap-2">
             <Input id="video_url" placeholder="https://youtube.com/watch?v=…" value={v["video_url"]} onChange={(e) => setV({ ...v, video_url: e.target.value })} />
             {v["video_url"] && (

@@ -175,5 +175,5 @@ export const presenceSchema = z.object({
   instagram_url: optUrl(/^https:\/\/(www\.)?instagram\.com\/.+/, "Usa un enlace de instagram.com"),
   tiktok_url: optUrl(/^https:\/\/(www\.)?tiktok\.com\/.+/, "Usa un enlace de tiktok.com"),
   facebook_url: optUrl(/^https:\/\/(www\.|m\.)?(facebook|fb)\.com\/.+/, "Usa un enlace de facebook.com"),
-  video_url: optUrl(/^https:\/\/\S+\.\S+/, "Ingresa un enlace de video válido"),
+  video_url: optUrl(/^https:\/\/(www\.|m\.)?(youtube\.com\/(watch\?(.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)[\w-]{11}/, "Usa un enlace de YouTube, por ejemplo https://youtu.be/…"),
 });
