@@ -7,6 +7,7 @@ import { ArtisanAvatar } from "@/components/ArtisanAvatar";
 import { supabase } from "@/integrations/supabase/client";
 import { formatPEN, useCategories, useImageUrls } from "@/lib/catalog";
 import { verificationLabel } from "@/lib/artisan";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -53,6 +54,18 @@ function useHomeArtisans() {
   });
 }
 
+/** Published product counts per artisan (all products, not just the home sample). */
+function usePublishedCounts() {
+  return useQuery({
+    queryKey: ["home-published-counts"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("products").select("artisan_id").eq("status", "published");
+      if (error) throw error;
+      return data.reduce<Record<string, number>>((m, p) => ((m[p.artisan_id] = (m[p.artisan_id] ?? 0) + 1), m), {});
+    },
+  });
+}
+
 const Eyebrow = ({ children }: { children: React.ReactNode }) => (
   <p className="text-xs font-semibold uppercase tracking-[0.25em] text-secondary">{children}</p>
 );
@@ -66,8 +79,10 @@ function Index() {
   const urls = useImageUrls(all.map((p) => p.main_image_path ?? ""));
   const img = (path?: string | null) => (path ? urls.data?.[path] : undefined);
   const artisanById = new Map((artisans.data ?? []).map((a) => [a.artisan_id, a]));
-  const countBy = all.reduce<Record<string, number>>((m, p) => ((m[p.artisan_id] = (m[p.artisan_id] ?? 0) + 1), m), {});
-  const shownArtisans = (artisans.data ?? []).filter((a) => a.artisan_id && countBy[a.artisan_id]).slice(0, 3);
+  const counts = usePublishedCounts();
+  const countBy = counts.data ?? {};
+  // public_artisans already excludes workshops retired by an admin; show every verified one.
+  const shownArtisans = (artisans.data ?? []).filter((a) => a.artisan_id && a.verification_status === "verified");
 
   return (
     <main className="overflow-hidden">
@@ -215,9 +230,10 @@ function Index() {
         {shownArtisans.length === 0 ? (
           <p className="mt-6 text-muted-foreground">Muy pronto conocerás aquí a los talleres de AYNI.</p>
         ) : (
-          <div className="mt-8 grid gap-6 md:grid-cols-3">
+          <Carousel opts={{ align: "start" }} className="mt-8">
+            <CarouselContent className="-ml-6">
             {shownArtisans.map((a) => (
-              <article key={a.artisan_id} className="flex flex-col rounded-3xl border border-border bg-card p-6">
+              <CarouselItem key={a.artisan_id} className="pl-6 md:basis-1/3"><article className="flex h-full flex-col rounded-3xl border border-border bg-card p-6">
                 <div className="flex items-center gap-4">
                   <ArtisanAvatar path={a.avatar_path} name={a.artisan_name} />
                   <div>
@@ -230,15 +246,22 @@ function Index() {
                 )}
                 {(a.bio || a.story) && <p className="mt-3 line-clamp-3 text-sm text-foreground/80">{a.bio || a.story}</p>}
                 <div className="mt-4 flex flex-wrap gap-2 text-xs">
-                  <span className="flex items-center gap-1 rounded-full bg-muted px-2.5 py-1"><Package className="h-3 w-3" />{countBy[a.artisan_id!]} publicadas</span>
+                  <span className="flex items-center gap-1 rounded-full bg-muted px-2.5 py-1"><Package className="h-3 w-3" />{countBy[a.artisan_id!] ?? 0} publicadas</span>
                   <span className={`flex items-center gap-1 rounded-full px-2.5 py-1 ${a.verification_status === "verified" ? "bg-secondary/15 text-secondary" : "bg-muted text-muted-foreground"}`}>{a.verification_status === "verified" ? <BadgeCheck className="h-3 w-3" /> : <Clock className="h-3 w-3" />}{verificationLabel[a.verification_status ?? ""] ?? a.verification_status}</span>
                 </div>
                 <Button asChild variant="outline" className="mt-6 self-start rounded-full">
                   <Link to="/artesanos/$id" params={{ id: a.artisan_id! }}>Conocer taller <ArrowRight /></Link>
                 </Button>
-              </article>
+              </article></CarouselItem>
             ))}
-          </div>
+            </CarouselContent>
+            {shownArtisans.length > 3 && (
+              <div className="mt-6 flex justify-end gap-3">
+                <CarouselPrevious className="static translate-y-0" aria-label="Talleres anteriores" />
+                <CarouselNext className="static translate-y-0" aria-label="Talleres siguientes" />
+              </div>
+            )}
+          </Carousel>
         )}
       </section>
 
