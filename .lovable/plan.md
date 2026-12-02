@@ -23,7 +23,8 @@ Ampliar el panel privado `/admin` con siete secciones, conservando su identidad 
 
 - Generar Excel con ocho hojas y CSV a partir del mismo alcance filtrado que ve la administradora.
 - El servicio de correo de AYNI no admite adjuntos: el correo incluirá un enlace privado y temporal para descargar el Excel, sin exponer datos ni secretos en el navegador.
-- El destinatario queda pendiente de la respuesta sobre el texto incompleto del documento; mientras tanto se implementará todo lo demás.
+- El destinatario será siempre `ayniartesaniasperuanas@gmail.com`, fijado en el servidor; nunca se aceptará un destinatario desde el navegador y solo un administrador autorizado podrá solicitar el envío.
+- El proyecto todavía no tiene un dominio de correo configurado. El envío quedará identificado como pendiente de esa configuración, sin prometer entregas ni realizar envíos de prueba.
 
 ## Verificación
 
