@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatPEN, useCategories, useImageUrls } from "@/lib/catalog";
 import { verificationLabel } from "@/lib/artisan";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
+import { collectPublicPages, homeArtisanRefresh, publishedCounts, visibleHomeArtisans } from "@/lib/home-artisans";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -44,13 +45,12 @@ function useHomeProducts() {
 function useHomeArtisans() {
   return useQuery({
     queryKey: ["home-artisans"],
-    queryFn: async () => {
-      const { data, error } = await supabase
+    ...homeArtisanRefresh,
+    queryFn: () => collectPublicPages((from, to) => supabase
         .from("public_artisans")
-        .select("artisan_id, workshop_name, artisan_name, bio, story, avatar_path, verification_status, district_name, province_name, department_name");
-      if (error) throw error;
-      return data;
-    },
+        .select("artisan_id, workshop_name, artisan_name, bio, story, avatar_path, verification_status, district_name, province_name, department_name")
+        .order("artisan_id")
+        .range(from, to)),
   });
 }
 
@@ -58,10 +58,11 @@ function useHomeArtisans() {
 function usePublishedCounts() {
   return useQuery({
     queryKey: ["home-published-counts"],
+    ...homeArtisanRefresh,
     queryFn: async () => {
-      const { data, error } = await supabase.from("products").select("artisan_id").eq("status", "published");
-      if (error) throw error;
-      return data.reduce<Record<string, number>>((m, p) => ((m[p.artisan_id] = (m[p.artisan_id] ?? 0) + 1), m), {});
+      const data = await collectPublicPages((from, to) => supabase.from("products")
+        .select("artisan_id").eq("status", "published").order("id").range(from, to));
+      return publishedCounts(data);
     },
   });
 }
@@ -82,7 +83,7 @@ function Index() {
   const counts = usePublishedCounts();
   const countBy = counts.data ?? {};
   // public_artisans already excludes workshops retired by an admin; show every verified one.
-  const shownArtisans = (artisans.data ?? []).filter((a) => a.artisan_id && a.verification_status === "verified");
+  const shownArtisans = visibleHomeArtisans(artisans.data ?? []);
 
   return (
     <main className="overflow-hidden">
@@ -246,11 +247,11 @@ function Index() {
                 )}
                 {(a.bio || a.story) && <p className="mt-3 line-clamp-3 text-sm text-foreground/80">{a.bio || a.story}</p>}
                 <div className="mt-4 flex flex-wrap gap-2 text-xs">
-                  <span className="flex items-center gap-1 rounded-full bg-muted px-2.5 py-1"><Package className="h-3 w-3" />{countBy[a.artisan_id!] ?? 0} publicadas</span>
+                  <span className="flex items-center gap-1 rounded-full bg-muted px-2.5 py-1"><Package className="h-3 w-3" />{countBy[a.artisan_id] ?? 0} publicadas</span>
                   <span className={`flex items-center gap-1 rounded-full px-2.5 py-1 ${a.verification_status === "verified" ? "bg-secondary/15 text-secondary" : "bg-muted text-muted-foreground"}`}>{a.verification_status === "verified" ? <BadgeCheck className="h-3 w-3" /> : <Clock className="h-3 w-3" />}{verificationLabel[a.verification_status ?? ""] ?? a.verification_status}</span>
                 </div>
                 <Button asChild variant="outline" className="mt-6 self-start rounded-full">
-                  <Link to="/artesanos/$id" params={{ id: a.artisan_id! }}>Conocer taller <ArrowRight /></Link>
+                  <Link to="/artesanos/$id" params={{ id: a.artisan_id }}>Conocer taller <ArrowRight /></Link>
                 </Button>
               </article></CarouselItem>
             ))}

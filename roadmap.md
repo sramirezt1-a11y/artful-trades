@@ -1,6 +1,7 @@
 # Roadmap AYNI
 
 ## Hecho
+- Historias: consultar todos los talleres públicos sin límite de página, actualizar tarjetas y cantidades automáticamente y verificar carrusel de tres tarjetas en escritorio y navegación móvil.
 - Compras simuladas autorizadas también en la web publicada: servidor permite solo AYNI/vistas previas y pedidos propios, configuración refrescada al entrar; 17 pruebas pasan, formularios de tarjeta/Yape habilitan confirmación con respuestas locales controladas, sin cobros ni pedidos de prueba.
 - Confirmación independiente de compra simulada a Make: secretos propios guardados, seis campos reales del pedido y reserva persistente; 39 pruebas y verificación transaccional pasan, sin envíos reales ni cambios en automatizaciones existentes.
 - Talleres retirados excluidos de la lista principal del panel y estadísticas; solo visibles al elegir «Retirados» para restaurarlos, incluso tras actualizar.

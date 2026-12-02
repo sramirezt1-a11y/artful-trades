@@ -8,3 +8,4 @@
 - Demo checkout uses a server hostname classifier shared by configuration and payment authorization; refresh configuration on entry and reject unavailable simulation before creating an unpaid order.
 - Welcome emails use a service-only outbox filled by an AFTER INSERT trigger on profiles (new signups only, unique per user); a cron route marks sent only on Make 2xx and otherwise retries with backoff — signup code stays untouched.
 - The pending abandoned-cart flow shares /api/public/make-abandoned-carts via `accion` (consultar / marcar_enviado), with an hours-based threshold passed to the service-only RPC; bodies without it preserve the original 24h query, and marking requires the read last_activity to reject changed carts.
+- Home artisan stories page through the existing public view and published products, retaining verification/visibility criteria; section-only foreground polling refreshes cards and counts without schema changes or private-row subscriptions.
