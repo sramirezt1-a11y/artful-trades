@@ -49,3 +49,12 @@ export const setWorkshopVisibility = createServerFn({ method: "POST" })
     if (error) throw new Error("No se pudo cambiar la visibilidad del taller. Inténtalo de nuevo.");
     return { success: true };
   });
+
+export const getAdminCommercialData = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data: allowed, error: roleError } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (roleError || allowed !== true) throw new Error("No autorizado");
+    const { getAdminCommercialData: loadData } = await import("@/lib/admin-data.server");
+    return loadData();
+  });

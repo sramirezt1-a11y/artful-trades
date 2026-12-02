@@ -20,6 +20,11 @@ import {
   RefreshCw,
   Trash2,
   RotateCcw,
+  ShoppingBag,
+  Package,
+  HandCoins,
+  BarChart3,
+  UserRound,
 } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 import { useState } from "react";
@@ -45,7 +50,10 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/useAuth";
-import { listArtisansForReview, reviewArtisan, setWorkshopVisibility } from "@/lib/admin.functions";
+import { getAdminCommercialData, listArtisansForReview, reviewArtisan, setWorkshopVisibility } from "@/lib/admin.functions";
+import { AdminOverview } from "@/components/admin/AdminOverview";
+import { AdminBuyers, AdminOrders, AdminProducts } from "@/components/admin/AdminManagement";
+import { AdminCommissions, AdminReports, ArtisanPerformanceDialog } from "@/components/admin/AdminReports";
 import {
   canReviewWorkshop,
   registrationRequirements,
@@ -83,6 +91,7 @@ function AdminPanel() {
   const { user, roles } = useAuth();
   const qc = useQueryClient();
   const load = useServerFn(listArtisansForReview);
+  const loadCommercial = useServerFn(getAdminCommercialData);
   const review = useServerFn(reviewArtisan);
   const setVisibility = useServerFn(setWorkshopVisibility);
   const [visibilityTarget, setVisibilityTarget] = useState<string | null>(null);
@@ -92,6 +101,13 @@ function AdminPanel() {
     isError,
     refetch,
   } = useQuery({ queryKey: ["admin-artisans", user?.id], queryFn: () => load() });
+  const {
+    data: commercial,
+    isPending: commercialPending,
+    isError: commercialError,
+  } = useQuery({ queryKey: ["admin-commercial", user?.id], queryFn: () => loadCommercial(), staleTime: 30_000 });
+  const [performanceId, setPerformanceId] = useState<string | null>(null);
+  const performance = artisans.find((artisan) => artisan.user_id === performanceId) ?? null;
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
   const [department, setDepartment] = useState("all");
@@ -201,43 +217,23 @@ function AdminPanel() {
             </div>
           </div>
           <p className="mb-3 hidden px-3 text-xs font-semibold uppercase text-muted-foreground lg:block">
-            Gestión de talleres
+            Gestión administrativa
           </p>
           <nav aria-label="Menú de administración" className="flex flex-wrap gap-1.5 lg:flex-col">
             {[
-              {
-                key: "overview",
-                label: "Resumen",
-                icon: LayoutDashboard,
-                status: "all",
-                count: null,
-              },
-              {
-                key: "artisans",
-                label: "Artesanos",
-                icon: Users,
-                status: "all",
-                count: counts.all,
-              },
-              {
-                key: "pending",
-                label: "Por verificar",
-                icon: Clock3,
-                status: "pending",
-                count: counts.pending,
-              },
-              {
-                key: "verified",
-                label: "Verificados",
-                icon: BadgeCheck,
-                status: "verified",
-                count: counts.verified,
-              },
+              { key: "overview", label: "Resumen general", icon: LayoutDashboard, status: "all", count: null },
+              { key: "artisans", label: "Gestión de artesanos", icon: Users, status: "all", count: counts.all },
+              { key: "buyers", label: "Compradores", icon: UserRound, status: "all", count: commercial?.buyers.length ?? null },
+              { key: "orders", label: "Pedidos", icon: ShoppingBag, status: "all", count: commercial?.orders.length ?? null },
+              { key: "products", label: "Productos e inventario", icon: Package, status: "all", count: commercial?.products.length ?? null },
+              { key: "commissions", label: "Comisiones AYNI", icon: HandCoins, status: "all", count: null },
+              { key: "reports", label: "Reportes y métricas", icon: BarChart3, status: "all", count: null },
             ].map((item) => (
               <Button
                 key={item.key}
                 variant="ghost"
-                aria-current={section === item.key ? "page" : undefined}
+                aria-label={item.label}
+                aria-current={section === item.key || (item.key === "artisans" && ["pending", "verified"].includes(section)) ? "page" : undefined}
                 onClick={() => navigateSection(item.key, item.status)}
                 className={`h-11 justify-start px-3 lg:w-full ${section === item.key ? "bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary" : "text-muted-foreground"}`}
               >
@@ -269,7 +265,7 @@ function AdminPanel() {
           <div className="mb-2 flex items-center gap-2 text-xs text-muted-foreground">
             <span>Administración</span>
             <ChevronRight className="size-3" />
-            <span className="text-earth">Talleres artesanales</span>
+            <span className="text-earth">Gestión administrativa y comercial</span>
           </div>
           <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
             <div>
@@ -277,7 +273,7 @@ function AdminPanel() {
                 Panel de administración
               </h1>
               <p className="mt-2 text-sm text-muted-foreground">
-                Artesanos y verificación de talleres
+                Gestión privada de talleres, compradores, pedidos, inventario y reportes
               </p>
             </div>
             <div className="flex items-center gap-2 text-xs font-medium text-secondary">
@@ -285,6 +281,7 @@ function AdminPanel() {
               Equipo autorizado
             </div>
           </header>
+          {section === "overview" && <>
           <section
             aria-label="Estadísticas de artesanos"
             className="grid grid-cols-2 gap-3 xl:grid-cols-4 xl:gap-5"
@@ -453,7 +450,9 @@ function AdminPanel() {
               </div>
             </div>
           </section>
-          <section aria-labelledby="artisans-title">
+          <AdminOverview data={commercial} artisans={artisans} pending={commercialPending} error={commercialError} />
+          </>}
+          {["artisans", "pending", "verified"].includes(section) && <section aria-labelledby="artisans-title">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <h2 id="artisans-title" className="font-display text-2xl font-semibold text-earth">
@@ -667,6 +666,14 @@ function AdminPanel() {
                           <td className="px-2 py-4 text-right sm:px-5">
                             <div className="flex flex-wrap justify-end gap-1">
                             <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-8 px-2 text-secondary"
+                              onClick={() => setPerformanceId(w.user_id)}
+                            >
+                              Ver desempeño
+                            </Button>
+                            <Button
                               variant="outline"
                               size="sm"
                               className="h-8 border-admin-line bg-admin-surface px-2 text-primary sm:px-3"
@@ -725,7 +732,12 @@ function AdminPanel() {
                 </div>
               </>
             )}
-          </section>
+          </section>}
+          {section === "buyers" && <AdminBuyers data={commercial} pending={commercialPending} error={commercialError} />}
+          {section === "orders" && <AdminOrders data={commercial} artisans={artisans} pending={commercialPending} error={commercialError} />}
+          {section === "products" && <AdminProducts data={commercial} artisans={artisans} pending={commercialPending} error={commercialError} />}
+          {section === "commissions" && <AdminCommissions data={commercial} artisans={artisans} pending={commercialPending} error={commercialError} />}
+          {section === "reports" && <AdminReports data={commercial} artisans={artisans} pending={commercialPending} error={commercialError} />}
         </div>
         <Dialog
           open={!!selected}
@@ -898,6 +910,7 @@ function AdminPanel() {
             </div>
           </DialogContent>
         </Dialog>
+        <ArtisanPerformanceDialog artisan={performance} data={commercial} onClose={() => setPerformanceId(null)} />
       </main>
     </div>
   );
