@@ -25,7 +25,7 @@
 - Seguir talleres + notificaciones por publicaciones reales.
 
 ## Pendiente
-- Aviso inmediato al artesano por pedido confirmado: guardar la URL del nuevo webhook (MAKE_ARTISAN_ORDER_WEBHOOK_URL), publicar y comprobar en Make la recepción de una compra simulada; la vista del panel del artesano no se comprobó en pantalla por falta de sesión de artesano.
+- Aviso inmediato al artesano por pedido confirmado: URL del nuevo webhook ya guardada (MAKE_ARTISAN_ORDER_WEBHOOK_URL); falta publicar y comprobar en Make la recepción de una compra simulada; la vista del panel del artesano no se comprobó en pantalla por falta de sesión de artesano.
 - Ampliar `/admin` con siete secciones de gestión y métricas reales, desempeño por taller, Excel de ocho hojas, CSV y envío del enlace de descarga exclusivamente a ayniartesaniasperuanas@gmail.com por solicitud de un administrador autorizado; no publicar ni enviar reportes reales durante las pruebas.
 - Publicar la habilitación de compras simuladas y comprobar una próxima compra autorizada; no se realizó compra completa porque la cuenta tenía carrito vacío y no se deben generar eventos/correos reales de prueba.
 - Publicar la confirmación independiente de compra simulada y comprobar en Make la recepción de una próxima compra autorizada; no se enviaron pruebas al webhook.
