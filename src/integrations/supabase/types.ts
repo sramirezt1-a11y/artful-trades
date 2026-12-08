@@ -502,6 +502,75 @@ export type Database = {
         }
         Relationships: []
       }
+      make_artisan_order_notices: {
+        Row: {
+          artisan_id: string
+          artisan_name: string
+          buyer_name: string
+          confirmed_at: string
+          created_at: string
+          fulfillment_method: string
+          id: string
+          last_error: string | null
+          order_id: string
+          order_number: number
+          pickup_at: string | null
+          products: NonNullable<Json>
+          sent_at: string | null
+          ship_address: string | null
+          ship_reference: string | null
+          status: string
+          subtotal: number
+        }
+        ComputedFields: never
+        Insert: {
+          artisan_id: string
+          artisan_name: string
+          buyer_name: string
+          confirmed_at: string
+          created_at?: string
+          fulfillment_method: string
+          id?: string
+          last_error?: string | null
+          order_id: string
+          order_number: number
+          pickup_at?: string | null
+          products: NonNullable<Json>
+          sent_at?: string | null
+          ship_address?: string | null
+          ship_reference?: string | null
+          status?: string
+          subtotal: number
+        }
+        Update: {
+          artisan_id?: string
+          artisan_name?: string
+          buyer_name?: string
+          confirmed_at?: string
+          created_at?: string
+          fulfillment_method?: string
+          id?: string
+          last_error?: string | null
+          order_id?: string
+          order_number?: number
+          pickup_at?: string | null
+          products?: NonNullable<Json>
+          sent_at?: string | null
+          ship_address?: string | null
+          ship_reference?: string | null
+          status?: string
+          subtotal?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "make_artisan_order_notices_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       make_order_deliveries: {
         Row: {
           artisan_id: string | null
@@ -1482,6 +1551,34 @@ export type Database = {
       artisan_update_order_status: {
         Args: { _order_id: string; _status: string }
         Returns: undefined
+      }
+      claim_make_artisan_order_notices: {
+        Args: { _order_id: string }
+        Returns: {
+          artisan_id: string
+          artisan_name: string
+          buyer_name: string
+          confirmed_at: string
+          created_at: string
+          fulfillment_method: string
+          id: string
+          last_error: string | null
+          order_id: string
+          order_number: number
+          pickup_at: string | null
+          products: NonNullable<Json>
+          sent_at: string | null
+          ship_address: string | null
+          ship_reference: string | null
+          status: string
+          subtotal: number
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "make_artisan_order_notices"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       claim_make_delivery: {
         Args: { _event_key: string; _max_attempts?: number }

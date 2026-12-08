@@ -37,6 +37,8 @@ export const Route = createFileRoute("/api/public/mercadopago")({
         if (error) return new Response("error", { status: 500 });
         const { notifyLowStockAfterPayment } = await import("@/lib/stock-alerts.server");
         await notifyLowStockAfterPayment(order.id);
+        const { notifyArtisansOfConfirmedOrder } = await import("@/lib/artisan-order-notice.server");
+        await notifyArtisansOfConfirmedOrder(order.id);
         return new Response("ok");
       },
     },

@@ -127,6 +127,8 @@ export const payOrder = createServerFn({ method: "POST" })
       if (e) throw new Error("Pago aprobado, pero no se pudo actualizar el pedido. Contáctanos.");
       const { notifyLowStockAfterPayment } = await import("@/lib/stock-alerts.server");
       await notifyLowStockAfterPayment(order.id);
+      const { notifyArtisansOfConfirmedOrder } = await import("@/lib/artisan-order-notice.server");
+      await notifyArtisansOfConfirmedOrder(order.id);
       return { status: "approved" as const };
     }
     if (pay.status === "in_process" || pay.status === "pending") return { status: "in_process" as const };
@@ -156,5 +158,7 @@ export const payOrderDemo = createServerFn({ method: "POST" })
     await notifyLowStockAfterPayment(order.id);
     const { notifySimulatedPurchase } = await import("@/lib/purchase-confirmation.server");
     await notifySimulatedPurchase(order.id);
+    const { notifyArtisansOfConfirmedOrder } = await import("@/lib/artisan-order-notice.server");
+    await notifyArtisansOfConfirmedOrder(order.id);
     return { status: "approved" as const };
   });

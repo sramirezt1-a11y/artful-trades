@@ -93,6 +93,7 @@ function Pedidos() {
               <p className="flex-1 text-sm">
                 {lines.map((l) => `${l.product_name} ×${l.quantity}`).join(", ")}
                 {f.pickup_at && <span className="mt-1 block text-xs text-muted-foreground">Recojo: {formatPickup(f.pickup_at)} · Hora de Perú</span>}
+                {!f.pickup_at && f.status !== "pending" && f.order?.ship_address_line && <span className="mt-1 block text-xs text-muted-foreground">Envío a domicilio: {f.order.ship_address_line} {f.order.ship_address_number ?? ""}{f.location ? `, ${f.location}` : ""}</span>}
               </p>
               <p className="font-semibold text-primary">{formatPEN(total)}</p>
               <Badge variant="outline">{fulfillmentLabel(f.status, f.fulfillment_method ?? "delivery") ?? orderStatusLabel[f.status]}</Badge>
@@ -123,8 +124,9 @@ function Pedidos() {
               <dl className="grid grid-cols-2 gap-2 text-sm">
                 <dt className="text-muted-foreground">Fecha de compra</dt><dd>{fmtDate(detail[0]!.order_date)}</dd>
                 <dt className="text-muted-foreground">Estado</dt><dd>{orderStatusLabel[detail[0]!.status]}</dd>
-                <dt className="text-muted-foreground">Destino</dt><dd>{detail[0]!.location ?? "—"}</dd>
-                {detail[0]!.status !== "pending" && detail[0]!.order?.recipient_name && (
+                <dt className="text-muted-foreground">Entrega</dt><dd>{detail[0]!.fulfillment_method === "pickup" ? "Recojo en taller" : "Envío a domicilio"}</dd>
+                <dt className="text-muted-foreground">Destino</dt><dd>{detail[0]!.fulfillment_method === "pickup" ? (detail[0]!.pickup_location ?? "Tu taller") : (detail[0]!.location ?? "—")}</dd>
+                {detail[0]!.status !== "pending" && detail[0]!.fulfillment_method !== "pickup" && detail[0]!.order?.recipient_name && (
                   <>
                     <dt className="text-muted-foreground">Entregar a</dt>
                     <dd>{detail[0]!.order.recipient_name} · +51 {detail[0]!.order.recipient_phone}</dd>
