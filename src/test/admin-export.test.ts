@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { read } from "xlsx";
-import { createAdminCsv, createAdminExcel } from "@/lib/admin-export";
+import { createAdminCsv, createAdminExcel, neutralizeSpreadsheetText } from "@/lib/admin-export";
 import { emptyAdminReportFilters, type AdminCommercialData } from "@/lib/admin-commerce";
 
 const data: AdminCommercialData = {
@@ -49,5 +49,13 @@ describe("admin report files", () => {
     expect(csv).toContain("Taller Uno");
     expect(csv).not.toContain("Taller Dos");
     expect(csv).toContain("Pedido,Fecha");
+  });
+
+  it("neutralizes formula-leading text in CSV cells but keeps numbers intact", () => {
+    for (const value of ["=HYPERLINK(\"http://x\")", "+1+1", "-2+3", "@SUM(A1)", "\tcmd"]) {
+      expect(neutralizeSpreadsheetText(value)).toBe(`'${value}`);
+    }
+    expect(neutralizeSpreadsheetText("María Quispe")).toBe("María Quispe");
+    expect(neutralizeSpreadsheetText(-12.5)).toBe("-12.5");
   });
 });

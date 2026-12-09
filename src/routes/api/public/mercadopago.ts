@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 /**
- * Mercado Pago notification. We never trust the payload: the payment is re-read
+ * Mercado Pago notification. The x-signature header is verified with
+ * MERCADOPAGO_WEBHOOK_SECRET first; then we never trust the payload: the payment is re-read
  * from Mercado Pago with our access token, and the order is only marked paid when
  * Mercado Pago itself reports it approved for the full amount.
  */
@@ -21,6 +22,16 @@ export const Route = createFileRoute("/api/public/mercadopago")({
         const type = body.type ?? url.searchParams.get("type") ?? url.searchParams.get("topic");
         const id = String(body.data?.id ?? url.searchParams.get("data.id") ?? url.searchParams.get("id") ?? "");
         if (type !== "payment" || !/^\d{1,20}$/.test(id)) return new Response("ignored");
+
+        // Only Mercado Pago knows the webhook secret: unsigned or forged calls never reach the provider lookup.
+        const { verifyMercadoPagoSignature } = await import("@/lib/mercadopago-signature");
+        const signed = await verifyMercadoPagoSignature({
+          secret: process.env["MERCADOPAGO_WEBHOOK_SECRET"],
+          signatureHeader: request.headers.get("x-signature"),
+          requestId: request.headers.get("x-request-id"),
+          dataId: id,
+        });
+        if (!signed) return new Response("unauthorized", { status: 401 });
 
         const res = await fetch(`https://api.mercadopago.com/v1/payments/${id}`, {
           headers: { Authorization: `Bearer ${token}` },

@@ -166,8 +166,14 @@ export async function createAdminExcel(input: AdminReportInput): Promise<Uint8Ar
   return XLSX.write(workbook, { type: "array", bookType: "xlsx", compression: true }) as Uint8Array;
 }
 
-function csvCell(value: unknown) {
+/** Text starting with a formula character is prefixed with ' so spreadsheets show it as text instead of running it. */
+export function neutralizeSpreadsheetText(value: unknown) {
   const text = String(value ?? "");
+  return typeof value === "string" && /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+}
+
+function csvCell(value: unknown) {
+  const text = neutralizeSpreadsheetText(value);
   return /[",\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 
