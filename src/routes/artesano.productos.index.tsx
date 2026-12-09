@@ -18,7 +18,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PanelEmpty } from "@/components/PanelEmpty";
 import { supabase } from "@/integrations/supabase/client";
-import { useMyProducts } from "@/lib/artisan";
+import { useMyProducts, useMyWorkshop } from "@/lib/artisan";
+import { canPublishProduct, publishErrorMessage } from "@/lib/publishing";
 import { formatPEN, PRODUCT_BUCKET, productState, stateLabel, useImageUrls, type ProductState } from "@/lib/catalog";
 
 export const Route = createFileRoute("/artesano/productos/")({
@@ -42,6 +43,7 @@ const stateTone: Record<ProductState, string> = {
 function MisProductos() {
   const qc = useQueryClient();
   const { data: products, isLoading } = useMyProducts();
+  const { data: workshop } = useMyWorkshop();
   const urls = useImageUrls((products ?? []).map((p) => p.main_image_path));
   const [toDelete, setToDelete] = useState<{ id: string; paths: string[] } | null>(null);
   const refresh = () => qc.invalidateQueries({ queryKey: ["my-products"] });
@@ -55,7 +57,7 @@ function MisProductos() {
       toast.success(v.status === "published" ? "Producto publicado" : "Producto despublicado");
       refresh();
     },
-    onError: () => toast.error("No se pudo cambiar el estado"),
+    onError: (error) => toast.error(publishErrorMessage(error, "No se pudo cambiar el estado")),
   });
 
   const remove = useMutation({
@@ -134,7 +136,8 @@ function MisProductos() {
                     size="sm"
                     variant="ghost"
                     className="text-secondary"
-                    disabled={toggle.isPending}
+                    disabled={toggle.isPending || !canPublishProduct(workshop?.verification_status, p.status)}
+                    title={canPublishProduct(workshop?.verification_status, p.status) ? undefined : "Disponible cuando tu taller esté verificado"}
                     onClick={() => toggle.mutate({ id: p.id, status: p.status === "published" ? "draft" : "published" })}
                   >
                     {p.status === "published" ? (

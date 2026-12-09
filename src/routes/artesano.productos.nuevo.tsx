@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { emptyProduct, ProductForm, type ProductPayload } from "@/components/ProductForm";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { publishErrorMessage } from "@/lib/publishing";
 
 export const Route = createFileRoute("/artesano/productos/nuevo")({
   head: () => ({
@@ -31,7 +32,7 @@ function NuevoProducto() {
       qc.invalidateQueries({ queryKey: ["my-products"] });
       navigate({ to: "/artesano/productos" });
     },
-    onError: () => toast.error("No se pudo guardar el producto"),
+    onError: (error) => toast.error(publishErrorMessage(error, "No se pudo guardar el producto")),
   });
   return (
     <div>

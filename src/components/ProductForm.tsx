@@ -12,6 +12,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { MaterialPicker } from "@/components/MaterialPicker";
 import { PRODUCT_BUCKET, useCategories, useImageUrls } from "@/lib/catalog";
 import { productSchema, SIZES } from "@/lib/validation";
+import { canPublishProduct } from "@/lib/publishing";
 
 export type ProductValues = {
   name: string;
@@ -72,8 +73,10 @@ export function ProductForm({
   saving,
   onSubmit,
   onCancel,
+  currentStatus,
 }: {
   initial: ProductValues;
+  currentStatus?: "draft" | "published";
   saving: boolean;
   onSubmit: (p: ProductPayload) => void;
   onCancel: () => void;
@@ -81,6 +84,7 @@ export function ProductForm({
   const { user } = useAuth();
   const cats = useCategories();
   const ws = useMyWorkshop();
+  const canPublish = ws.isLoading || canPublishProduct(ws.data?.verification_status, currentStatus);
   const wsLoc = locationText(ws.data as never);
   const [v, setV] = useState(initial);
   const [errors, setErrors] = useState<Partial<Record<keyof ProductValues, string | undefined>>>({});
@@ -314,6 +318,11 @@ export function ProductForm({
       </Field>
       {uploading && <p className="text-sm text-muted-foreground">Subiendo imagen…</p>}
 
+      {!canPublish && (
+        <p className="rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
+          Tu taller aún no está verificado. Puedes guardar este producto como borrador y publicarlo cuando tu taller sea aprobado.
+        </p>
+      )}
       <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
         <Button type="button" variant="ghost" onClick={onCancel}>
           Cancelar
@@ -321,7 +330,7 @@ export function ProductForm({
         <Button type="button" variant="outline" disabled={saving || uploading} onClick={() => submit("draft")}>
           Guardar como borrador
         </Button>
-        <Button type="button" disabled={saving || uploading} onClick={() => submit("published")}>
+        <Button type="button" disabled={saving || uploading || !canPublish} onClick={() => submit("published")}>
           {saving ? "Guardando…" : "Publicar"}
         </Button>
       </div>

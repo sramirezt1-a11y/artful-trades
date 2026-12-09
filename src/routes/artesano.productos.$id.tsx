@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ProductForm, type ProductPayload } from "@/components/ProductForm";
 import { supabase } from "@/integrations/supabase/client";
+import { publishErrorMessage } from "@/lib/publishing";
 
 export const Route = createFileRoute("/artesano/productos/$id")({
   head: () => ({
@@ -39,7 +40,7 @@ function EditarProducto() {
       qc.invalidateQueries({ queryKey: ["product", id] });
       navigate({ to: "/artesano/productos" });
     },
-    onError: () => toast.error("No se pudo actualizar el producto"),
+    onError: (error) => toast.error(publishErrorMessage(error, "No se pudo actualizar el producto")),
   });
 
   if (isLoading) return <p className="text-muted-foreground">Cargando…</p>;
@@ -49,6 +50,7 @@ function EditarProducto() {
     <div>
       <h1 className="mb-6 font-display text-4xl font-semibold text-earth">Editar producto</h1>
       <ProductForm
+        currentStatus={data.status}
         initial={{
           name: data.name,
           description: data.description,
