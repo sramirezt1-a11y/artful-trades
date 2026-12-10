@@ -1,7 +1,7 @@
 import { materialsText } from "@/lib/materials";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { BadgeCheck, MapPin, PackageSearch } from "lucide-react";
+import { BadgeCheck, ChevronDown, MapPin, PackageSearch, SlidersHorizontal } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -61,6 +61,7 @@ function Catalogo() {
   const search = Route.useSearch();
   const [f, setF] = useState<Filters>({ ...empty, category_id: search.categoria ? String(search.categoria) : "" });
   const [text, setText] = useState(search.q ?? "");
+  const [filtersOpen, setFiltersOpen] = useState(false);
   useEffect(() => {
     setF((p) => ({ ...p, category_id: search.categoria ? String(search.categoria) : "", subcategory_id: "" }));
   }, [search.categoria]);
@@ -119,10 +120,21 @@ function Catalogo() {
 
       <div className="mt-8 grid gap-8 md:grid-cols-[260px_1fr]">
         <aside className="space-y-4 rounded-2xl border border-border bg-card p-5 md:self-start">
-          <p className="font-display text-xl font-semibold text-earth">Filtros</p>
+          <p className="hidden font-display text-xl font-semibold text-earth md:block">Filtros</p>
           <Field id="f-q" label="Buscar">
             <Input id="f-q" value={text} placeholder="Producto, artesano o lugar" onChange={(e) => setText(e.target.value)} />
           </Field>
+          <Button
+            variant="outline"
+            className="h-11 w-full justify-between gap-2 md:hidden"
+            aria-expanded={filtersOpen}
+            aria-controls="catalog-filters"
+            onClick={() => setFiltersOpen((open) => !open)}
+          >
+            <span className="flex items-center gap-2"><SlidersHorizontal className="h-4 w-4" />Filtrar y buscar</span>
+            <ChevronDown className={`h-4 w-4 shrink-0 transition-transform ${filtersOpen ? "rotate-180" : ""}`} />
+          </Button>
+          <div id="catalog-filters" className={`${filtersOpen ? "block" : "hidden"} space-y-4 md:block`}>
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Lugar de origen</p>
           <UbigeoSelects value={f} required={false} allLabel="Todos" onChange={(u) => setF((p) => ({ ...p, ...u }))} />
           <Field id="f-category" label="Categoría">
@@ -183,6 +195,7 @@ function Catalogo() {
           <Button variant="outline" className="w-full" onClick={() => { setF(empty); setText(""); }}>
             Limpiar filtros
           </Button>
+          </div>
         </aside>
 
         <section>
