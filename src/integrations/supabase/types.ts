@@ -704,6 +704,7 @@ export type Database = {
           artisan_id: string
           created_at: string
           id: string
+          kind: string
           product_id: string
           read_at: string | null
           user_id: string
@@ -713,6 +714,7 @@ export type Database = {
           artisan_id: string
           created_at?: string
           id?: string
+          kind?: string
           product_id: string
           read_at?: string | null
           user_id: string
@@ -721,6 +723,7 @@ export type Database = {
           artisan_id?: string
           created_at?: string
           id?: string
+          kind?: string
           product_id?: string
           read_at?: string | null
           user_id?: string

@@ -1,7 +1,7 @@
 import { materialsText } from "@/lib/materials";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { BadgeCheck, ChevronDown, MapPin, PackageSearch, SlidersHorizontal } from "lucide-react";
+import { BadgeCheck, ChevronDown, Heart, MapPin, PackageSearch, SlidersHorizontal } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,8 @@ import { PanelEmpty } from "@/components/PanelEmpty";
 import { selectCls, UbigeoSelects } from "@/components/UbigeoSelects";
 import { CatalogCartButton } from "@/components/CatalogCartButton";
 import { supabase } from "@/integrations/supabase/client";
-import { formatPEN, MATERIAL_GROUPS, productState, useCategories, useImageUrls } from "@/lib/catalog";
+import { useAuth } from "@/hooks/useAuth";
+import { availableFirst, formatPEN, MATERIAL_GROUPS, productState, useCategories, useImageUrls } from "@/lib/catalog";
 
 export const Route = createFileRoute("/catalogo")({
   head: () => ({
@@ -27,9 +28,10 @@ export const Route = createFileRoute("/catalogo")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  validateSearch: (s: Record<string, unknown>): { categoria?: number | undefined; q?: string | undefined } => ({
+  validateSearch: (s: Record<string, unknown>): { categoria?: number | undefined; q?: string | undefined; siguiendo?: boolean | undefined } => ({
     categoria: Number(s["categoria"]) > 0 ? Number(s["categoria"]) : undefined,
     q: typeof s["q"] === "string" && s["q"].trim() ? s["q"].trim().slice(0, 80) : undefined,
+    siguiendo: s["siguiendo"] === true || s["siguiendo"] === "true" || s["siguiendo"] === 1 ? true : undefined,
   }),
   component: Catalogo,
 });
@@ -59,6 +61,19 @@ const empty: Filters = {
 
 function Catalogo() {
   const search = Route.useSearch();
+  const { user, roles } = useAuth();
+  const isBuyer = !!user && roles.includes("buyer");
+  const onlyFollowed = isBuyer && search.siguiendo === true;
+  const followed = useQuery({
+    queryKey: ["followed-artisans", user?.id],
+    enabled: isBuyer,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("artisan_follows").select("artisan_id").eq("buyer_id", user!.id);
+      if (error) throw error;
+      return data.map((r) => r.artisan_id);
+    },
+  });
+  const followedIds = onlyFollowed ? followed.data : undefined;
   const [f, setF] = useState<Filters>({ ...empty, category_id: search.categoria ? String(search.categoria) : "" });
   const [text, setText] = useState(search.q ?? "");
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -69,9 +84,11 @@ function Catalogo() {
   const cats = useCategories();
   const subs = cats.data?.find((c) => String(c.id) === f.category_id)?.subcategories ?? [];
 
-  const { data: rows, isLoading } = useQuery({
-    queryKey: ["catalog", f],
+  const { data: rows, isLoading: rowsLoading } = useQuery({
+    queryKey: ["catalog", f, followedIds ?? null],
+    enabled: !onlyFollowed || followed.isSuccess,
     queryFn: async () => {
+      if (followedIds && followedIds.length === 0) return [];
       let artisanQ = supabase
         .from("public_artisans")
         .select("artisan_id, workshop_name, artisan_name, verification_status, district_name, province_name, department_name");
@@ -79,12 +96,16 @@ function Catalogo() {
       if (aErr) throw aErr;
       const byId = new Map(artisans.map((a) => [a.artisan_id, a]));
 
+      // Dos lecturas (disponibles y agotados) para que el límite nunca deje fuera piezas con stock.
+      const read = async (available: boolean) => {
       let q = supabase
         .from("products")
         .select("id, name, price, stock, status, material, materials, technique, main_image_path, artisan_id, origin_district:ubigeo_districts!products_origin_district_fk(name), origin_province:ubigeo_provinces!products_origin_province_fk(name, department:ubigeo_departments(name)), category:categories(name), subcategory:subcategories!products_subcategory_id_category_id_fkey(name)")
         .eq("status", "published")
         .order("created_at", { ascending: false })
         .limit(60);
+      q = available ? q.gt("stock", 0) : q.lte("stock", 0);
+      if (followedIds) q = q.in("artisan_id", followedIds);
       if (f.district_code) q = q.eq("origin_district_code", f.district_code);
       else if (f.province_code) q = q.eq("origin_province_code", f.province_code);
       else if (f.department_code) q = q.eq("origin_department_code", f.department_code);
@@ -96,9 +117,13 @@ function Catalogo() {
       if (f.max && Number(f.max) > 0) q = q.lte("price", Number(f.max));
       const { data: products, error } = await q;
       if (error) throw error;
-      return products.map((p) => ({ ...p, artisan: byId.get(p.artisan_id) }));
+      return products;
+      };
+      const [inStock, soldOut] = await Promise.all([read(true), read(false)]);
+      return availableFirst([...inStock, ...soldOut]).slice(0, 60).map((p) => ({ ...p, artisan: byId.get(p.artisan_id) }));
     },
   });
+  const isLoading = rowsLoading || (onlyFollowed && followed.isLoading);
   const norm = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const needle = norm(text.trim());
   const data = !needle
@@ -118,7 +143,20 @@ function Catalogo() {
       <h1 className="mt-2 font-display text-4xl font-semibold text-earth md:text-5xl">Catálogo</h1>
       <p className="mt-2 text-muted-foreground">Piezas únicas, directo de los talleres artesanales del Perú.</p>
 
-      <div className="mt-8 grid gap-8 md:grid-cols-[260px_1fr]">
+      {isBuyer && (
+        <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Vista del catálogo">
+          <Button asChild variant={onlyFollowed ? "outline" : "default"} className="h-11 rounded-full">
+            <Link to="/catalogo" search={(prev) => ({ ...prev, siguiendo: undefined })} aria-current={onlyFollowed ? undefined : "page"}>Todos</Link>
+          </Button>
+          <Button asChild variant={onlyFollowed ? "default" : "outline"} className="h-11 rounded-full">
+            <Link to="/catalogo" search={(prev) => ({ ...prev, siguiendo: true })} aria-current={onlyFollowed ? "page" : undefined}>
+              <Heart className={`h-4 w-4 ${onlyFollowed ? "fill-current" : ""}`} />Artesanos que sigo
+            </Link>
+          </Button>
+        </div>
+      )}
+
+      <div className={`${isBuyer ? "mt-6" : "mt-8"} grid gap-8 md:grid-cols-[260px_1fr]`}>
         <aside className="space-y-4 rounded-2xl border border-border bg-card p-5 md:self-start">
           <p className="hidden font-display text-xl font-semibold text-earth md:block">Filtros</p>
           <Field id="f-q" label="Buscar">
@@ -204,8 +242,8 @@ function Catalogo() {
           ) : !data?.length ? (
             <PanelEmpty
               icon={PackageSearch}
-              message="Aún no hay productos con estos filtros."
-              hint="Los artesanos de AYNI están preparando sus piezas. Vuelve pronto."
+              message={onlyFollowed && followed.data?.length === 0 ? "Aún no sigues a ningún taller." : onlyFollowed ? "Los talleres que sigues no tienen productos con estos filtros." : "Aún no hay productos con estos filtros."}
+              hint={onlyFollowed && followed.data?.length === 0 ? "Entra al perfil de un taller y pulsa «Seguir» para ver aquí sus piezas." : "Los artesanos de AYNI están preparando sus piezas. Vuelve pronto."}
             />
           ) : (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

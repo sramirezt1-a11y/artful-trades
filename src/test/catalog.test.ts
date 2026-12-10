@@ -36,3 +36,16 @@ describe("lista de materiales", () => {
     expect(MATERIAL_GROUPS.every((g) => g.label.length > 0 && g.items.length > 0)).toBe(true);
   });
 });
+
+describe("orden del catálogo por disponibilidad", () => {
+  it("muestra primero los productos con stock y deja los agotados al final sin alterar el orden previo", async () => {
+    const { availableFirst } = await import("@/lib/catalog");
+    const items = [
+      { id: "a", stock: 0 },
+      { id: "b", stock: 3 },
+      { id: "c", stock: 0 },
+      { id: "d", stock: 1 },
+    ];
+    expect(availableFirst(items).map((p) => p.id)).toEqual(["b", "d", "a", "c"]);
+  });
+});

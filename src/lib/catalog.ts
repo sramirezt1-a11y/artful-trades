@@ -16,6 +16,20 @@ export function productState(status: "draft" | "published", stock: number): Prod
   return stock <= 0 ? "soldout" : "published";
 }
 
+/** Disponibles primero y agotados al final, conservando el orden previo dentro de cada grupo. */
+export function availableFirst<T extends { stock: number }>(items: readonly T[]): T[] {
+  return [...items.filter((p) => p.stock > 0), ...items.filter((p) => p.stock <= 0)];
+}
+
+export type FollowNotificationKind = "new_product" | "restock";
+
+export function followNotificationText(kind: string, workshop: string, product: string | null | undefined) {
+  const name = product?.trim() || "una pieza";
+  return kind === "restock"
+    ? `¡Volvió el stock! ${name} de ${workshop} ya está disponible nuevamente`
+    : `${workshop} publicó una nueva pieza: ${name}`;
+}
+
 export const stateLabel: Record<ProductState, string> = {
   published: "Publicado",
   draft: "Borrador",

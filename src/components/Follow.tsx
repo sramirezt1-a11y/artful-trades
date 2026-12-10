@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { followNotificationText } from "@/lib/catalog";
 
 export function FollowArtisan({ artisanId }: { artisanId: string }) {
   const { user, roles, loading } = useAuth();
@@ -32,6 +33,7 @@ export function FollowArtisan({ artisanId }: { artisanId: string }) {
     },
     onSuccess: (a) => {
       qc.invalidateQueries({ queryKey: key });
+      qc.invalidateQueries({ queryKey: ["followed-artisans", user?.id] });
       toast.success({ follow: "Ahora sigues a este taller", unfollow: "Dejaste de seguir a este taller", "notify-on": "Notificaciones activadas", "notify-off": "Notificaciones desactivadas" }[a]);
     },
     onError: () => toast.error("No se pudo actualizar. Inténtalo de nuevo."),
@@ -68,7 +70,7 @@ export function NotificationsBell() {
     enabled: !!user,
     refetchInterval: 60_000,
     queryFn: async () => {
-      const { data: n, error } = await supabase.from("notifications").select("id, product_id, artisan_id, read_at, created_at, products(name)").order("created_at", { ascending: false }).limit(20);
+      const { data: n, error } = await supabase.from("notifications").select("id, product_id, artisan_id, kind, read_at, created_at, products(name)").order("created_at", { ascending: false }).limit(20);
       if (error) throw error;
       const ids = [...new Set((n ?? []).map((x) => x.artisan_id))];
       const { data: a } = ids.length ? await supabase.from("public_artisans").select("artisan_id, workshop_name").in("artisan_id", ids) : { data: [] };
@@ -108,7 +110,8 @@ export function NotificationsBell() {
             {data.map((n) => (
               <li key={n.id} className="border-b last:border-0">
                 <Link to="/producto/$id" params={{ id: n.product_id }} className={`block px-4 py-3 text-sm hover:bg-muted ${n.read_at ? "" : "bg-accent/30"}`}>
-                  <span className="font-medium">{n.workshop}</span> publicó «{n.products?.name ?? "una nueva pieza"}»
+                  <span className="font-medium">{followNotificationText(n.kind, n.workshop, n.products?.name)}</span>
+                  <span className="block text-xs text-primary">{n.kind === "restock" ? "Comprar ahora" : "Ver la pieza"}</span>
                   <span className="block text-xs text-muted-foreground">{new Date(n.created_at).toLocaleDateString("es-PE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
                 </Link>
               </li>
